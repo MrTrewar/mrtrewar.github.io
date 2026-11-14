@@ -1,0 +1,73 @@
+// Functions in this file are serialised and run inside the game page.
+
+// Fixed seed for Math.random, virtual clock and no CSS motion: same input, same pixels.
+export function deterministicPage(seed) {
+  let state = seed >>> 0;
+  Math.random = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = state;
+    mixed = Math.imul(mixed ^ (mixed >>> 15), mixed | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+  let callbacks = [];
+  let now = 0;
+  Object.defineProperty(performance, "now", { value: () => now });
+  window.requestAnimationFrame = (callback) => {
+    callbacks.push(callback);
+    return callbacks.length;
+  };
+  window.advanceFrames = (count) => {
+    for (let frame = 0; frame < count; frame++) {
+      now += 1000 / 60;
+      const due = callbacks;
+      callbacks = [];
+      due.forEach((callback) => callback(now));
+    }
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent =
+      "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}";
+    document.head.append(style);
+  });
+}
+
+// Installs window.rideUntil: a bot that jumps by course geometry and keeps x near 0.
+export async function installDriver(entryPath) {
+  const { planJump } = await import("./tools/course-driver.mjs");
+  const game = await import(entryPath);
+  window.inspect = game.inspectGame;
+  let held = "";
+  const press = (code) =>
+    window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
+  const release = (code) =>
+    window.dispatchEvent(new KeyboardEvent("keyup", { code, bubbles: true }));
+  const steer = (nextKey) => {
+    if (held === nextKey) return;
+    if (held) release(held);
+    if (nextKey) press(nextKey);
+    held = nextKey;
+  };
+  window.releaseBot = () => steer("");
+  window.rideUntil = (conditionSource, maxFrames) => {
+    const condition = new Function("r", `return (${conditionSource});`);
+    for (let frame = 0; frame < maxFrames; frame++) {
+      const run = window.inspect();
+      if (run.state !== "playing")
+        return { reached: false, frame, state: run.state };
+      if (condition(run)) return { reached: true, frame, state: run.state };
+      const support = run.surfaces.find(
+        (surface) => surface.id === run.support,
+      );
+      if (support && planJump(run, true)?.jump) {
+        press("Space");
+        release("Space");
+      }
+      const offset = -run.x;
+      steer(offset > 0.13 ? "KeyD" : offset < -0.13 ? "KeyA" : "");
+      window.advanceFrames(1);
+    }
+    return { reached: false, frame: maxFrames, state: window.inspect().state };
+  };
+}

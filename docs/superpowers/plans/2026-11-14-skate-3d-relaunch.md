@@ -18,7 +18,7 @@
 
 | Phase | Inhalt                                                  | Status | Freigabe                     |
 | ----- | ------------------------------------------------------- | ------ | ---------------------------- |
-| 0     | Fundament                                               | offen  | keine                        |
+| 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | offen  | **Gate A: Stil**             |
 | 2     | Figur v2                                                | offen  | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | offen  | **Gate C: Spielgefühl**      |
@@ -29,7 +29,15 @@
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
 
-**Notizen der letzten Sitzung:** (hier eintragen: was fertig ist, was als Nächstes kommt, was unklar ist)
+**Notizen der letzten Sitzung (2026-11-14, Phase 0):**
+
+- Fertig: Zweig `feat/skate-3d-relaunch` mit zehn lokalen Commits, nicht gepusht. Werkzeuge `tools/capture/` (Screenshots, Pixelvergleich, Stil-Fingerabdruck), `tools/lab/`, `tools/perf/`, `HOST` in `serve.mjs`. Ausgangswerte in `research/…/baseline.md`. `game.js` zerlegt, Texte in `i18n/`, `style.css` in `style/` aufgeteilt (101 tote Deklarationen entfernt). `CLAUDE.md` ergänzt.
+- Abnahme: 89 von 89 Node-Tests grün, `side-browser.test.cjs` und `homepage-browser.test.cjs` laufen durch. Die 54 Aufnahmen und der Fingerabdruck (8 Bildgrößen × 6 Zustände) sind identisch, mit Ausnahme der beabsichtigten Umlaut-Korrekturen. Der CSS-Schritt allein ist exakt bildgleich.
+- **Abweichung:** `index.html` hat 432 Zeilen (vorher 145), weil der Prettier-Hook jedes Attribut auf eine eigene Zeile setzt. Vorschlag: In Phase 4 entstehen Ergebniskarte und Hilfe ohnehin neu, sie werden dann als Vorlagen aus `ui/` erzeugt. Alternativ jetzt schon den Hilfe-Dialog in `ui/help.mjs` bauen.
+- Ausgangszahlen der Spezifikation sind teils veraltet (Überleben 83/22/9 s statt 87/25/9 s, Trick-Abbrüche 26,5 % statt 29 %), Details in `baseline.md`. Die Ziele bleiben gleich.
+- Bewusst noch nicht nach `i18n/` verschoben: Trick-, Welt- und Board-Namen in `simulation.mjs`, `levels.mjs` und `progress.mjs`, weil Phase 3 und 5 diese Module neu schreiben.
+- Hinweis: Der Prettier-Hook formatiert jede mit Write/Edit berührte Datei. Kleine Änderungen an dichten Altdateien deshalb per Skript (siehe `CLAUDE.md`).
+- Als Nächstes: Phase 1 (Render-Pipeline und Dschungel-Look), danach Gate A.
 
 ---
 
@@ -52,14 +60,14 @@
 
 **Ziel:** Werkzeuge im Repo, Ausgangswerte festgehalten, `game.js` zerlegt. Das Spiel verhält sich danach exakt wie vorher.
 
-- [ ] Zweig anlegen. `skate-3d/tools/package.json` mit `playwright-core` als Dev-Abhängigkeit (`node_modules/` ist bereits ignoriert). Chrome liegt unter `/Applications/Google Chrome.app`.
-- [ ] `tools/capture/`: Aus `lab-prototypen/capture.cjs` ein Werkzeug machen. Aufruf `node skate-3d/tools/capture/run.mjs --out <ordner> [--world jungle|city|egypt] [--state start|air|grind|crash|end]`, liefert feste Zustände per virtueller Uhr für die drei Bildgrößen.
-- [ ] `tools/lab/`: Die Balancing-Prototypen übernehmen und aufräumen (relative Importe, ein Einstieg `node skate-3d/tools/lab/report.mjs`, Ausgabe als Markdown-Tabelle). Die Kennzahlen aus Abschnitt 11 der Spezifikation als Datei `tools/lab/targets.mjs` ablegen.
-- [ ] `tools/perf/`: Aus `lab-prototypen/perf/` einen Zähler für Draw-Calls, Dreiecke, Shader-Kompilierungen und Bildzeiten bauen (`node skate-3d/tools/perf/run.mjs`, ohne sichtbares Fenster).
-- [ ] `serve.mjs` um `HOST` erweitern (Vorgabe `127.0.0.1`), damit ein Handy im selben WLAN testen kann.
-- [ ] Ausgangswerte messen und als `docs/superpowers/research/2026-11-14-skate-3d-relaunch/baseline.md` ablegen (Labor, Performance, neun Screenshots).
-- [ ] `game.js` in Module nach Abschnitt 13 der Spezifikation zerlegen (`app/`, `render/`, `ui/`, `input/`), ohne Verhalten zu ändern. Alle sichtbaren Texte nach `i18n/strings.de.mjs`, dabei „ae/oe/ue" durch Umlaute ersetzen. `style.css` in vier Dateien teilen und tote Überschreibungen entfernen.
-- [ ] `CLAUDE.md`: Abschnitt „Sub-Project: Jungle Ride 3D (`skate-3d/`)" mit Aufbau, Befehlen und Verweis auf Spezifikation und Plan.
+- [x] Zweig anlegen. `skate-3d/tools/package.json` mit `playwright-core` als Dev-Abhängigkeit (`node_modules/` ist bereits ignoriert). Chrome liegt unter `/Applications/Google Chrome.app`.
+- [x] `tools/capture/`: Aus `lab-prototypen/capture.cjs` ein Werkzeug machen. Aufruf `node skate-3d/tools/capture/run.mjs --out <ordner> [--world jungle|city|egypt] [--state start|air|grind|crash|end]`, liefert feste Zustände per virtueller Uhr für die drei Bildgrößen.
+- [x] `tools/lab/`: Die Balancing-Prototypen übernehmen und aufräumen (relative Importe, ein Einstieg `node skate-3d/tools/lab/report.mjs`, Ausgabe als Markdown-Tabelle). Die Kennzahlen aus Abschnitt 11 der Spezifikation als Datei `tools/lab/targets.mjs` ablegen.
+- [x] `tools/perf/`: Aus `lab-prototypen/perf/` einen Zähler für Draw-Calls, Dreiecke, Shader-Kompilierungen und Bildzeiten bauen (`node skate-3d/tools/perf/run.mjs`, ohne sichtbares Fenster).
+- [x] `serve.mjs` um `HOST` erweitern (Vorgabe `127.0.0.1`), damit ein Handy im selben WLAN testen kann.
+- [x] Ausgangswerte messen und als `docs/superpowers/research/2026-11-14-skate-3d-relaunch/baseline.md` ablegen (Labor, Performance, neun Screenshots).
+- [x] `game.js` in Module nach Abschnitt 13 der Spezifikation zerlegen (`app/`, `render/`, `ui/`, `input/`), ohne Verhalten zu ändern. Alle sichtbaren Texte nach `i18n/strings.de.mjs`, dabei „ae/oe/ue" durch Umlaute ersetzen. `style.css` in vier Dateien teilen und tote Überschreibungen entfernen.
+- [x] `CLAUDE.md`: Abschnitt „Sub-Project: Jungle Ride 3D (`skate-3d/`)" mit Aufbau, Befehlen und Verweis auf Spezifikation und Plan.
 
 **Abnahme:** `node --test skate-3d/tools/*.test.mjs` grün (80 Tests oder mehr). Der Browser-Test `side-browser.test.cjs` läuft durch. Screenshots vor und nach dem Zerlegen sind bildgleich (Pixelvergleich, Abweichung 0 bei festen Zuständen). Keine Datei über 300 Zeilen.
 

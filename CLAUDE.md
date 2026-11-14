@@ -94,6 +94,44 @@ ALTER TABLE set_logs ADD COLUMN IF NOT EXISTS avg_hr       INT;
 
 ---
 
+## Sub-Project: Jungle Ride 3D (`skate-3d/`)
+
+The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES modules, three.js r180 in `vendor/`, no build step. A relaunch is in progress:
+
+- Spec: `docs/superpowers/specs/2026-11-14-skate-3d-relaunch-design.md`
+- Plan with status table and approval gates: `docs/superpowers/plans/2026-11-14-skate-3d-relaunch.md` (read the status table first)
+- Baseline numbers: `docs/superpowers/research/2026-11-14-skate-3d-relaunch/baseline.md`
+
+**Layout (since phase 0, 2026-11-14):**
+
+- `app/` entry (`main.mjs`), run lifecycle (`states.mjs`), frame loop (`loop.mjs`), shared state (`session.mjs`), QA diagnostics (`inspect.mjs`, exported as `inspectGame` from `main.mjs`)
+- `render/` renderer and camera, surface meshes, rider model, ghost
+- `ui/` HUD, menus, help, result card, `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
+- `input/` keyboard, touch buttons, steering axis
+- `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
+- `style/` tokens, hud, menus, touch (loaded in that order; order matters for equal-specificity rules)
+- Root modules (`simulation.mjs`, `world-scene.mjs`, `progress.mjs`, …) are unchanged until phase 3/5.
+
+**Commands** (from the repo root; install once with `npm install --prefix skate-3d/tools`):
+
+```sh
+node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
+node --test skate-3d/tools/*.test.mjs               # unit tests (89)
+node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
+node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end
+node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
+node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
+node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
+node skate-3d/tools/lab/report.mjs [--quick] [--detail]          # balancing vs. spec section 11
+node skate-3d/tools/perf/run.mjs --size desk,land,phone --throttle 1,4   # render budget, spec section 7
+```
+
+Captures are deterministic (seeded `Math.random`, virtual clock, CSS motion off): two runs are pixel-identical, so refactors are checked with `compare.mjs` and the fingerprint.
+
+**Gotcha:** the Prettier hook reformats every file touched with Write/Edit. Dense legacy files (`simulation.mjs`, CSS in `style/`) would balloon past 300 lines; make small changes to them with a targeted script or accept the reformat deliberately.
+
+---
+
 ## Critical Config Values (`js/config.js`)
 
 ```js
@@ -221,6 +259,13 @@ const LEVELS = [
 5. **`css/style.css`** — neue `.page-link`-Regel (dezenter, gepunkteter Unterstrich) für die Links in der Info-Zeile.
 
 **Hinweis:** Alle Asset-Pfade blieben auf derselben Verzeichnisebene → keine Pfadanpassungen nötig. Smoke-Test (lokaler `http.server`): `/`, `/index.html`, `/board.html`, `/game.html`, `/manifest.json` liefern alle `200`; Startseiten-Titel = "Welcome to the Jungle"; alle Spiel-Assets erreichbar.
+
+### 2026-11-14 — Jungle Ride 3D relaunch, phase 0 (foundation)
+
+- `skate-3d/game.js` (480 lines) split into `app/`, `render/`, `ui/`, `input/`; `style.css` split into `style/` with 101 overridden declarations removed.
+- All visible texts moved to `skate-3d/i18n/`; ae/oe/ue replaced by umlauts (coach line, mode info, combo label, death reason).
+- New tools in `skate-3d/tools/`: capture, pixel compare, style fingerprint, balancing lab, perf budget; pinned `playwright-core` 1.64.1 and `puppeteer-core` 25.16.0.
+- Testing: 89/89 node tests, side-browser and homepage-browser suites pass; 54 screenshots and the fingerprint over 8 viewports × 6 states differ only where umlauts changed.
 
 ---
 

@@ -5,6 +5,8 @@ import path from 'node:path';
 
 const root=path.resolve(fileURLToPath(new URL('../../',import.meta.url)));
 const port=Number(process.env.PORT||4173);
+// HOST=0.0.0.0 makes the game reachable from a phone on the same Wi-Fi.
+const host=process.env.HOST||'127.0.0.1';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.glb':'model/gltf-binary','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'};
 http.createServer(async(req,res)=>{
   try{
@@ -17,4 +19,4 @@ http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':types[path.extname(target)]||'application/octet-stream','Cache-Control':'no-store'});
     res.end(content);
   }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Not found');}
-}).listen(port,'127.0.0.1',()=>console.log(`Jungle Ride: http://127.0.0.1:${port}/skate-3d/`));
+}).listen(port,host,()=>console.log(`Jungle Ride: http://${host}:${port}/skate-3d/`));

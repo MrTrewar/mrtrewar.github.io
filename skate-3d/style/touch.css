@@ -1,0 +1,23 @@
+/* Touch-Tasten. */
+.touch-controls{position:fixed;bottom:max(65px,env(safe-area-inset-bottom));display:none;justify-content:space-between;pointer-events:none;z-index:8}
+.steer-controls{display:flex}
+.touch-controls button{pointer-events:auto;touch-action:none;user-select:none;border:1px solid #edf1d36b;background:#173e34d0;color:var(--cream);font-size:26px;backdrop-filter:blur(5px)}
+.touch-controls .touch-jump{background:var(--lime);color:var(--ink);font-size:13px;font-weight:bold;display:flex;align-items:center;justify-content:center}
+@media (hover:none),(pointer:coarse){
+.touch-controls:not([hidden]){display:flex}
+}
+.trick-controls{display:flex;gap:8px}
+.touch-controls .touch-extra{width:48px;font-size:10px;letter-spacing:.5px}
+.touch-controls .touch-jump{width:78px;gap:6px}
+.steer-controls{gap:8px}
+.touch-controls button{width:50px;height:56px}
+.touch-controls{left:14px;right:14px}
+@media (max-height:500px){
+.touch-controls{bottom:22px}
+}
+@media (max-width:359px){
+.touch-controls button{width:44px}
+.touch-controls .touch-extra{width:42px}
+.touch-controls .touch-jump{width:66px}
+}
+.touch-controls button{border-radius:0}

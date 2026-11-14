@@ -221,7 +221,11 @@ Generator bleiben als separate Version erhalten.
 - `level-transition.mjs`: Countdown, Mindestaufenthalt und Level-Fortschritt.
 - `crash-sequence.mjs`: zeitliche Abfolge der Kettenexplosion.
 - `pixel-effects.mjs`: Funkenpool, Explosion und lokale Effektbeleuchtung.
-- `game.js`: Kamera, Modellanimation, Eingaben, Menues und Lebenszyklus.
+- `app/`: Einstieg (`main.mjs`), Zustandswechsel, Hauptschleife und Diagnose (`inspect.mjs`).
+- `render/`: Renderer und Kamera, Streckenobjekte, Figur und Ghost.
+- `ui/`: Anzeige im Spiel, Menüs, Hilfe, Ergebniskarte und das Einsetzen der Texte.
+- `input/`: Tastatur, Touch-Tasten und Lenkachse.
+- `i18n/`: alle sichtbaren Texte (`strings.de.mjs`, Hilfe in `help.de.mjs`).
 - `side-camera.mjs`: feste seitliche Kameraposition ohne Spieler-Verfolgung.
 - `trick-pose.mjs`: gemeinsame Koerper-/Boardposen.
 - `progress.mjs`: Tages-Seed, Ghost und Challenges.

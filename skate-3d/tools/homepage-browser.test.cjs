@@ -32,7 +32,7 @@ const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Conte
       await page.focus('.extras a');
       await page.evaluate(()=>window.addEventListener('keydown',e=>e.preventDefault(),{once:true}));
       await page.keyboard.press('Enter');
-      assert.equal(await page.evaluate(async()=>(await import('./game.js')).inspectGame().state),'intro');
+      assert.equal(await page.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'intro');
       await page.click('#start');assert.equal(await page.$eval('#intro',e=>e.hidden),true);
       await page.close();
     }

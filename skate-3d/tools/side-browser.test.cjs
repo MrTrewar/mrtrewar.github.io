@@ -24,7 +24,7 @@ async function guide(page, name) {
   assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close');
   await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close-top');
   await page.keyboard.press('r');await page.keyboard.press('ArrowUp');
-  assert.equal(await page.evaluate(async()=>(await import('./game.js')).inspectGame().state),'intro');
+  assert.equal(await page.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'intro');
   assert.equal(await page.evaluate(async()=>{
     const {CHALLENGES,readProgress}=await import('./progress.mjs'),p=readProgress(localStorage);
     const cards=[...document.querySelectorAll('#challenges li')];
@@ -95,7 +95,7 @@ async function controller(page) {
     await page.evaluateOnNewDocument(virtualClock);
     await page.goto(base + '?v=clear-guide-1', { waitUntil: 'networkidle0' });
     await page.waitForSelector('#start:not([disabled])', { timeout: 30000 });
-    await page.evaluate(async () => { window.inspect = (await import('./game.js')).inspectGame; advanceFrames(20); });
+    await page.evaluate(async () => { window.inspect = (await import('./app/main.mjs')).inspectGame; advanceFrames(20); });
     const shot = name => page.screenshot({ path: `/tmp/jungle-side-${name}.jpg`, type: 'jpeg', quality: 78 });
     const inspect = () => page.evaluate(() => window.inspect());
     assert.equal((await inspect()).cameraType, 'OrthographicCamera'); assert.equal((await inspect()).bones, 13);
@@ -240,7 +240,7 @@ async function controller(page) {
       await phone.tap('#start');await phone.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
       const leftButton=await phone.$eval('[data-action="left"]',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
       await phone.touchscreen.touchStart(leftButton.x,leftButton.y);await phone.evaluate(()=>advanceFrames(66));await phone.touchscreen.touchEnd();
-      const mobilePosition=await phone.evaluate(async()=>{advanceFrames(12);return (await import('./game.js')).inspectGame();});
+      const mobilePosition=await phone.evaluate(async()=>{advanceFrames(12);return (await import('./app/main.mjs')).inspectGame();});
       assert.equal(mobilePosition.x,-8);assert.equal(mobilePosition.vx,0);assert.ok(mobilePosition.riderScreenX>=.1&&mobilePosition.riderScreenX<=.91);
       await phone.tap('[data-action="jump"]');await phone.evaluate(()=>advanceFrames(15));
       const progressBounds=await phone.$eval('#level-progress',e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,innerWidth,innerHeight];});
@@ -251,13 +251,13 @@ async function controller(page) {
           if(e.hidden)return true;const b=e.getBoundingClientRect();return p.right<=b.left||p.left>=b.right||p.bottom<=b.top||p.top>=b.bottom;
         });
       }),true,'countdown must not overlap touch controls or coaching');
-      const touchTrick=await phone.evaluate(async()=>(await import('./game.js')).inspectGame().trick);
+      const touchTrick=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().trick);
       assert.ok(touchTrick);assert.notEqual(touchTrick,'ollie');
       assert.equal(await phone.$eval('#touch-controls',e=>getComputedStyle(e).display),'flex');
       const bounds=await phone.$eval('#touch-controls',e=>{const a=e.querySelector('.steer-controls').getBoundingClientRect(),b=e.querySelector('.trick-controls').getBoundingClientRect();return [a.right,b.left,b.right,innerWidth];});assert.ok(bounds[0]<=bounds[1]&&bounds[2]<=bounds[3]);
       await phone.screenshot({path:`/tmp/jungle-side-mobile-${width}.jpg`,type:'jpeg',quality:78});
       if(width===390){
-        await phone.evaluate(async()=>{window.inspect=(await import('./game.js')).inspectGame;});await controller(phone);
+        await phone.evaluate(async()=>{window.inspect=(await import('./app/main.mjs')).inspectGame;});await controller(phone);
         await phone.evaluate(()=>{for(let i=0;i<120&&inspect().level!==1&&inspect().state==='playing';i++)rideCourse(30);});
         const city=await phone.evaluate(()=>inspect());assert.equal(city.state,'playing');assert.equal(city.level,1);assert.ok(city.runwaySurfaces.length>0);
         assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -271,7 +271,7 @@ async function controller(page) {
     await reduced.goto(base,{waitUntil:'networkidle0'});await reduced.waitForSelector('#start:not([disabled])');await reduced.click('#start');await reduced.evaluate(()=>advanceFrames(240));
     assert.equal(await reduced.$eval('#error',e=>e.hidden),true);
     await reduced.evaluate(()=>advanceFrames(120));
-    const calm=await reduced.evaluate(async()=> (await import('./game.js')).inspectGame());
+    const calm=await reduced.evaluate(async()=> (await import('./app/main.mjs')).inspectGame());
     assert.equal(calm.explosionBursts,3);assert.equal(calm.shockwaveVisible,false);
     const effectLifecycle=await reduced.evaluate(async()=>{
       const THREE=await import('three'),{PixelEffects}=await import('./pixel-effects.mjs');

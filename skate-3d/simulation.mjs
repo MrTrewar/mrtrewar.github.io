@@ -1,4 +1,5 @@
 import { LEVELS, levelForScore } from './levels.mjs';
+import { STRINGS } from './i18n/strings.de.mjs';
 
 export const FIXED_STEP = 1 / 60;
 export const RULESET = 'side-jungle-v4';
@@ -253,7 +254,7 @@ export class Run {
     }
     if (this.y < PHYSICS.deathY) {
       this.dead = true;
-      this.deathReason ||= 'In die Schlucht gestuerzt. Absprung auf das Ziel abstimmen: A verkuerzt, D verlaengert deine Flugweite.';
+      this.deathReason ||= STRINGS.death.gap;
       this.dropCombo(); this.activeTrick = null; this.didJump = false;
       this.onEvent({ type: 'crash', reason: this.deathReason });
       return;

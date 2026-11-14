@@ -1,0 +1,194 @@
+// Render budget check: draw calls, triangles, shader links, CPU time per frame and heap growth.
+// node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--out datei.md]
+import { writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+
+import {
+  GAME_URL,
+  VIEWPORTS,
+  ensureServer,
+  gameEntryPath,
+  launchBrowser,
+  newGamePage,
+} from "../browser/launch.mjs";
+import { deterministicPage, installDriver } from "../capture/page-scripts.mjs";
+import { checkBudget, summarizeFrames } from "./budget.mjs";
+import {
+  installFrameSampler,
+  instrumentWebGL,
+  rendererInfo,
+} from "./page-probes.mjs";
+
+const WARMUP_SECONDS = 10;
+const MB = 1024 * 1024;
+
+const ride = (page, condition, maxFrames) =>
+  page.evaluate(
+    ({ condition, maxFrames }) => window.rideUntil(condition, maxFrames),
+    { condition, maxFrames },
+  );
+const snapshot = (page) =>
+  page.evaluate(() => {
+    window.gc?.();
+    return window.perfSnapshot();
+  });
+
+async function measureOne(browser, { size, throttle, seed, entryPath }) {
+  const { context, page, errors } = await newGamePage(
+    browser,
+    VIEWPORTS[size],
+    [[instrumentWebGL], [deterministicPage, seed]],
+  );
+  try {
+    const cdp = await context.newCDPSession(page);
+    await page.goto(`${GAME_URL}?v=perf`, { waitUntil: "networkidle" });
+    await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
+    await page.evaluate(installDriver, entryPath);
+    await page.evaluate(installFrameSampler);
+    await page.evaluate(() => window.advanceFrames(20));
+    const atIntro = await snapshot(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
+    await page.click("#start");
+    await page.evaluate(() => {
+      window.__perf.sampling = true;
+    });
+    const atStart = await snapshot(page);
+    await ride(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
+    const afterWarmup = await snapshot(page);
+    const egypt = await ride(page, "r.level >= 2", 4000);
+    await ride(page, "false", 300);
+    const afterRide = await snapshot(page);
+    await page.evaluate(() => {
+      window.releaseBot();
+      for (
+        let frame = 0;
+        frame < 1800 && window.inspect().state !== "over";
+        frame++
+      )
+        window.advanceFrames(1);
+    });
+    const atEnd = await snapshot(page);
+    const frames = await page.evaluate(() => window.__perf.frames);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    const minutes = (afterRide.gameTime - afterWarmup.gameTime) / 60;
+    const heapGrowth =
+      afterWarmup.heapBytes === null
+        ? NaN
+        : (afterRide.heapBytes - afterWarmup.heapBytes) / MB / minutes;
+    const summary = summarizeFrames(frames);
+    return {
+      size,
+      throttle,
+      errors,
+      summary,
+      reachedEgypt: egypt.reached,
+      programs: {
+        atIntro: atIntro.programsLinked,
+        atStart: atStart.programsLinked,
+        atEnd: atEnd.programsLinked,
+      },
+      liveObjects: {
+        buffers: [afterWarmup.buffersLive, afterRide.buffersLive],
+        textures: [afterWarmup.texturesLive, afterRide.texturesLive],
+      },
+      heapGrowthMbPerMinute: heapGrowth,
+      budget: checkBudget({
+        summary,
+        shadersCompiledWhilePlaying:
+          atEnd.programsLinked - atStart.programsLinked,
+        heapGrowthMbPerMinute: heapGrowth,
+        throttle,
+      }),
+    };
+  } finally {
+    await context.close();
+  }
+}
+
+const number = (value, digits = 0) =>
+  Number.isFinite(value)
+    ? value.toLocaleString("de-DE", {
+        maximumFractionDigits: digits,
+        minimumFractionDigits: digits,
+      })
+    : "–";
+const verdict = (ok) =>
+  ok === null ? "nicht bewertet" : ok ? "eingehalten" : "überschritten";
+
+function renderResult(result) {
+  const { summary } = result;
+  const lines = [
+    `### ${result.size} (${VIEWPORTS[result.size].width}×${VIEWPORTS[result.size].height}), CPU-Drosselung ×${result.throttle}`,
+    `${summary.frames} Bilder vom Start bis zur Endkarte, Ägypten ${result.reachedEgypt ? "erreicht" : "nicht erreicht"}.`,
+    "",
+    "| Größe | Median | p95 | Maximum |",
+    "| --- | --- | --- | --- |",
+    `| Draw-Calls pro Bild | ${number(summary.draws.p50)} | ${number(summary.draws.p95)} | ${number(summary.draws.max)} |`,
+    `| Dreiecke pro Bild | ${number(summary.triangles.p50)} | ${number(summary.triangles.p95)} | ${number(summary.triangles.max)} |`,
+    `| CPU-Zeit pro Bild (ms) | ${number(summary.cpuMs.p50, 1)} | ${number(summary.cpuMs.p95, 1)} | ${number(summary.cpuMs.max, 1)} |`,
+    "",
+    `Shader-Programme: ${result.programs.atIntro} im Menü, ${result.programs.atEnd} nach dem Lauf (${result.programs.atEnd - result.programs.atStart} während des Spiels gelinkt). ` +
+      `Lebende WebGL-Puffer ${result.liveObjects.buffers.join(" → ")}, Texturen ${result.liveObjects.textures.join(" → ")} (nach ${WARMUP_SECONDS} s → Ende der Fahrt).`,
+    "",
+    "| Budget | Wert | Grenze | Ergebnis |",
+    "| --- | --- | --- | --- |",
+    ...result.budget.map(
+      (row) =>
+        `| ${row.label} | ${number(row.value, row.id === "frameTime" || row.id === "heapGrowth" ? 1 : 0)} | ${number(row.limit)} | ${verdict(row.ok)} |`,
+    ),
+  ];
+  if (result.errors.length)
+    lines.push("", `Fehler auf der Seite: ${result.errors.join("; ")}`);
+  return lines.join("\n");
+}
+
+async function main() {
+  const { values } = parseArgs({
+    options: {
+      size: { type: "string", default: "desk" },
+      throttle: { type: "string", default: "1,4" },
+      seed: { type: "string", default: "7" },
+      out: { type: "string" },
+    },
+  });
+  await ensureServer();
+  const entryPath = await gameEntryPath();
+  const browser = await launchBrowser([
+    "--enable-precise-memory-info",
+    "--js-flags=--expose-gc",
+  ]);
+  const results = [];
+  let renderer = "";
+  try {
+    const probe = await browser.newPage();
+    renderer = await probe.evaluate(rendererInfo);
+    await probe.close();
+    for (const size of values.size.split(",")) {
+      for (const throttle of values.throttle.split(",").map(Number)) {
+        results.push(
+          await measureOne(browser, {
+            size,
+            throttle,
+            seed: Number(values.seed),
+            entryPath,
+          }),
+        );
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+  const text =
+    [
+      `# Performance (${new Date().toISOString().slice(0, 10)}, ${entryPath})`,
+      `Grafik: ${renderer}. Chrome ohne Fenster, Seed ${values.seed}.`,
+      ...results.map(renderResult),
+    ].join("\n\n") + "\n";
+  if (values.out) await writeFile(values.out, text);
+  process.stdout.write(text);
+}
+
+main().catch((error) => {
+  process.stderr.write(`${error.stack || error}\n`);
+  process.exit(1);
+});

@@ -7,8 +7,8 @@ import { JungleForeground } from "./jungle-foreground.mjs";
 import { JungleSurfaces } from "./jungle-surfaces.mjs";
 
 export class JungleScene {
-  constructor(root, { play, overlay, reducedMotion = false }) {
-    this.backdrop = new JungleBackdrop(root, { reducedMotion });
+  constructor(root, { play, overlay, reducedMotion = false, farPlane = true }) {
+    this.backdrop = new JungleBackdrop(root, { reducedMotion, farPlane });
     this.playGroup = new THREE.Group();
     this.overlayGroup = new THREE.Group();
     play.add(this.playGroup);

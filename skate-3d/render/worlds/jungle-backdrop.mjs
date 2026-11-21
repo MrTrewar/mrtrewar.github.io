@@ -11,7 +11,7 @@ import { LAYER_PERIOD, buildSilhouettes } from "./jungle-silhouettes.mjs";
 
 const FAR_PLANE = Object.freeze({
   url: "./assets/backdrops/jungle.png",
-  texels: [642, 270],
+  texels: [273, 270],
   bottom: -9,
   depth: -70,
   speed: 0.08,
@@ -21,8 +21,15 @@ const LAYERS = Object.freeze([
   { name: "mid", depth: -45, speed: 0.32 },
   { name: "near", depth: -30, speed: 0.5 },
 ]);
-// Low morning sun: in front of the far plane, behind the far trunks, below the hanging fronds.
-const SUN = Object.freeze({ depth: -65, screenHeight: 0.16, screenShift: 0.18 });
+// Low morning sun in front of the far plane, behind the far trunks. Its centre sits 42 % below
+// the top edge at 62 % of the width: under the score panel in every layout (the panel spans the
+// full width in portrait) and away from the callouts and buttons on the right.
+const SUN = Object.freeze({
+  depth: -65,
+  radius: 1.3,
+  screenHeight: 0.08,
+  screenShift: 0.12,
+});
 const RIVER = Object.freeze({ top: -9.2, bottom: -60, depth: -8 });
 const FIREFLIES = 18;
 const WATERFALL = Object.freeze({ width: 3.8, bottom: -9, top: 8 });
@@ -45,12 +52,13 @@ function texturedMesh(geometry, texture, depth) {
 }
 
 export class JungleBackdrop {
-  constructor(root, { reducedMotion = false } = {}) {
+  // farPlane: false leaves only the painted sky behind the silhouettes (?backdrop=off).
+  constructor(root, { reducedMotion = false, farPlane = true } = {}) {
     this.root = root;
     this.reducedMotion = reducedMotion;
     this.material = swayMaterial({ reducedMotion });
     this.buildSun();
-    this.buildFarPlane();
+    if (farPlane) this.buildFarPlane();
     this.buildLayers();
     this.buildRiver();
     this.buildFireflies();
@@ -58,7 +66,7 @@ export class JungleBackdrop {
 
   buildSun() {
     const sun = new THREE.Mesh(
-      new THREE.CircleGeometry(1.7, 18),
+      new THREE.CircleGeometry(SUN.radius, 18),
       new THREE.MeshBasicMaterial({ color: JUNGLE.sun, fog: false }),
     );
     sun.geometry.rotateY(Math.PI / 2);
@@ -175,6 +183,19 @@ export class JungleBackdrop {
     this.fireflies.instanceMatrix.needsUpdate = true;
   }
 
+  updateFarPlane(distance, camera) {
+    if (!this.farPlane) return;
+    this.farPlane.position.set(
+      FAR_PLANE.depth,
+      snapToGrid(
+        this.farPlane.userData.centerY + camera.y * (1 - FAR_PLANE.speed),
+      ),
+      camera.z,
+    );
+    this.farTexture.offset.x =
+      Math.round(distance * FAR_PLANE.speed * 16) / FAR_PLANE.texels[0];
+  }
+
   // camera: { z, y, width } of the current view; all offsets land on the pixel grid.
   update(distance, time, camera) {
     const step = steppedTime(time);
@@ -186,15 +207,7 @@ export class JungleBackdrop {
       );
       layer.mesh.position.y = snapToGrid(camera.y * (1 - layer.speed));
     }
-    this.farPlane.position.set(
-      FAR_PLANE.depth,
-      snapToGrid(
-        this.farPlane.userData.centerY + camera.y * (1 - FAR_PLANE.speed),
-      ),
-      camera.z,
-    );
-    this.farTexture.offset.x =
-      Math.round(distance * FAR_PLANE.speed * 16) / FAR_PLANE.texels[0];
+    this.updateFarPlane(distance, camera);
     this.sun.position.set(
       SUN.depth,
       snapToGrid(camera.y + camera.height * SUN.screenHeight),
@@ -202,7 +215,7 @@ export class JungleBackdrop {
     );
     this.river.position.z = camera.z;
     this.riverTexture.offset.x =
-      Math.round(distance * 16) / 16 + (this.reducedMotion ? 0 : step * 0.5);
+      Math.round(distance * 16 + (this.reducedMotion ? 0 : step * 8)) / 16;
     this.fallsTexture.offset.y = this.reducedMotion
       ? 0
       : Math.round(step * 30) / 16;

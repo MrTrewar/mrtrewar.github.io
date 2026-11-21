@@ -15,7 +15,7 @@ import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
 import { renderResult, renderRunReport } from "../ui/result-card.mjs";
 import { $, prefersReducedMotion } from "./dom.mjs";
-import { randomRunSeed, seedFromQuery } from "./run-seed.mjs";
+import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 
 const RUN_PANELS = [

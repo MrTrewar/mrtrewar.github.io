@@ -2,35 +2,17 @@
 // The texture has the game resolution, so every texel is exactly one game pixel.
 import * as THREE from "three";
 
+import { expandPalette, skyBands } from "./sky-bands.mjs";
+
 const BLEND_ROWS = 2;
 
-// Band heights as shares of the screen from top to horizon; the last band runs to the bottom.
-export function skyBands(colors, height, shares) {
-  const rows = [];
-  let start = 0;
-  colors.forEach((color, index) => {
-    const end =
-      index === colors.length - 1
-        ? height
-        : Math.round(start + shares[index] * height);
-    rows.push({ color, start, end });
-    start = end;
-  });
-  return rows;
-}
-
-export function skyTexture(
-  colors,
-  width,
-  height,
-  // The horizon band starts at about 40 % of the height, right where the far plane ends.
-  shares = [0.12, 0.09, 0.09, 0.1, 0.6],
-) {
+// keyColors: the five sky colours of the world palette (spec 6.2), top to horizon.
+export function skyTexture(keyColors, width, height) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  const bands = skyBands(colors, height, shares);
+  const bands = skyBands(expandPalette(keyColors), height);
   for (const band of bands) {
     context.fillStyle = band.color;
     context.fillRect(0, band.start, width, band.end - band.start);

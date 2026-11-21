@@ -2,6 +2,7 @@
 import * as THREE from "three";
 
 import { $, prefersReducedMotion } from "../app/dom.mjs";
+import { farPlaneFromQuery } from "../app/query-options.mjs";
 import { session } from "../app/session.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
 import { sideCameraCenter } from "../side-camera.mjs";
@@ -130,6 +131,7 @@ export function buildScene() {
     play,
     overlay,
     reducedMotion: prefersReducedMotion,
+    farPlane: farPlaneFromQuery(location.search),
   });
   view.effects = new PixelEffects(overlay, play, prefersReducedMotion);
   resizeScene();

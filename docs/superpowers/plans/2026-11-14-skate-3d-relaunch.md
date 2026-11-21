@@ -19,7 +19,7 @@
 | Phase | Inhalt                                                  | Status | Freigabe                     |
 | ----- | ------------------------------------------------------- | ------ | ---------------------------- |
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
-| 1     | Render-Pipeline und Dschungel-Look                      | fertig, wartet auf Gate A (Rest-Ausgleich offen) | **Gate A: Stil**             |
+| 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | offen  | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | offen  | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
@@ -29,7 +29,9 @@
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
 
-**Notizen der letzten Sitzung (2026-11-21, Phase 1, angehalten vor Gate A):**
+**Gate A freigegeben (2026-11-21, Nutzer):** Die Stilrichtung stimmt. Die beruhigte Fernebene bleibt; `?backdrop=off` darf als Testoption bleiben. Weiter mit Phase 2, dabei den Rest-Ausgleich beim gerasterten Scroll mit dem Figur-Ziel bauen.
+
+**Notizen der Sitzung (2026-11-21, Phase 1, angehalten vor Gate A):**
 
 - Fertig: Phase 1 bis auf den Rest-Ausgleich beim Scroll, neun lokale Commits auf `feat/skate-3d-relaunch` (WIP-Stand vom 14.11. gesichert, dann ein Schritt pro Commit), nicht gepusht.
 - **Grind-Abweichung geklärt:** Die Regeln waren unverändert. Der Lauf-Seed wird beim Start aus `Math.random` gezogen, und three.js zieht für jede Objekt-UUID ebenfalls aus `Math.random`. Phase 1 baut vor dem ersten Lauf andere Objekte, also bekam die Aufnahme mit Seed 7 eine andere Strecke (Lauf-Seed 1926907587 statt 3892833116, daher „+587 / 2/3 PRO" statt „+467 / 1/3 PRO"). Lösung: `?seed=<zahl>` (`app/query-options.mjs`), das Capture-Werkzeug setzt standardmäßig 3892833116. `tools/sim-golden.test.mjs` sichert den Simulationszustand von 76c9a0c (45-s-Fahrt mit festem Bot). Alle Vorher-Nachher-Aufnahmen haben jetzt identische Spielzustände.

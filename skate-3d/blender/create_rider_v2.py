@@ -52,8 +52,23 @@ def head_face_uv(region, corners):
     return [texture.region_uv(swatch, 0.5 + c.x / 16, 0.5 - c.y / 16) for c in corners]
 
 
+# Body pieces take one of four sprite tones per face, from the light of the sprite (top left, from
+# the camera side) in the rest frame; the toon steps of the game darken the faces turned away.
+RAMPED = ("skin", "shirt", "pants", "shoe")
+RAMP_LIGHT = Vector((0.45, 0.75, 0.5)).normalized()
+RAMP_STEPS = (0.55, 0.1, -0.35)
+
+
+def ramp_uv(region, points, normal):
+    light = normal.dot(RAMP_LIGHT)
+    tone = sum(light <= step for step in RAMP_STEPS)
+    return [texture.region_uv(region, (tone + 0.5) / 4, 0.5) for _ in points]
+
+
 def face_uv(region, points, normal, bounds):
-    """UV per corner for body and board pieces: swatches mapped through their side view."""
+    """UV per corner for body and board pieces: tone ramps by the light, swatches by side view."""
+    if region in RAMPED:
+        return ramp_uv(region, points, normal)
     if region == "wheel" and abs(normal.x) > 0.7:
         center = sum(points, Vector()) / len(points)
         return [texture.region_uv("wheel", 0.5 + (-(p.z - center.z)) / 7.6, 0.5 - (p.y - 3.5) / 7.6) for p in points]

@@ -1,23 +1,45 @@
 """Measurements of rider v2, in game pixels (16 per world unit), game axes: y up, the body faces -z,
 its right side is +x (the side the camera sees). Values were read off player_body_idle.png scaled to
-a 50 px tall figure (1 game px = about 10 sprite px). Only data lives here."""
+a 50 px tall figure (1 game px = about 10 sprite px); lift() stretches them to the sprite's
+proportions at 57 px (round 4). Only data lives here."""
 
 PX = 1 / 16
 DECK_TOP = 10.5
-# Turn of the hips towards the camera (0 = profile, 90 = facing the camera). The idle sprite shows
-# the chest almost from the front; poses turn back towards the profile (push) with their own offset.
-BODY_YAW = 58
+# Turn of the hips towards the camera (0 = profile, 90 = facing the camera). Round 4: the body rides
+# side-on like the old pixel rider and the sprites' three-quarter view; only the head faces the camera.
+BODY_YAW = 28
 # The head keeps one world turn in every pose: the three-quarter face of all three sprites.
 HEAD_YAW = 50
-# The body (not the board) is drawn 4 % larger than the 50 px measurement, so the rolling figure
-# stays at least 48 game pixels tall with bent knees.
+# Girth (x and z) of the body against the 50 px measurement; heights go through lift().
 BODY_SCALE = 1.04
+# Heights of the 50 px measurement → round 4 (old y, new y): ankle, knee, hip joint, head pivot.
+# Measured on player_body_idle.png (498 px): crown to chin 28 %, chin to hip 37.5 %, hip to sole
+# 34 %. The head (16 px from the band to the chin) moves without stretching, so the rolling
+# figure stands 57 px tall (head to height 1:3.56, as on the sprite).
+LIFT = [(10.5, 10.5), (14.0, 14.5), (20.5, 23.1), (28.5, 32.4), (51.0, 61.6)]
+# The arms hang from the shoulder joint and only grow by this factor (the torso grows by 1.3).
+ARM_STRETCH = 1.05
+ARM_ROOT = 39.8
+ARM_BONES = ("Shoulder", "UpperArm", "Forearm", "Hand")
 
 
-def body(point):
-    """Scale a body point about the deck top."""
+def lift(y):
+    """Old height → round-4 height (piecewise linear, rigid above the head pivot)."""
+    for (old_low, new_low), (old_high, new_high) in zip(LIFT, LIFT[1:]):
+        if y <= old_high:
+            return new_low + (y - old_low) * (new_high - new_low) / (old_high - old_low)
+    return y + LIFT[-1][1] - LIFT[-1][0]
+
+
+def body(point, arm=False):
+    """Body point of the 50 px measurement → round-4 body point."""
     x, y, z = point
-    return (x * BODY_SCALE, DECK_TOP + (y - DECK_TOP) * BODY_SCALE, z * BODY_SCALE)
+    height = lift(ARM_ROOT) + (y - ARM_ROOT) * ARM_STRETCH if arm else lift(y)
+    return (x * BODY_SCALE, height, z * BODY_SCALE)
+
+
+def is_arm(bone):
+    return bone.startswith(ARM_BONES)
 
 # name, parent, head, tail (rest pose, body frame, feet on the deck)
 BONES = [
@@ -37,9 +59,9 @@ for side, sign in (("L", -1), ("R", 1)):
         ("Foot" + side, "Shin" + side, (sign * 3.5, 14, 0), (sign * 3.5, 11.5, -5)),
     ]
 
-THIGH = 8.0 * BODY_SCALE
-SHIN = 6.5 * BODY_SCALE
-BONES = [(name, parent, body(head), body(tail)) for name, parent, head, tail in BONES]
+THIGH = lift(28.5) - lift(20.5)
+SHIN = lift(20.5) - lift(14.0)
+BONES = [(name, parent, body(head, is_arm(name)), body(tail, is_arm(name))) for name, parent, head, tail in BONES]
 
 
 def body_parts():
@@ -52,12 +74,12 @@ def body_parts():
             "loft",
             dict(
                 rings=[
-                    ((0, 26.0, -0.1), 6.9, 4.6),
-                    ((0, 30, -0.3), 7.0, 4.8),
-                    ((0, 35, -0.5), 7.1, 4.8),
-                    ((0, 39.8, -0.2), 6.9, 4.6),
-                    ((0, 42.8, 0), 5.4, 3.8),
-                    ((0, 44.6, 0.2), 3.2, 2.8),
+                    ((0, 26.8, -0.1), 6.9, 5.4),
+                    ((0, 30, -0.3), 7.0, 5.8),
+                    ((0, 35, -0.5), 7.1, 5.8),
+                    ((0, 39.8, -0.2), 6.9, 5.4),
+                    ((0, 42.8, 0), 5.4, 4.3),
+                    ((0, 44.6, 0.2), 3.2, 3.0),
                 ],
                 seg=14,
             ),
@@ -67,7 +89,7 @@ def body_parts():
             "Pants",
             "Hips",
             "loft",
-            dict(rings=[((0, 23.6, 0), 5.6, 4.0), ((0, 26.2, 0), 6.1, 4.3), ((0, 29.5, 0), 6.2, 4.2)], seg=12),
+            dict(rings=[((0, 23.6, 0), 5.6, 4.6), ((0, 26.2, 0), 6.1, 5.0), ((0, 29.5, 0), 6.2, 5.0)], seg=12),
             "pants",
         ),
     ]
@@ -89,17 +111,17 @@ def body_parts():
                 "shoe",
             ),
         ]
-    return [(name, bone, kind, scaled(params), region) for name, bone, kind, params, region in parts]
+    return [(name, bone, kind, scaled(params, is_arm(bone)), region) for name, bone, kind, params, region in parts]
 
 
-def scaled(params):
+def scaled(params, arm=False):
     out = dict(params)
     if "center" in out:
-        out["center"] = body(out["center"])
+        out["center"] = body(out["center"], arm)
     if "points" in out:
-        out["points"] = [body(p) for p in out["points"]]
+        out["points"] = [body(p, arm) for p in out["points"]]
     if isinstance(out.get("rings"), list):
-        out["rings"] = [(body(c), a * BODY_SCALE, b * BODY_SCALE) for c, a, b in out["rings"]]
+        out["rings"] = [(body(c, arm), a * BODY_SCALE, b * BODY_SCALE) for c, a, b in out["rings"]]
     for key in ("radii", "radius"):
         if isinstance(out.get(key), tuple):
             out[key] = tuple(v * BODY_SCALE for v in out[key])

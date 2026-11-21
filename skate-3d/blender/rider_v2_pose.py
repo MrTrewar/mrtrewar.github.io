@@ -5,10 +5,10 @@ import math
 
 from mathutils import Quaternion, Vector
 
-from rider_v2_spec import BODY_SCALE, BODY_YAW, BONES, DECK_TOP, HEAD_YAW, SHIN, THIGH
+from rider_v2_spec import BODY_SCALE, BODY_YAW, BONES, HEAD_YAW, SHIN, THIGH, lift
 
 REST = {name: (Vector(head), Vector(tail), parent) for name, parent, head, tail in BONES}
-ANKLE_REST = DECK_TOP + 3.5 * BODY_SCALE
+ANKLE_REST = lift(14.0)
 
 
 def yaw(degrees):
@@ -64,7 +64,7 @@ def solve(pose):
     rotations = {"Hips": hips, "Chest": chest, "Head": head, "Neck": chest.slerp(head, 0.5)}
     hip_position = Vector(pose["hips"])
     # Knees point to screen right like on the sprites, slightly towards the camera and up.
-    knee_hint = screen((1, 0.3, 0.35))
+    knee_hint = screen(pose.get("knee", (1, 0.3, 0.35)))
     for side in ("L", "R"):
         rotations["Shoulder" + side] = chest
         upper, fore = pose["arms"][side]
@@ -85,13 +85,13 @@ def solve(pose):
 # The right arm (R) is the near one on the screen-left side.
 HANG = {"L": ((0.3, -1, -0.1), (0.0, -1, 0.2)), "R": ((-0.28, -1, 0.15), (0.06, -1, 0.25))}
 # Feet: (x, z, lift, toe pitch) of the ankle; the left foot is the front foot.
-STAND = {"L": (-0.6, -5.6, 0), "R": (0.6, 6.0, 0)}
-WIDE = {"L": (-0.6, -7.6, 0), "R": (0.6, 8.0, 0)}
+STAND = {"L": (-0.6, -6.8, 0), "R": (0.6, 7.2, 0)}
+WIDE = {"L": (-0.6, -8.8, 0), "R": (0.6, 9.2, 0)}
 
 
 def pose(hips_y, lean=6, chest=4, head=0, arms=None, feet=None, hips_z=0, **extra):
     data = {
-        "hips": (0, DECK_TOP + (hips_y - DECK_TOP) * BODY_SCALE, hips_z * BODY_SCALE),
+        "hips": (0, lift(hips_y), hips_z * BODY_SCALE),
         "lean": lean,
         "chest": chest,
         "head": head,
@@ -112,15 +112,20 @@ PUSH_ARMS_BACK = {"L": ((0.7, -0.7, 0), (0.95, 0.15, 0)), "R": ((-0.35, -1, 0.2)
 PUSH_FEET_DOWN = {"L": (-0.4, -5.0, 0), "R": (0.8, 14.0, -9.5, -25)}
 PUSH_FEET_BACK = {"L": (-0.4, -5.0, 0), "R": (0.8, 16.5, -7.0, -20)}
 PUSH_FEET_UP = {"L": (-0.4, -5.0, 0), "R": (0.8, 8.5, -1.5, -5)}
-PUSH = dict(turn=-35, lean=20, chest=8, head=-2)
+PUSH = dict(turn=-12, lean=20, chest=8, head=-2)
 # player_body_jumping.png: deep squat, knees forward, both arms reaching forward and down.
-CROUCH_ARMS = {"L": ((0.45, -0.85, -0.2), (0.35, -0.9, -0.1)), "R": ((0.25, -0.95, 0.4), (0.65, -0.5, 0.3))}
-CROUCH = pose(18.4, lean=22, chest=4, head=-2, turn=-8, arms=CROUCH_ARMS, hips_z=5.6, feet={"L": (-0.6, -5.0, 0), "R": (0.6, 6.5, 0)})
-AIR_FEET = {"L": (-0.6, -6.4, 0.5), "R": (0.6, 6.8, 0.5)}
-AIR = pose(20.8, lean=14, chest=6, head=-2, turn=-6, arms=CROUCH_ARMS, hips_z=3.0, feet=AIR_FEET)
+CROUCH_ARMS = {"L": ((0.45, -0.85, -0.2), (0.35, -0.9, -0.1)), "R": ((0.1, -1, 0.4), (0.4, -0.9, 0.3))}
+SQUAT_ARMS = {"L": ((0.55, -0.8, -0.2), (0.45, -0.9, -0.1)), "R": ((0.05, -1, 0.4), (0.25, -1, 0.35))}
+# Round 4: thighs level and shins upright (feet in front of and behind the hips), so both knees stand
+# out in front of the shirt; the sprite's squat has longer legs than its idle pose, so this is the
+# readable compromise at game size.
+CROUCH = pose(20.0, lean=16, chest=4, head=-4, arms=SQUAT_ARMS, hips_z=4.6, knee=(1, 0.6, 0.3), feet={"L": (-0.6, -6.6, 0), "R": (0.6, 7.8, 0)})
+AIR_FEET = {"L": (-0.6, -7.4, 0.5), "R": (0.6, 7.8, 0.5)}
+# Round 4: the flight pose stays long (hips higher, side-on), so flips read as a figure on a board.
+AIR = pose(22.6, lean=12, chest=6, head=-2, arms=CROUCH_ARMS, hips_z=2.4, feet=AIR_FEET)
 SPREAD_ARMS = {"L": ((0.85, -0.5, -0.2), (0.9, -0.15, -0.1)), "R": ((-0.85, -0.5, 0.3), (-0.9, -0.15, 0.2))}
-AIR_SPREAD = pose(20.5, lean=15, chest=6, head=-2, turn=-6, arms=SPREAD_ARMS, hips_z=3.0, feet=AIR_FEET)
-EXTEND = pose(27.6, lean=8, chest=4, head=-2, turn=-6, arms={"L": ((0.7, -0.2, -0.2), (0.8, 0.4, -0.1)), "R": ((0.6, -0.3, 0.4), (0.7, 0.3, 0.3))})
+AIR_SPREAD = pose(22.3, lean=13, chest=6, head=-2, arms=SPREAD_ARMS, hips_z=2.4, feet=AIR_FEET)
+EXTEND = pose(27.6, lean=8, chest=4, head=-2, arms={"L": ((0.7, -0.2, -0.2), (0.8, 0.4, -0.1)), "R": ((0.6, -0.3, 0.4), (0.7, 0.3, 0.3))})
 BRAKE = pose(25.8, lean=-10, chest=-4, head=2, turn=6, arms={"L": ((0.7, -0.5, -0.2), (0.9, 0.1, -0.1)), "R": ((0.6, -0.6, 0.4), (0.8, 0, 0.3))}, feet=WIDE)
 
 
@@ -156,8 +161,8 @@ CLIPS = {
     "grind-nose": [(0.0, NOSE), (1.0, NOSE)],
     "grind-board": [(0.0, BOARD), (1.0, BOARD)],
     # Additive layers for the trick poses (reference: the first key of "air").
-    "layer-tuck": [(0.0, pose(18.2, lean=18, chest=6, head=-2, turn=-6, arms=CROUCH_ARMS, hips_z=4.2, feet={"L": (-0.6, -5.6, 3), "R": (0.6, 6.0, 3)}))],
-    "layer-reach": [(0.0, pose(19.6, lean=30, chest=14, head=-2, turn=-6, arms={"L": ((0.3, -1, -0.2), (0.1, -1, -0.1)), "R": ((0.2, -1, 0.3), (0.1, -1, 0.2))}, hips_z=3.0, feet=AIR_FEET))],
-    "layer-spread": [(0.0, pose(20.8, lean=14, chest=6, head=-2, turn=-6, arms={"L": ((1, 0.2, -0.1), (1, 0.4, 0)), "R": ((-1, 0.2, 0.2), (-1, 0.4, 0.1))}, hips_z=3.0, feet=AIR_FEET))],
-    "layer-legs": [(0.0, pose(20.8, lean=14, chest=6, head=-2, turn=-6, arms=CROUCH_ARMS, hips_z=3.0, feet={"L": (-0.6, -9.5, 1), "R": (0.6, 10, 1)}))],
+    "layer-tuck": [(0.0, pose(20.4, lean=16, chest=6, head=-2, arms=CROUCH_ARMS, hips_z=3.4, feet={"L": (-0.6, -6.8, 2.5), "R": (0.6, 7.0, 2.5)}))],
+    "layer-reach": [(0.0, pose(21.4, lean=28, chest=14, head=-2, arms={"L": ((0.3, -1, -0.2), (0.1, -1, -0.1)), "R": ((0.2, -1, 0.3), (0.1, -1, 0.2))}, hips_z=2.4, feet=AIR_FEET))],
+    "layer-spread": [(0.0, pose(22.6, lean=12, chest=6, head=-2, arms={"L": ((1, 0.2, -0.1), (1, 0.4, 0)), "R": ((-1, 0.2, 0.2), (-1, 0.4, 0.1))}, hips_z=2.4, feet=AIR_FEET))],
+    "layer-legs": [(0.0, pose(22.6, lean=12, chest=6, head=-2, arms=CROUCH_ARMS, hips_z=2.4, feet={"L": (-0.6, -10.5, 1), "R": (0.6, 11, 1)}))],
 }

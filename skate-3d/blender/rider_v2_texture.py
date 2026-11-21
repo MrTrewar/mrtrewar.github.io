@@ -98,6 +98,15 @@ def swatch(width, height, base, accents):
     return out
 
 
+def ramp(width, height, tones_light_to_dark):
+    """Four vertical stripes, light to dark: body faces pick their stripe by the light (round 4)."""
+    out = np.ones((height, width, 4))
+    stripe = width // len(tones_light_to_dark)
+    for index, tone in enumerate(tones_light_to_dark):
+        out[:, index * stripe : (index + 1) * stripe, :3] = rgb(tone)
+    return out
+
+
 def wheel_cap():
     out = np.zeros((16, 16, 4))
     out[..., 3] = 1
@@ -135,11 +144,11 @@ def paint_atlas(sprite_path):
     painted = {
         "head": head_crop(load_sprite(sprite_path)),
         "hair": swatch(16, 16, hair[2], [(hair[1], 5, 0), (hair[0], 11, 3)]),
-        "skin": swatch(16, 16, skin[1], []),
-        "shoe": swatch(16, 16, shoe[1], [(shoe[0], 9, 1)]),
+        "skin": ramp(16, 16, skin),
+        "shoe": ramp(16, 16, [shoe[0], shoe[0], shoe[1], shoe[2]]),
         "phones": cup(phones),
-        "shirt": swatch(32, 32, shirt[0], [(shirt[1], 23, 0)]),
-        "pants": swatch(32, 32, pants[1], []),
+        "shirt": ramp(32, 32, shirt),
+        "pants": ramp(32, 32, pants),
         "deck": deck_ramp(),
         "wheel": wheel_cap(),
         "truck": swatch(16, 16, PALETTE["truck"][0], [(PALETTE["truck"][1], 4, 0)]),

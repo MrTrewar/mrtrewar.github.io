@@ -8,11 +8,11 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 
 // Resolved from this module, so tools pages in other folders load the same file.
 export const MODEL_URL = new URL(
-  "../assets/rider-v2.glb?v=rider-v2-1",
+  "../assets/rider-v2.glb?v=rider-v2-4",
   import.meta.url,
 ).href;
 // Height of the trick pivot (hips) and of the board's flip axis above the wheels, in world units.
-export const PIVOT = 1.6;
+export const PIVOT = 1.85;
 export const BOARD_CENTER = 0.42;
 // The sprite deck (skateboard.png); unlocked decks replace it.
 export const DEFAULT_DECK = "#f88b22";

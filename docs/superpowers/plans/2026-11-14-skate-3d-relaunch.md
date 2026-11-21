@@ -20,8 +20,8 @@
 | ----- | ------------------------------------------------------- | ------ | ---------------------------- |
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
-| 2     | Figur v2                                                | fertig, wartet auf Gate B (Runde 4; Gate B am 2026-11-22 nicht freigegeben) | **Gate B: Ähnlichkeit**      |
-| 3     | Spielregeln v5, Kamera, Neustart                        | offen  | **Gate C: Spielgefühl**      |
+| 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
+| 3     | Spielregeln v5, Kamera, Neustart                        | in Arbeit | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
@@ -30,6 +30,8 @@
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
 
 **Gate A freigegeben (2026-11-21, Nutzer):** Die Stilrichtung stimmt. Die beruhigte Fernebene bleibt; `?backdrop=off` darf als Testoption bleiben. Weiter mit Phase 2, dabei den Rest-Ausgleich beim gerasterten Scroll mit dem Figur-Ziel bauen.
+
+**Gate B freigegeben (2026-11-22, Nutzer, nach Runde 4).** Die Figur bleibt so. Feinschliff für später (Phase 9 oder bei Gelegenheit): Die Hocke ist flacher als auf dem Sprung-Sprite, der Rodeo zeigt die braune Unterseite des Decks, die Grind-Posen wirken etwas frontal. Weiter mit Phase 3.
 
 **Gate B nicht freigegeben (2026-11-22, Nutzer): Runde 4.** Befund der Prüfung: Nahansicht von Gesicht, Bart, Kopfhörer und Farben trifft das Sprite gut und bleibt so. Im Spiel wirkt die Figur aber schlechter als die alte: Sie steht frontal zur Kamera wie ein Block, der Kopf ist zu groß, die Beine sind zu kurz; die alte Figur fuhr seitlich im Profil und las sich als Skater. Bei 844×390 ist der Kopf beim Start fast schwarz, das Gesicht kaum erkennbar. Beim Rodeo-Flip ist die Figur nur ein Knäuel, die Hocke liest sich als Block. Ziele für Runde 4 (gemessen, nicht nur angesehen): (1) Kopf zu Körperhöhe etwa 1:4,4 wie im Sprite (bisher 1:3,2), (2) Rumpf, Hüfte und Beine seitlich wie im Sprite, nur der Kopf zur Kamera, (3) Knie in Hocke, Landung und Pushen sichtbar, Arme mit Toon-Schattierung, Schuhe erkennbar, (4) Figur um 56 statt 48 Spiel-Pixel, (5) Gesicht in allen Größen erkennbar, auch bei 844×390 und 390×844, (6) Flips im Flug als Figur mit Brett lesbar. Höchstens zwei Unter-Iterationen, danach wieder vor Gate B anhalten.
 

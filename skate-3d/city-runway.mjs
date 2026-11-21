@@ -54,7 +54,6 @@ export class CityRunwayLights {
       if (m.x > 0) batch.add(plane, this.halos[m.phase], [m.x + .16, m.y, m.z], [1.8 * m.size, .95, 1], [0, Math.PI / 2, 0]);
     }
     batch.finish();
-    group.traverse(o => { o.castShadow = false; o.receiveShadow = false; });
     parent.add(group);
     parent.userData.runwayLights = { count: markers.length, endpoints: markers.filter(m => m.endpoint).length };
   }

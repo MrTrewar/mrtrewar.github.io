@@ -236,10 +236,6 @@ export class WorldScene {
     this.worlds.forEach((world, i) => { world.root.visible = i === index; world.scene.setVisible?.(i === index); });
     return true;
   }
-  // Shader warm-up: every world visible at once, then back to the active one.
-  showAll(visible) {
-    this.worlds.forEach((world, i) => { const shown = visible || i === this.index; world.root.visible = shown; world.scene.setVisible?.(shown); });
-  }
   get active() { return this.worlds[this.index].scene; }
   update(distance, time, target, active = true, camera = { z: 0, y: 0, width: 40, height: 24 }) {
     const changed = this.transition.update(time, target, active);

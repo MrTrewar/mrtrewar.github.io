@@ -182,8 +182,4 @@ export class JungleSurfaces {
     this.sync([], 0);
     this.partsById.clear();
   }
-
-  set visible(value) {
-    this.group.visible = value;
-  }
 }

@@ -108,6 +108,7 @@ export function buildScene() {
     powerPreference: "high-performance",
   });
   renderer.shadowMap.enabled = false;
+  renderer.info.autoReset = false;
   renderer.toneMapping = THREE.NoToneMapping;
   const fog = new THREE.Fog("#426d63", 34, 100);
   const backdrop = new THREE.Scene();
@@ -160,7 +161,10 @@ export function updatePalette(dt, snap = false) {
   }
 }
 
+// One frame takes several render() calls (backdrop, play, post quad, overlay); the counters are
+// reset once per frame so renderer.info covers the whole frame.
 export function renderFrame() {
+  view.renderer.info.reset();
   view.post.render(view.renderer, {
     backdrop: view.backdrop,
     play: view.scene,

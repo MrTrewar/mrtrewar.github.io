@@ -26,6 +26,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.evaluate(()=>advanceFrames(1));
     // Phase 1: fixed zoom from the pixel grid (spec 5), rider anchored at 30 percent.
     const startView=await inspect();assert.equal(startView.viewWidth,startView.grid.unitsWide,JSON.stringify(startView));assert.ok(startView.viewWidth>=34&&startView.viewWidth<=46);assert.ok(Number.isInteger(startView.grid.scale));assert.ok(startView.lookAhead>21.7);assert.ok(startView.riderScreenX>.29&&startView.riderScreenX<.31);
+    assert.ok(startView.renderCalls>0&&startView.renderCalls<=90,`draw calls per frame: ${startView.renderCalls}`);
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
     await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(66));await page.keyboard.up('ArrowLeft');
     const left=await inspect();assert.equal(left.x,-8);assert.equal(left.vx,0);assert.equal(left.state,'playing');

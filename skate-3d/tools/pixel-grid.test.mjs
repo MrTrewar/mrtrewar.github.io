@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  MAX_UNITS_WIDE,
+  MIN_UNITS_HIGH,
   PIXELS_PER_UNIT,
   chooseGrid,
+  legacyStartWidth,
   snapToGrid,
 } from "../render/pixel-grid.mjs";
 
@@ -62,21 +65,30 @@ test("the canvas covers the screen up to less than two game pixels", () => {
   }
 });
 
-test("landscape screens with enough pixels show 34 to 46 world units", () => {
-  for (const screen of SCREENS.filter(
-    (entry) => entry.css[0] > entry.css[1] && entry.css[0] * entry.dpr >= 1088,
-  )) {
+test("no screen shows more than 44 world units, whatever its pixel ratio", () => {
+  for (const screen of SCREENS) {
     const { unitsWide } = gridFor(screen);
-    assert.ok(
-      unitsWide >= 34 && unitsWide <= 46,
-      `${JSON.stringify(screen)} → ${unitsWide}`,
-    );
+    assert.ok(unitsWide <= MAX_UNITS_WIDE, `${JSON.stringify(screen)} → ${unitsWide}`);
   }
 });
 
-test("there is always room for a jump above and a gap below the rider", () => {
+test("the rider is at least as large as with the pre-relaunch start zoom", () => {
+  for (const screen of SCREENS) {
+    const { unitsWide } = gridFor(screen);
+    const limit = legacyStartWidth(screen.css[0] / screen.css[1]);
+    assert.ok(unitsWide <= limit + 1e-9, `${JSON.stringify(screen)} → ${unitsWide} > ${limit}`);
+  }
+});
+
+test("the widest view within the limits wins, so the course ahead stays visible", () => {
+  const grid = gridFor({ css: [844, 390], dpr: 3 });
+  assert.equal(grid.scale, 5);
+  assert.equal(gridFor({ css: [1440, 900], dpr: 1 }).unitsWide, 30);
+});
+
+test("there is always room for a jump from a rail above the rider", () => {
   for (const screen of SCREENS)
-    assert.ok(gridFor(screen).unitsHigh >= 16, JSON.stringify(screen));
+    assert.ok(gridFor(screen).unitsHigh >= MIN_UNITS_HIGH, JSON.stringify(screen));
 });
 
 test("one world unit is always sixteen game pixels", () => {

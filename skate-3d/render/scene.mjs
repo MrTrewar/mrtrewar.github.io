@@ -16,6 +16,9 @@ const NEAR = 0.1;
 const FAR = 160;
 const CAMERA_DISTANCE = 32;
 const FOLLOW_RATE = 6;
+// Rider height (model 1.92 × scale 1.65) plus one unit of headroom. Low views (844×390 at ratio 1
+// shows 12 units) lift the camera just enough to keep a jump from a rail in the frame.
+const RIDER_HEADROOM = 1.92 * 1.65 + 1;
 
 export const view = {
   renderer: null,
@@ -89,7 +92,9 @@ export function updateCamera(dt, snap = false) {
   view.cameraZ = snap
     ? targetZ
     : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);
-  const centerY = 1.1 + (session.run?.lastSurfaceY || 0) * 0.45;
+  const restingY = 1.1 + (session.run?.lastSurfaceY || 0) * 0.45;
+  const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
+  const centerY = Math.max(restingY, riderTop - viewHeight / 2);
   const shake =
     session.kick > 0 && !prefersReducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick

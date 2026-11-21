@@ -3,8 +3,15 @@
 // multiples of 1/16 land exactly on pixel boundaries.
 
 export const PIXELS_PER_UNIT = 16;
-const MIN_UNITS_HIGH = 16;
-const TARGET_UNITS_WIDE = Object.freeze({ landscape: 40, portrait: 30 });
+// Fixed zoom until phase 3 (plan, phase 1): never wider than 44 units and never wider than the
+// pre-relaunch start zoom, so the rider is at least as large as before. Only whole scales are
+// allowed, so a window offers few widths (1440 CSS px at ratio 1: 45 or 30); the widest one
+// within both limits wins, because it shows the most of the course ahead.
+export const MAX_UNITS_WIDE = 44;
+// sideCameraWidth(aspect, baseSpeed) of commit 76c9a0c.
+export const legacyStartWidth = (aspect) => Math.max(28, aspect * 14) * 1.2;
+// A jump from the highest rail (4.7 units plus the rider) fits with the camera clamp in scene.mjs.
+export const MIN_UNITS_HIGH = 12;
 const MAX_SCALE = 12;
 
 const evenFloor = (value) => Math.floor(value / 2) * 2;
@@ -12,10 +19,7 @@ const evenFloor = (value) => Math.floor(value / 2) * 2;
 export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
   const deviceWidth = Math.round(cssWidth * devicePixelRatio);
   const deviceHeight = Math.round(cssHeight * devicePixelRatio);
-  const target =
-    cssWidth >= cssHeight
-      ? TARGET_UNITS_WIDE.landscape
-      : TARGET_UNITS_WIDE.portrait;
+  const limit = Math.min(MAX_UNITS_WIDE, legacyStartWidth(cssWidth / cssHeight));
   const candidates = Array.from({ length: MAX_SCALE }, (_, index) => {
     const scale = index + 1;
     const gameWidth = Math.max(2, evenFloor(deviceWidth / scale));
@@ -28,16 +32,15 @@ export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
       unitsHigh: gameHeight / PIXELS_PER_UNIT,
     };
   });
-  const tallEnough = candidates.filter(
+  const narrowEnough = candidates.filter((grid) => grid.unitsWide <= limit);
+  const fitting = narrowEnough.filter(
     (grid) => grid.unitsHigh >= MIN_UNITS_HIGH,
   );
-  if (!tallEnough.length)
-    return { ...candidates[0], deviceWidth, deviceHeight };
-  const best = tallEnough.reduce((winner, grid) =>
-    Math.abs(grid.unitsWide - target) < Math.abs(winner.unitsWide - target)
-      ? grid
-      : winner,
-  );
+  if (!fitting.length) {
+    const widest = narrowEnough[0] || candidates[candidates.length - 1];
+    return { ...widest, deviceWidth, deviceHeight };
+  }
+  const [best] = fitting;
   return { ...best, deviceWidth, deviceHeight };
 }
 

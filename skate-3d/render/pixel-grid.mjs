@@ -46,3 +46,10 @@ export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
 
 export const snapToGrid = (value) =>
   Math.round(value * PIXELS_PER_UNIT) / PIXELS_PER_UNIT;
+
+// Scroll remainder in game pixels: surfaces are drawn at the snapped scroll (render/entities.mjs),
+// the composite pass moves the play layer by what the rounding left out.
+export function scrollRemainder(distance = 0) {
+  const scroll = distance * PIXELS_PER_UNIT;
+  return scroll - Math.round(scroll);
+}

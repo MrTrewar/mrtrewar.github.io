@@ -2,7 +2,7 @@
 import { CRASH_DURATION } from "../pixel-effects.mjs";
 import { updateEntities } from "../render/entities.mjs";
 import { updateGhost } from "../render/ghost.mjs";
-import { animateSkater } from "../render/rider.mjs";
+import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../simulation.mjs";
 import {
@@ -89,6 +89,6 @@ export function animate(time) {
     session.lastHud = time;
   }
   fadeCallouts();
-  renderFrame();
+  renderFrame(renderRider);
   requestAnimationFrame(animate);
 }

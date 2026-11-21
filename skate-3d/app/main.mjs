@@ -2,7 +2,7 @@
 import { wireKeyboard } from "../input/keyboard.mjs";
 import { wireTouch } from "../input/touch.mjs";
 import { buildGhost } from "../render/ghost.mjs";
-import { applyDeck, loadRider } from "../render/rider.mjs";
+import { applyDeck, loadRider, riderScenes } from "../render/rider.mjs";
 import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs";
 import { renderHelpLists } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
@@ -67,7 +67,9 @@ function wireWindow() {
     event.preventDefault();
     pause();
   });
-  $("world").addEventListener("webglcontextrestored", precompileShaders);
+  $("world").addEventListener("webglcontextrestored", () =>
+    precompileShaders(riderScenes()),
+  );
 }
 
 async function init() {
@@ -79,7 +81,7 @@ async function init() {
     buildGhost();
     applyDeck();
     resetRun();
-    precompileShaders();
+    precompileShaders(riderScenes());
     wireButtons();
     wireKeyboard();
     wireTouch();

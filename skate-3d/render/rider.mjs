@@ -1,141 +1,100 @@
-// The skater model: loading, splitting into rider and board, and per-frame posing.
+// The rider in the frame: loads rider v2, picks clips, applies the trick layer, renders the
+// 96×96 sprite and tells the composite pass where it goes (whole game pixels).
 import * as THREE from "three";
 
-import { CHALLENGES } from "../progress.mjs";
 import { session } from "../app/session.mjs";
-import { trickPose } from "../trick-pose.mjs";
-import { GLTFLoader } from "../vendor/GLTFLoader.js";
+import { CHALLENGES } from "../progress.mjs";
+import { chooseClip } from "../rider/clip-state.mjs";
+import { ClipPlayer } from "../rider/clips.mjs";
+import { loadRig, rig, setDeckColor } from "../rider/rig.mjs";
+import {
+  applyTrickLayer,
+  leanAngle,
+  trickPoseFor,
+} from "../rider/trick-layer.mjs";
 import { BlobShadow } from "./blob-shadow.mjs";
-import { snapToGrid } from "./pixel-grid.mjs";
+import { PIXELS_PER_UNIT, snapToGrid } from "./pixel-grid.mjs";
+import { ANCHOR_TEXEL, RiderSprite, SPRITE_TEXELS } from "./rider-sprite.mjs";
 import { view } from "./scene.mjs";
 
-const MODEL_URL = "./assets/pixel-rider.glb?v=side-jungle-v4";
+export { rig };
 
-export const rig = {
-  skater: null,
-  trickRig: null,
-  rider: null,
-  board: null,
-  deckMaterial: null,
-  bones: new Map(),
-  shadow: null,
+const RAIL_SINK = 0.1;
+const LEAN_RATE = 9;
+export const riderView = {
+  sprite: null,
+  clips: null,
+  anchor: new THREE.Object3D(),
+  shadow: new BlobShadow(),
+  visible: false,
 };
 
 export async function loadRider() {
-  const loader = new GLTFLoader();
-  const model = await loader.loadAsync(MODEL_URL);
-  const skater = new THREE.Group();
-  const trickRig = new THREE.Group();
-  const rider = new THREE.Group();
-  const board = new THREE.Group();
-  Object.assign(rig, { skater, trickRig, rider, board });
-  skater.add(trickRig);
-  trickRig.add(rider, board);
-  board.position.y = 0.16;
-  view.scene.add(skater);
-  rig.shadow = new BlobShadow(view.scene);
-  view.scene.updateMatrixWorld(true);
-  // Preserve exported mesh transforms when splitting the Blender asset for tricks.
-  model.scene.updateMatrixWorld(true);
-  for (const child of [...model.scene.children]) {
-    (child.name.startsWith("Board") ? board : rider).attach(child);
-  }
-  skater.scale.setScalar(1.65);
-  rider.traverse((object) => {
-    if (object.isBone)
-      rig.bones.set(object.name, {
-        bone: object,
-        rest: object.rotation.clone(),
-      });
-  });
-  board.traverse((object) => {
-    if (!object.isMesh || !object.name.startsWith("Board.Deck")) return;
-    object.material = object.material.clone();
-    rig.deckMaterial = object.material;
-  });
+  await loadRig();
+  riderView.sprite = new RiderSprite();
+  riderView.clips = new ClipPlayer(rig.root, rig.animations);
+  riderView.clips.play("roll", 0);
+  riderView.clips.refresh();
+  // Invisible marker in the play scene: the world position the sprite stands on.
+  view.scene.add(riderView.anchor);
 }
 
 export function applyDeck() {
-  if (!rig.deckMaterial) return;
   const unlocked = CHALLENGES.find(
     (challenge) => challenge.id === session.progress.selected,
   );
-  rig.deckMaterial.color.set(unlocked?.color || "#ffffff");
-}
-
-function rotateJoint(name, x = 0, z = 0) {
-  const joint = rig.bones.get(name);
-  if (!joint) return;
-  joint.bone.rotation.copy(joint.rest);
-  joint.bone.rotation.x += x;
-  joint.bone.rotation.z += z;
+  setDeckColor(unlocked?.color);
 }
 
 export function animateSkater(dt, isIntro) {
   const { run, state } = session;
-  const { skater, trickRig, rider, board } = rig;
-  const pose = trickPose(
-    isIntro ? null : run.activeTrick,
-    run.jumpTime,
-    run.landingTime,
-  );
-  skater.visible = state !== "crashing" && state !== "over";
-  // Whole game pixels, like the surfaces, so rider and deck never drift apart by a sub-pixel.
-  skater.position.set(
+  const { clips, anchor, shadow } = riderView;
+  if (!clips) return;
+  riderView.visible = state !== "crashing" && state !== "over";
+  anchor.position.set(
     0,
-    isIntro ? 0 : snapToGrid(run.y - (run.rail ? 0.1 : 0)),
+    isIntro ? 0 : snapToGrid(run.y - (run.rail ? RAIL_SINK : 0)),
     isIntro ? 0 : snapToGrid(-run.x),
   );
-  rig.shadow.update(run, !isIntro && skater.visible);
-  const lean = isIntro ? 0 : run.rail ? run.balance * 0.16 : -run.vx * 0.018;
-  skater.rotation.z = THREE.MathUtils.damp(skater.rotation.z, lean, 9, dt);
-  skater.rotation.y = THREE.MathUtils.damp(
-    skater.rotation.y,
-    isIntro ? 0.18 : 0,
-    6,
+  shadow.update(run, !isIntro && riderView.visible);
+  clips.play(chooseClip(run, state));
+  const pose = trickPoseFor(run, state);
+  applyTrickLayer(clips, pose, run, isIntro ? "intro" : state);
+  rig.skater.rotation.x = THREE.MathUtils.damp(
+    rig.skater.rotation.x,
+    leanAngle(run, isIntro ? "intro" : state),
+    LEAN_RATE,
     dt,
   );
-  trickRig.rotation.set(
-    pose.pitch,
-    pose.yaw + (isIntro ? 0 : run.stance * Math.PI),
-    pose.roll,
-  );
-  rider.rotation.x = pose.bodyPitch;
-  rider.position.z = pose.bodyOffsetZ;
-  rider.position.y = pose.bodyLift - (pose.tuck + pose.landing) * 0.15;
-  const bend = pose.tuck + pose.landing;
-  const railArms = run.rail ? 0.3 : 0;
-  rotateJoint(
-    "Torso",
-    bend * 0.35 + pose.torsoBend,
-    run.rail ? -run.balance * 0.2 : 0,
-  );
-  rotateJoint("Head", -bend * 0.25);
-  rotateJoint("ThighBack", bend * 0.9 + pose.legSpread);
-  rotateJoint("ShinBack", -bend * 1.25);
-  rotateJoint("ThighFront", -bend * 0.7 - pose.legSpread);
-  rotateJoint("ShinFront", bend * 1.1);
-  rotateJoint(
-    "UpperArmL",
-    pose.tuck * 0.8 + pose.armReach,
-    -pose.armSpread - railArms,
-  );
-  rotateJoint(
-    "UpperArmR",
-    -pose.tuck * 0.8 + pose.armReach,
-    pose.armSpread + railArms,
-  );
-  rotateJoint("ForearmL", -pose.tuck * 0.5 - pose.armReach * 0.6);
-  rotateJoint("ForearmR", pose.tuck * 0.5 - pose.armReach * 0.6);
-  board.position.set(
-    pose.boardOffsetX,
-    0.16 + pose.boardLift,
-    pose.boardOffsetZ,
-  );
-  board.rotation.set(pose.boardPitch, pose.boardYaw, pose.boardRoll);
-  if (run.rail && !isIntro) trickRig.rotation.y = run.stance * Math.PI + 0.05;
-  if (state === "over") {
-    trickRig.rotation.z = -0.7;
-    board.rotation.y = 0.8;
-  }
+  clips.update(dt);
 }
+
+// World point → game pixel (x from the left, y from the bottom) of the side camera.
+export function toGamePixel(z, y) {
+  const { lookTarget, viewWidth, viewHeight } = view;
+  return [
+    Math.round((lookTarget.z - z + viewWidth / 2) * PIXELS_PER_UNIT),
+    Math.round((y - lookTarget.y + viewHeight / 2) * PIXELS_PER_UNIT),
+  ];
+}
+
+// Draws the sprite and returns what the composite pass needs for this frame.
+export function renderRider(renderer) {
+  const { sprite, anchor, shadow, visible } = riderView;
+  if (!sprite) return { rider: null, shadow: null };
+  if (visible) sprite.render(renderer, rig.scene);
+  const [x, y] = toGamePixel(anchor.position.z, anchor.position.y);
+  return {
+    rider: {
+      texture: sprite.target.texture,
+      origin: [x - ANCHOR_TEXEL[0], y - ANCHOR_TEXEL[1]],
+      size: SPRITE_TEXELS,
+      visible,
+    },
+    shadow: shadow.rect(toGamePixel),
+  };
+}
+
+// The rider scene for precompileShaders(): toon and skinning programs link before the first run.
+export const riderScenes = () =>
+  riderView.sprite ? [[rig.scene, riderView.sprite.camera]] : [];

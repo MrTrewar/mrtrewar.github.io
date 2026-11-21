@@ -6,6 +6,7 @@ import {
   MIN_UNITS_HIGH,
   PIXELS_PER_UNIT,
   chooseGrid,
+  scrollRemainder,
   legacyStartWidth,
   snapToGrid,
 } from "../render/pixel-grid.mjs";
@@ -102,4 +103,21 @@ test("snapping moves a value to the nearest game pixel", () => {
   assert.equal(snapToGrid(1.03), 1);
   assert.equal(snapToGrid(1.04), 1.0625);
   assert.equal(snapToGrid(-0.5), -0.5);
+});
+
+test("the scroll remainder is what the snapped scroll leaves out, within half a game pixel", () => {
+  assert.equal(scrollRemainder(0), 0);
+  assert.equal(scrollRemainder(1 / 16), 0);
+  assert.ok(Math.abs(scrollRemainder(0.03) - 0.48) < 1e-9);
+  assert.ok(Math.abs(scrollRemainder(0.035) - (0.56 - 1)) < 1e-9);
+  for (let distance = 0; distance < 3; distance += 0.0137)
+    assert.ok(Math.abs(scrollRemainder(distance)) <= 0.5 + 1e-9);
+});
+
+test("snapped scroll plus remainder gives the exact scroll in game pixels", () => {
+  for (const distance of [0.01, 1.234, 57.891]) {
+    const exact = distance * PIXELS_PER_UNIT;
+    const snapped = snapToGrid(distance) * PIXELS_PER_UNIT;
+    assert.ok(Math.abs(snapped + scrollRemainder(distance) - exact) < 1e-9);
+  }
 });

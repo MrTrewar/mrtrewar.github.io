@@ -10,7 +10,7 @@ import { sideCameraCenter } from "../side-camera.mjs";
 import { BIOMES } from "../simulation.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
-import { chooseGrid, snapToGrid } from "./pixel-grid.mjs";
+import { chooseGrid, scrollRemainder, snapToGrid } from "./pixel-grid.mjs";
 import { PostPass } from "./post-pass.mjs";
 import { skyTexture } from "./sky.mjs";
 
@@ -68,11 +68,17 @@ export function resizeScene() {
   const ratio = window.devicePixelRatio || 1;
   view.grid = grid;
   view.renderer.setPixelRatio(1);
-  view.renderer.setSize(grid.gameWidth, grid.gameHeight, false);
+  // The canvas has device resolution, so the play layer can move by device pixels (phase 2);
+  // every layer is still drawn at game resolution and composed per game pixel.
+  view.renderer.setSize(
+    grid.gameWidth * grid.scale,
+    grid.gameHeight * grid.scale,
+    false,
+  );
   const canvas = view.renderer.domElement;
   canvas.style.width = `${(grid.gameWidth * grid.scale) / ratio}px`;
   canvas.style.height = `${(grid.gameHeight * grid.scale) / ratio}px`;
-  view.post.setSize(grid.gameWidth, grid.gameHeight);
+  view.post.setSize(grid.gameWidth, grid.gameHeight, grid.scale);
   view.viewWidth = grid.unitsWide;
   view.viewHeight = grid.unitsHigh;
   view.sky?.dispose();
@@ -169,10 +175,15 @@ export function updatePalette(dt, snap = false) {
   }
 }
 
-// One frame takes several render() calls (backdrop, play, post quad, overlay); the counters are
-// reset once per frame so renderer.info covers the whole frame.
-export function renderFrame() {
+// One frame takes several render() calls (rider sprite, backdrop, play, overlay, composite); the
+// counters are reset once per frame so renderer.info covers the whole frame. drawRider renders the
+// sprite and returns its placement and the landing shadow for the composite pass.
+export function renderFrame(drawRider = () => ({})) {
   view.renderer.info.reset();
+  view.post.setFrame({
+    shift: scrollRemainder(session.run?.distance),
+    ...drawRider(view.renderer),
+  });
   view.post.render(view.renderer, {
     backdrop: view.backdrop,
     play: view.scene,
@@ -182,8 +193,10 @@ export function renderFrame() {
 }
 
 // Links every shader program up front, including later worlds and crash effects, so nothing
-// compiles mid-run (spec section 7). Programs depend on the render target, hence two targets.
-export function precompileShaders() {
+// compiles mid-run (spec section 7). Programs depend on the render target: every layer and the
+// rider sprite draw into half-float targets, only the composite quad draws to the canvas.
+// extraScenes: [scene, camera] pairs drawn into a layer target as well (the rider).
+export function precompileShaders(extraScenes = []) {
   const hidden = [];
   for (const scene of [view.backdrop, view.scene, view.overlay]) {
     scene.traverse((object) => {
@@ -198,8 +211,10 @@ export function precompileShaders() {
   renderer.setRenderTarget(post.target);
   renderer.compile(view.backdrop, camera);
   renderer.compile(view.scene, camera);
-  renderer.setRenderTarget(null);
   renderer.compile(view.overlay, camera);
+  for (const [scene, sceneCamera] of extraScenes)
+    renderer.compile(scene, sceneCamera);
+  renderer.setRenderTarget(null);
   renderer.compile(post.scene, post.camera);
   for (const object of hidden) object.visible = false;
   for (const group of samples) {

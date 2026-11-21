@@ -17,7 +17,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.evaluate(async () => { window.inspect = (await import('./app/main.mjs')).inspectGame; advanceFrames(20); });
     const shot = name => page.screenshot({ path: `/tmp/jungle-side-${name}.jpg`, type: 'jpeg', quality: 78 });
     const inspect = () => page.evaluate(() => window.inspect());
-    assert.equal((await inspect()).cameraType, 'OrthographicCamera'); assert.equal((await inspect()).bones, 13);
+    assert.equal((await inspect()).cameraType, 'OrthographicCamera'); assert.equal((await inspect()).bones, 18);
     await shot('intro');
     await guide(page,'desktop');
     assert.equal(await page.$$eval('#deck-options button',e=>e.length),1);
@@ -203,8 +203,9 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await lost.keyboard.press('p');
     const afterRestore=await lost.evaluate(async()=>{
       // Pixels are read in the same task as the render: the drawing buffer is cleared once composited.
-      const game=(await import('./app/main.mjs')).inspectGame;advanceFrames(20);const run=game(),gl=document.querySelector('#world').getContext('webgl2'),pixels=new Uint8Array(64*64*4);
-      gl.readPixels(Math.floor(gl.drawingBufferWidth/2)-32,Math.floor(gl.drawingBufferHeight/2)-32,64,64,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      // Since phase 2 the canvas has device resolution: the probe covers the middle half of the frame.
+      const game=(await import('./app/main.mjs')).inspectGame;advanceFrames(20);const run=game(),gl=document.querySelector('#world').getContext('webgl2'),size=Math.floor(Math.min(gl.drawingBufferWidth,gl.drawingBufferHeight)/2),pixels=new Uint8Array(size*size*4);
+      gl.readPixels(Math.floor((gl.drawingBufferWidth-size)/2),Math.floor((gl.drawingBufferHeight-size)/2),size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
       const colors=new Set();for(let i=0;i<pixels.length;i+=4)colors.add(pixels[i]<<16|pixels[i+1]<<8|pixels[i+2]);
       return {state:run.state,distance:run.distance,calls:run.renderCalls,colors:colors.size,lost:gl.isContextLost()};
     });

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { BlobShadow } from "../render/blob-shadow.mjs";
 import { shadowWidth, surfaceBelow } from "../render/shadow-math.mjs";
 
 // Surfaces as the simulation stores them: z = distance - at, span = length around z.
@@ -50,4 +51,18 @@ test("the shadow shrinks with height but never vanishes in the air", () => {
 test("the rider offset moves the lookup with the rider", () => {
   const run = { x: 9, y: 2, entities: [deck(1, 0, 6, 0), deck(2, -9, 6, 0)] };
   assert.equal(surfaceBelow(run).id, 2);
+});
+
+test("the shadow becomes a two-pixel strip on the top edge of the surface, in game pixels", () => {
+  const shadow = new BlobShadow();
+  shadow.update({ x: 0, y: 1, entities: [deck(1, 0, 6, 1)] }, true);
+  // Side camera stand-in: screen x grows towards -z, 16 game pixels per unit.
+  const toGamePixel = (z, y) => [Math.round(-z * 16), Math.round(y * 16)];
+  assert.deepEqual(shadow.rect(toGamePixel), [-12, 14, 12, 16]);
+});
+
+test("a hidden rider casts no shadow", () => {
+  const shadow = new BlobShadow();
+  shadow.update({ x: 0, y: 0, entities: [deck(1, 0, 6, 0)] }, false);
+  assert.equal(shadow.rect(() => [0, 0]), null);
 });

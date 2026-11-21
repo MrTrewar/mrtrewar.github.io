@@ -2,7 +2,8 @@
 import { CRASH_DURATION } from "../pixel-effects.mjs";
 import { surfaceRecords } from "../render/entities.mjs";
 import { ghostView } from "../render/ghost.mjs";
-import { rig } from "../render/rider.mjs";
+import { rig, riderView } from "../render/rider.mjs";
+import { PIVOT } from "../rider/rig.mjs";
 import { view } from "../render/scene.mjs";
 import { BIOMES } from "../simulation.mjs";
 import { scope, session } from "./session.mjs";
@@ -10,10 +11,9 @@ import { scope, session } from "./session.mjs";
 function cameraFacts() {
   const { camera, renderer, viewWidth, lookTarget } = view;
   return {
-    riderScreenX:
-      rig.skater && camera
-        ? (rig.skater.position.clone().project(camera).x + 1) / 2
-        : null,
+    riderScreenX: camera
+      ? (riderView.anchor.position.clone().project(camera).x + 1) / 2
+      : null,
     lookAhead: camera
       ? viewWidth / 2 - lookTarget.z - (session.run?.x || 0)
       : null,
@@ -90,10 +90,14 @@ function runFacts() {
   };
 }
 
-function riderFacts() {
-  const { rider, trickRig, board, skater, bones } = rig;
+// measure: also read the rider sprite back (GPU sync, QA only) for its drawn bounding box.
+function riderFacts(measure) {
+  const { rider, trickRig, board, bones } = rig;
   return {
-    riderVisible: skater?.visible,
+    riderVisible: riderView.visible,
+    riderClip: riderView.clips?.name || null,
+    riderDrawCalls: riderView.sprite?.drawCalls ?? null,
+    riderBox: measure ? riderView.sprite?.measure(view.renderer) : undefined,
     bones: bones.size,
     ghostVisible: ghostView.group?.visible,
     ghostFrames: session.ghostData?.frames.length || 0,
@@ -104,16 +108,16 @@ function riderFacts() {
     modelYaw: trickRig?.rotation.y,
     boardRoll: board?.rotation.z,
     boardYaw: board?.rotation.y,
-    bodyLift: rider?.position.y,
+    bodyLift: rider ? rider.position.y + PIVOT : null,
   };
 }
 
-export function inspectGame() {
+export function inspectGame({ measure = false } = {}) {
   return {
     ...cameraFacts(),
     ...worldFacts(),
     ...runFacts(),
-    ...riderFacts(),
+    ...riderFacts(measure),
     state: session.state,
     mode: session.mode,
     scope: scope(),

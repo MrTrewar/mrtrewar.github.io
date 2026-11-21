@@ -105,20 +105,23 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 **Layout (since phase 0, 2026-11-14):**
 
 - `app/` entry (`main.mjs`), run lifecycle (`states.mjs`), frame loop (`loop.mjs`), shared state (`session.mjs`), QA diagnostics (`inspect.mjs`, exported as `inspectGame` from `main.mjs`)
-- `render/` renderer and camera, surface meshes, rider model, ghost
+- `render/` renderer and camera, surface meshes, rider model, ghost; since phase 1 also `pixel-grid.mjs` (integer scale, view width), `post-pass.mjs` (depth outline), `sky.mjs`/`sky-bands.mjs`, pools (`tiled-pool`, `particle-pool`, `halo-pool`), `blob-shadow.mjs` and `worlds/jungle*.mjs`
+- `app/query-options.mjs`: `?seed=<n>` fixes the run seed, `?backdrop=off` hides the jungle far plane; `app/settings.mjs`: reduced motion (default from `prefers-reduced-motion`)
 - `ui/` HUD, menus, help, result card, `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
 - `input/` keyboard, touch buttons, steering axis
 - `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
 - `style/` tokens, hud, menus, touch (loaded in that order; order matters for equal-specificity rules)
-- Root modules (`simulation.mjs`, `world-scene.mjs`, `progress.mjs`, …) are unchanged until phase 3/5.
+- Root modules (`simulation.mjs`, `progress.mjs`, …) are unchanged until phase 3/5; `world-scene.mjs` and `jungle-scene.mjs` were only adapted to the phase-1 pipeline (backdrop/play/overlay scenes, pooled surfaces).
 
 **Commands** (from the repo root; install once with `npm install --prefix skate-3d/tools`):
 
 ```sh
 node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
-node --test skate-3d/tools/*.test.mjs               # unit tests (89)
+node --test skate-3d/tools/*.test.mjs               # unit tests (116 + 1 todo)
 node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
-node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end
+node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
+node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
+node skate-3d/tools/art/backdrop.mjs                                 # rebuild assets/backdrops/jungle.png
 node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
 node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
 node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
@@ -126,7 +129,7 @@ node skate-3d/tools/lab/report.mjs [--quick] [--detail]          # balancing vs.
 node skate-3d/tools/perf/run.mjs --size desk,land,phone --throttle 1,4   # render budget, spec section 7
 ```
 
-Captures are deterministic (seeded `Math.random`, virtual clock, CSS motion off): two runs are pixel-identical, so refactors are checked with `compare.mjs` and the fingerprint.
+Captures are deterministic (seeded `Math.random`, virtual clock, CSS motion off, run seed pinned with `?seed=3892833116`): two runs are pixel-identical, so refactors are checked with `compare.mjs` and the fingerprint. Pin the run seed whenever the scene changes: three.js draws from `Math.random` for every object UUID, so a different object count otherwise changes the course.
 
 **Gotcha:** the Prettier hook reformats every file touched with Write/Edit. Dense legacy files (`simulation.mjs`, CSS in `style/`) would balloon past 300 lines; make small changes to them with a targeted script or accept the reformat deliberately.
 
@@ -266,6 +269,14 @@ const LEVELS = [
 - All visible texts moved to `skate-3d/i18n/`; ae/oe/ue replaced by umlauts (coach line, mode info, combo label, death reason).
 - New tools in `skate-3d/tools/`: capture, pixel compare, style fingerprint, balancing lab, perf budget; pinned `playwright-core` 1.64.1 and `puppeteer-core` 25.16.0.
 - Testing: 89/89 node tests, side-browser and homepage-browser suites pass; 54 screenshots and the fingerprint over 8 viewports × 6 states differ only where umlauts changed.
+
+### 2026-11-21 — Jungle Ride 3D relaunch, phase 1 (render pipeline, jungle look; waiting for gate A)
+
+- **Broken:** the grind capture showed a different score ("+587 / 2/3 PRO" instead of "+467 / 1/3 PRO"). Cause: the run seed came from `Math.random`, which three.js also consumes for UUIDs; the rules were unchanged. Fix: `?seed=`, capture default 3892833116, `tools/sim-golden.test.mjs` pins the 76c9a0c simulation state.
+- **Values:** view width at most 44 units and never wider than the old start zoom (`max(28, aspect·14)·1.2`); 1440×900: 45 → 30 units (rider 95 → 152 CSS px), 844×390 at ratio 1: 52.75 → 26.4 units. Sky 5 → 9 bands. Far plane 642×270 mirrored → 273×270 softened, three tones, cross-faded seam. Sun radius 1.7 → 1.3, now 42 % from the top. ACES off (palette fidelity). Shadow map removed, blob shadow instead.
+- **Code:** WIP of 2026-11-14 committed; dead jungle code removed (`jungle-scene.mjs` now only pixel materials and `Batch` for city/egypt); `renderer.info` reset once per frame so `inspect().renderCalls` is the frame total; halos as one InstancedMesh; context loss pauses, restore recompiles.
+- **Testing:** 116 node tests, side-browser (incl. context loss via `WEBGL_lose_context`) and homepage-browser pass. Perf jungle 64/66 draw calls, 7.6k triangles max, CPU p95 ≤ 1.3 ms at ×4: within budget; city (147 calls) and egypt (116) are legacy worlds for phase 5. Rails: one thickness in 120 frames. Gate A images in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-a/`.
+- **Open:** sub-pixel remainder shift of the scroll moved to phase 2 (needs the rider in its own target); rider under the score panel when jumping at 844×390.
 
 ---
 

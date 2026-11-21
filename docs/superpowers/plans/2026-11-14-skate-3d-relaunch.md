@@ -19,7 +19,7 @@
 | Phase | Inhalt                                                  | Status | Freigabe                     |
 | ----- | ------------------------------------------------------- | ------ | ---------------------------- |
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
-| 1     | Render-Pipeline und Dschungel-Look                      | offen  | **Gate A: Stil**             |
+| 1     | Render-Pipeline und Dschungel-Look                      | fertig, wartet auf Gate A (Rest-Ausgleich offen) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | offen  | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | offen  | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
@@ -29,7 +29,20 @@
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
 
-**Notizen der letzten Sitzung (2026-11-14, Phase 0):**
+**Notizen der letzten Sitzung (2026-11-21, Phase 1, angehalten vor Gate A):**
+
+- Fertig: Phase 1 bis auf den Rest-Ausgleich beim Scroll, neun lokale Commits auf `feat/skate-3d-relaunch` (WIP-Stand vom 14.11. gesichert, dann ein Schritt pro Commit), nicht gepusht.
+- **Grind-Abweichung geklärt:** Die Regeln waren unverändert. Der Lauf-Seed wird beim Start aus `Math.random` gezogen, und three.js zieht für jede Objekt-UUID ebenfalls aus `Math.random`. Phase 1 baut vor dem ersten Lauf andere Objekte, also bekam die Aufnahme mit Seed 7 eine andere Strecke (Lauf-Seed 1926907587 statt 3892833116, daher „+587 / 2/3 PRO" statt „+467 / 1/3 PRO"). Lösung: `?seed=<zahl>` (`app/query-options.mjs`), das Capture-Werkzeug setzt standardmäßig 3892833116. `tools/sim-golden.test.mjs` sichert den Simulationszustand von 76c9a0c (45-s-Fahrt mit festem Bot). Alle Vorher-Nachher-Aufnahmen haben jetzt identische Spielzustände.
+- **Sichtbreite:** höchstens 44 Einheiten und nie breiter als der alte Start-Zoom (`legacyStartWidth`), die breiteste ganzzahlige Stufe gewinnt. Ergebnis: 1440×900 30 Einheiten (Figur 152 statt 136 CSS-px, bei Verhältnis 1 und 2), 844×390 26,4/35,1/31,6 Einheiten bei Verhältnis 1/2/3 (Figur 101/76/85 statt 74 px), 390×844 24,4 (51 statt 37 px). Abweichung: Spezifikation 5 nennt 34 bis 46 Einheiten; mit ganzzahliger Skalierung und 16 Texeln pro Einheit gibt es bei 1440 px Breite nur 45 oder 30, und 45 würde die Figur verkleinern. Die endgültige Kamera kommt in Phase 3.
+- **Rest-Ausgleich verschoben:** Eine CSS-Verschiebung der ganzen Leinwand ließe alles Bildfeste (Figur, Sonne, Nebel, Vordergrund) um bis zu ein halbes Spiel-Pixel zittern. Richtig wäre die Spielebene in einem eigenen Ziel, um den Rest verschoben und in Geräteauflösung zusammengesetzt; dafür muss die Figur aus der Spielebene heraus. Das passiert in Phase 2 ohnehin (`render/rider-sprite.mjs`), deshalb dort. Flimmern gibt es schon jetzt nicht: `tools/capture/rail-flicker.mjs` misst in 120 Bildern an Rails eine einzige Dicke (1440×900: 9 px in 56.030 Spalten; 844×390 bei Verhältnis 3: 15 px in 99.319 Spalten; vorher mit derselben Farbschwelle 2/4/6 px gemischt, 8 % abweichend; nur grob vergleichbar, weil die alten Rails anders gefärbt sind). Belege in `research/…/gate-a/rails-120-*.json`.
+- **Abweichungen:** Kacheln entstehen zur Laufzeit (`render/tile-patterns.mjs`, `tiled-pool.mjs`) statt in `tools/art/tiles.mjs`, weil sie dann ohne Bilddateien und mit Test auskommen. `side-camera.mjs` hat schon das Folge-Band (eigentlich Phase 3), weil der Vorhalt bei festem Zoom sonst die Figur bei weitem Lenken aus dem Bild schiebt. ACES bleibt aus: Die Paletten sind fertige sRGB-Farben auf unbeleuchteten Materialien, ACES macht aus #f0dc9a ein #cfc593; die Kurve bleibt im Shader für später. Reduzierte Bewegung ist eine interne Einstellung (`app/settings.mjs`, Vorgabe `prefers-reduced-motion`), der Schalter kommt in Phase 4.
+- Fernebene neu: weichgezeichnet, drei nahe Himmelstöne, überblendete statt gespiegelter Naht (die Spiegelnaht machte aus Farnen „Gesichter"). Himmel mit neun Bändern, Sonne unter dem Score-Panel (42 % von oben, 62 % von links). `?backdrop=off` zeigt nur den gezeichneten Himmel. Lichthöfe (Pilze, Glühwürmchen) als ein additives `InstancedMesh`.
+- **Abnahme:** 116 Node-Tests grün (1 todo aus Phase 3), `side-browser.test.cjs` (jetzt mit Kontextverlust-Prüfung und Draw-Call-Grenze) und `homepage-browser.test.cjs` laufen durch. Perf Dschungel auf allen drei Größen und beiden Drosselungen: 64/66 Draw-Calls (Median/Max), 7.157/7.629 Dreiecke, CPU p95 höchstens 1,3 ms bei ×4, 0 Shader-Links im Spiel, Speicher +0,9 MB/min: im Budget. Neonstadt (bis 147 Calls, 60.302 Dreiecke) und Ägypten (bis 116 Calls) liegen darüber; das sind die Altwelten aus Phase 5, nicht umgebaut. Die Einzelspitze von 264 ms ließ sich nicht wiederholen (Maximum diesmal 9,7 ms bei Desktop ×1, 27 ms bei ×4); sie war ein einzelnes Bild, vermutlich GC oder Kompilieren des Treibers, und liegt außerhalb von p95. Bericht: `research/…/gate-a/perf-phase1.md`.
+- **Offen für Gate A:** Bei 844×390 mit Verhältnis 1 (nur Sicht 12 Einheiten hoch) und auch bei Verhältnis 3 fliegt die Figur im Sprung unter das Score-Panel; das war vorher ebenso, das Panel wird in Phase 4 kleiner. Mit `backdrop=off` ist das helle Horizontband heller als die Spielebene und die Sonne verschwindet darin; wenn der Nutzer den reinen Himmel will, muss der Horizont dunkler werden.
+- Gate-A-Belege: `research/2026-11-14-skate-3d-relaunch/gate-a/` (01–06 die sechs Paare, 07–08 Hochformat, 09–11 Fernebene gegen reinen Himmel, 12–14 Pixelverhältnis 2 und 3).
+- Als Nächstes: Gate A vorlegen. Nach Freigabe Phase 2, dabei den Rest-Ausgleich mit dem Figur-Ziel bauen.
+
+**Notizen der Sitzung 2026-11-14 (Phase 0):**
 
 - Fertig: Zweig `feat/skate-3d-relaunch` mit zehn lokalen Commits, nicht gepusht. Werkzeuge `tools/capture/` (Screenshots, Pixelvergleich, Stil-Fingerabdruck), `tools/lab/`, `tools/perf/`, `HOST` in `serve.mjs`. Ausgangswerte in `research/…/baseline.md`. `game.js` zerlegt, Texte in `i18n/`, `style.css` in `style/` aufgeteilt (101 tote Deklarationen entfernt). `CLAUDE.md` ergänzt.
 - Abnahme: 89 von 89 Node-Tests grün, `side-browser.test.cjs` und `homepage-browser.test.cjs` laufen durch. Die 54 Aufnahmen und der Fingerabdruck (8 Bildgrößen × 6 Zustände) sind identisch, mit Ausnahme der beabsichtigten Umlaut-Korrekturen. Der CSS-Schritt allein ist exakt bildgleich.
@@ -79,17 +92,17 @@
 
 **Ziel:** Der Dschungel sieht aus wie in Abschnitt 6 beschrieben und läuft im Budget aus Abschnitt 7. Regeln und Figur bleiben vorerst wie sie sind. Vorher lesen: `berichte/rendering-threejs.md`.
 
-- [ ] `render/pixel-grid.mjs`: ganzzahlige Skalierung (Geräte-Pixel pro Spiel-Pixel), Canvas-Größe daraus ableiten. Test: für zehn Bildgrößen ist das Verhältnis ganzzahlig.
-- [ ] Gerasterter Scroll: Welt-Scroll auf ganze Spiel-Pixel runden, Rest als Verschiebung der Ebene ausgleichen. Parallaxe-Ebenen runden für sich. Vorher-Nachher an dünnen Rails prüfen.
-- [ ] Kamera vorläufig auf festen Zoom stellen (Sichtbreite höchstens 44), damit die Figur groß bleibt. Die endgültige Kamera kommt in Phase 3.
-- [ ] `render/post-pass.mjs`: ein Ziel mit Tiefentextur, ein Vollbild-Shader mit Kontur aus Tiefenkanten (nur Spielebene und Figur: Kulisse zeichnen, Tiefe löschen, Spielebene zeichnen), ACES und sRGB im Shader, Raster nur für Verläufe. Auf iOS `highp` für die Sampler.
-- [ ] Schattenkarte entfernen. Licht der Kulisse einbacken. Schattenfleck unter der Figur (schrumpft mit der Höhe, verschwindet über Lücken).
-- [ ] `tools/art/tiles.mjs`: gezeichnete 16×16-Kacheln je Material mit höchstens drei Tönen, 16 Texel pro Welteinheit, Wiederholung statt Streckung.
-- [ ] Himmel als Verlauf mit Bändern und Sonne. `tools/art/backdrop.mjs` verarbeitet `assets/images/backgrounds/level1_bg.jpg` zur Fernebene (herunterrechnen, Palette reduzieren, spiegeln, Wasserzeichen abschneiden) und legt das Ergebnis unter `skate-3d/assets/backdrops/` ab.
-- [ ] Dschungel nach Palette und Diorama-Regel umbauen: Silhouetten-Ebenen, dunkle kühle Deko-Ruinen, helle Spielebene mit Kantenlinie, leuchtende Rails, Fluss mit Nebel als Boden, Vordergrund nur an den Rändern, lila Pilze als Akzent.
-- [ ] Partikel und Lichthöfe als je ein `InstancedMesh`, Flächen-Meshes aus einem Pool, Shader beim Laden vorkompilieren.
-- [ ] Bewegung: Blätter in Schritten, Wasserfall in ganzen Texeln, Glühwürmchen. Schalter für reduzierte Bewegung.
-- [ ] Bei Kontextverlust pausieren und nach Wiederherstellung weiterspielen.
+- [x] `render/pixel-grid.mjs`: ganzzahlige Skalierung (Geräte-Pixel pro Spiel-Pixel), Canvas-Größe daraus ableiten. Test: für zehn Bildgrößen ist das Verhältnis ganzzahlig.
+- [ ] Gerasterter Scroll: Welt-Scroll auf ganze Spiel-Pixel runden, Rest als Verschiebung der Ebene ausgleichen. Parallaxe-Ebenen runden für sich. Vorher-Nachher an dünnen Rails prüfen. **Teilweise:** Runden und 120-Bild-Prüfung erledigt, der Rest-Ausgleich ist auf Phase 2 verschoben (siehe Notizen).
+- [x] Kamera vorläufig auf festen Zoom stellen (Sichtbreite höchstens 44), damit die Figur groß bleibt. Die endgültige Kamera kommt in Phase 3.
+- [x] `render/post-pass.mjs`: ein Ziel mit Tiefentextur, ein Vollbild-Shader mit Kontur aus Tiefenkanten (nur Spielebene und Figur: Kulisse zeichnen, Tiefe löschen, Spielebene zeichnen), ACES und sRGB im Shader, Raster nur für Verläufe. Auf iOS `highp` für die Sampler.
+- [x] Schattenkarte entfernen. Licht der Kulisse einbacken. Schattenfleck unter der Figur (schrumpft mit der Höhe, verschwindet über Lücken).
+- [x] (abweichend: zur Laufzeit in `render/tile-patterns.mjs`) `tools/art/tiles.mjs`: gezeichnete 16×16-Kacheln je Material mit höchstens drei Tönen, 16 Texel pro Welteinheit, Wiederholung statt Streckung.
+- [x] Himmel als Verlauf mit Bändern und Sonne. `tools/art/backdrop.mjs` verarbeitet `assets/images/backgrounds/level1_bg.jpg` zur Fernebene (herunterrechnen, Palette reduzieren, spiegeln, Wasserzeichen abschneiden) und legt das Ergebnis unter `skate-3d/assets/backdrops/` ab.
+- [x] Dschungel nach Palette und Diorama-Regel umbauen: Silhouetten-Ebenen, dunkle kühle Deko-Ruinen, helle Spielebene mit Kantenlinie, leuchtende Rails, Fluss mit Nebel als Boden, Vordergrund nur an den Rändern, lila Pilze als Akzent.
+- [x] Partikel und Lichthöfe als je ein `InstancedMesh`, Flächen-Meshes aus einem Pool, Shader beim Laden vorkompilieren.
+- [x] Bewegung: Blätter in Schritten, Wasserfall in ganzen Texeln, Glühwürmchen. Schalter für reduzierte Bewegung.
+- [x] Bei Kontextverlust pausieren und nach Wiederherstellung weiterspielen.
 
 **Abnahme:** Budget aus Abschnitt 7 eingehalten (`tools/perf/run.mjs`). Auf den Screenshots sind Landeflächen und Figur das Erste, was das Auge findet; die Deko-Ruinen können nicht mehr mit Plattformen verwechselt werden. Kein Flimmern an Rails in einer aufgezeichneten Bildfolge von 120 Bildern. Tests grün.
 

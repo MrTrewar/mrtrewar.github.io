@@ -66,6 +66,9 @@ export class PostPass {
         texel: { value: new THREE.Vector2(0.5, 0.5) },
         outlineColor: { value: new THREE.Color(OUTLINE_COLOR) },
         depthThreshold: { value: OUTLINE_GAP_UNITS / (far - near) },
+        // ACES stays off (decision of phase 1): the palettes of spec 6.2 are final sRGB colours
+        // and most of the scene is unlit, so a filmic curve would only darken and desaturate them
+        // (#f0dc9a deck tops turn khaki). The curve stays in the shader for lit worlds later.
         acesToneMapping: { value: false },
       },
       depthTest: false,

@@ -14,9 +14,10 @@ import { announce, updateHud } from "../ui/hud.mjs";
 import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
 import { renderResult, renderRunReport } from "../ui/result-card.mjs";
-import { $, prefersReducedMotion } from "./dom.mjs";
+import { $ } from "./dom.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
+import { settings } from "./settings.mjs";
 
 const RUN_PANELS = [
   "end",
@@ -176,7 +177,7 @@ function onCrash() {
   const { run } = session;
   clearMovement();
   session.state = "crashing";
-  session.kick = prefersReducedMotion ? 0 : 0.3;
+  session.kick = settings.reducedMotion ? 0 : 0.3;
   view.effects.crash(run.y, -run.x);
   session.lastBlastSound = 1;
   audio.hit("crash");

@@ -1,9 +1,10 @@
 // Renderer, pixel grid, side camera, the three scenes (backdrop, play, overlay) and lights.
 import * as THREE from "three";
 
-import { $, prefersReducedMotion } from "../app/dom.mjs";
+import { $ } from "../app/dom.mjs";
 import { farPlaneFromQuery } from "../app/query-options.mjs";
 import { session } from "../app/session.mjs";
+import { settings } from "../app/settings.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
 import { sideCameraCenter } from "../side-camera.mjs";
 import { BIOMES } from "../simulation.mjs";
@@ -97,7 +98,7 @@ export function updateCamera(dt, snap = false) {
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
   const centerY = Math.max(restingY, riderTop - viewHeight / 2);
   const shake =
-    session.kick > 0 && !prefersReducedMotion
+    session.kick > 0 && !settings.reducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick
       : 0;
   session.kick = Math.max(0, session.kick - dt * 0.55);
@@ -130,10 +131,10 @@ export function buildScene() {
   view.world = new WorldScene(backdrop, {
     play,
     overlay,
-    reducedMotion: prefersReducedMotion,
+    reducedMotion: settings.reducedMotion,
     farPlane: farPlaneFromQuery(location.search),
   });
-  view.effects = new PixelEffects(overlay, play, prefersReducedMotion);
+  view.effects = new PixelEffects(overlay, play, settings.reducedMotion);
   resizeScene();
 }
 

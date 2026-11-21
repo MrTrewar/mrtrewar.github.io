@@ -4,6 +4,7 @@ import * as THREE from "three";
 
 import { mergeGeometries } from "../../vendor/BufferGeometryUtils.js";
 import { JUNGLE } from "../palettes.mjs";
+import { HaloPool } from "../halo-pool.mjs";
 import { snapToGrid } from "../pixel-grid.mjs";
 import { steppedTime, swayMaterial } from "../sway-material.mjs";
 import { tileTexture } from "../tiled-pool.mjs";
@@ -32,6 +33,15 @@ const SUN = Object.freeze({
 });
 const RIVER = Object.freeze({ top: -9.2, bottom: -60, depth: -8 });
 const FIREFLIES = 18;
+// Halos sit just in front of their source: mushrooms on the near layer, fireflies at x = -12.
+const HALOS = Object.freeze({
+  capacity: 64,
+  mushroomDepth: -29.5,
+  mushroomScale: 2.3,
+  fireflyDepth: -12.2,
+  fireflySize: 0.75,
+});
+const transform = new THREE.Object3D();
 const WATERFALL = Object.freeze({ width: 3.8, bottom: -9, top: 8 });
 const wrap = (value, period) => ((value % period) + period) % period;
 
@@ -62,6 +72,7 @@ export class JungleBackdrop {
     this.buildLayers();
     this.buildRiver();
     this.buildFireflies();
+    this.halos = new HaloPool(root, HALOS.capacity);
   }
 
   buildSun() {
@@ -97,6 +108,7 @@ export class JungleBackdrop {
 
   buildLayers() {
     const content = buildSilhouettes();
+    this.mushrooms = content.mushrooms;
     this.layers = LAYERS.map((layer) => {
       const mesh = new THREE.Mesh(
         content[layer.name].build(LAYER_PERIOD, 3),
@@ -165,7 +177,6 @@ export class JungleBackdrop {
   }
 
   updateFireflies(time, camera) {
-    const transform = new THREE.Object3D();
     const step = this.reducedMotion ? 0 : steppedTime(time);
     this.fireflyPhase.forEach((phase, index) => {
       const z =
@@ -177,6 +188,14 @@ export class JungleBackdrop {
         this.reducedMotion || Math.sin(step * 2.1 + phase.t * 4) > -0.4;
       transform.position.set(0, snapToGrid(y), snapToGrid(z));
       transform.scale.setScalar(lit ? 1 : 0);
+      if (lit)
+        this.halos.push(
+          HALOS.fireflyDepth,
+          transform.position.y,
+          transform.position.z,
+          HALOS.fireflySize,
+          JUNGLE.firefly,
+        );
       transform.updateMatrix();
       this.fireflies.setMatrixAt(index, transform.matrix);
     });
@@ -219,6 +238,27 @@ export class JungleBackdrop {
     this.fallsTexture.offset.y = this.reducedMotion
       ? 0
       : Math.round(step * 30) / 16;
+    this.halos.begin();
+    this.updateMushroomHalos(camera);
     this.updateFireflies(time, camera);
+    this.halos.end();
+  }
+
+  // The near layer repeats every LAYER_PERIOD; halos follow its snapped position.
+  updateMushroomHalos(camera) {
+    const near = this.layers[2].mesh.position;
+    const reach = camera.width / 2 + 2;
+    for (const copy of [-1, 0, 1])
+      for (const cap of this.mushrooms) {
+        const z = near.z - cap.x - copy * LAYER_PERIOD;
+        if (Math.abs(z - camera.z) > reach) continue;
+        this.halos.push(
+          HALOS.mushroomDepth,
+          near.y + cap.y,
+          z,
+          cap.radius * HALOS.mushroomScale,
+          JUNGLE.mushroomGlow,
+        );
+      }
   }
 }

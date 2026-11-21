@@ -152,8 +152,10 @@ function mushroom(shapes, x, height, radius) {
     );
 }
 
+// Returns the shapes and the mushroom caps ({ x, y, radius } in layer units) for their halos.
 function nearLayer(random) {
   const shapes = new ShapeBuilder();
+  const mushrooms = [];
   shapes.rect(-LAYER_PERIOD / 2, GROUND - 8, LAYER_PERIOD, 8.4, NEAR);
   for (
     let x = -LAYER_PERIOD / 2;
@@ -161,8 +163,12 @@ function nearLayer(random) {
     x += 2.4 + random() * 2.5
   ) {
     shapes.frond(x, GROUND, 2.2 + random() * 2.2, NEAR, 1.3, 5);
-    if (random() > 0.82)
-      mushroom(shapes, x + 1, 0.9 + random() * 0.8, 0.6 + random() * 0.4);
+    if (random() > 0.82) {
+      const height = 0.9 + random() * 0.8;
+      const radius = 0.6 + random() * 0.4;
+      mushroom(shapes, x + 1, height, radius);
+      mushrooms.push({ x: x + 1, y: GROUND + height + radius * 0.35, radius });
+    }
   }
   for (
     let x = -LAYER_PERIOD / 2 + 9;
@@ -173,16 +179,19 @@ function nearLayer(random) {
     trunk(shapes, x, 1.3, top, NEAR, random);
     canopy(shapes, x, top - 0.4, 4.5, NEAR);
   }
-  return shapes;
+  return { shapes, mushrooms };
 }
 
 export function buildSilhouettes(seed = 911) {
   const random = seededRandom(seed);
   const mid = midLayer(random);
+  const far = farLayer(random);
+  const near = nearLayer(random);
   return {
-    far: farLayer(random),
+    far,
     mid: mid.shapes,
-    near: nearLayer(random),
+    near: near.shapes,
     waterfalls: mid.waterfalls,
+    mushrooms: near.mushrooms,
   };
 }

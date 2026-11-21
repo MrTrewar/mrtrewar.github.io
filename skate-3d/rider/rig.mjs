@@ -46,11 +46,14 @@ function gradientMap() {
   return texture;
 }
 
+// The atlas keeps nearest sampling, but with box-filtered mip levels: at game size one game pixel
+// covers about four head texels, and the mip level averages them like the sprite scaled down,
+// instead of picking single beard or eye texels (a dark, noisy face at 844×390).
 function toon(source, steps, color = "#ffffff") {
   const map = source.map;
-  map.minFilter = THREE.NearestFilter;
+  map.minFilter = THREE.NearestMipmapNearestFilter;
   map.magFilter = THREE.NearestFilter;
-  map.generateMipmaps = false;
+  map.generateMipmaps = true;
   map.needsUpdate = true;
   return new THREE.MeshToonMaterial({ map, gradientMap: steps, color });
 }

@@ -46,7 +46,7 @@ export async function gameEntryPath(url = GAME_URL) {
 export async function newGamePage(browser, viewport, initScripts = []) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: viewport.deviceScaleFactor || 1,
     hasTouch: viewport.touch,
     isMobile: viewport.touch,
   });

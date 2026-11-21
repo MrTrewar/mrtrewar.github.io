@@ -1,6 +1,9 @@
 // Screenshots of fixed game states for the three reference sizes.
 // node skate-3d/tools/capture/run.mjs --out <ordner> [--world jungle,city,egypt] [--state start,air,...]
-//   [--size desk,land,phone] [--seed 7]
+//   [--size desk,land,phone] [--seed 7] [--run-seed 3892833116] [--scale 1] [--query backdrop=off]
+// --seed seeds Math.random; --run-seed fixes the course (?seed=), because three.js draws from
+// Math.random for every object UUID and the run seed would otherwise follow the scene size.
+// 3892833116 is the run seed that --seed 7 produced at commit 76c9a0c (phase 0 captures).
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -37,6 +40,9 @@ function readOptions() {
       state: { type: "string", default: "start,air,grind,crash,end" },
       size: { type: "string", default: Object.keys(VIEWPORTS).join(",") },
       seed: { type: "string", default: "7" },
+      "run-seed": { type: "string", default: "3892833116" },
+      scale: { type: "string", default: "1" },
+      query: { type: "string", default: "" },
     },
   });
   if (!values.out) throw new Error("--out <ordner> fehlt");
@@ -46,18 +52,22 @@ function readOptions() {
     states: new Set(list(values.state, [...STATES], "Zustände")),
     sizes: list(values.size, Object.keys(VIEWPORTS), "Bildgröße"),
     seed: Number(values.seed),
+    runSeed: values["run-seed"],
+    scale: Number(values.scale),
+    query: values.query,
   };
 }
 
 async function captureOne(browser, { size, world, options, entryPath }) {
   const { context, page, errors } = await newGamePage(
     browser,
-    VIEWPORTS[size],
+    { ...VIEWPORTS[size], deviceScaleFactor: options.scale },
     [[deterministicPage, options.seed]],
   );
   const files = [];
   try {
-    await page.goto(`${GAME_URL}?v=capture`, { waitUntil: "networkidle" });
+    const query = ["v=capture", `seed=${options.runSeed}`, options.query].filter(Boolean);
+    await page.goto(`${GAME_URL}?${query.join("&")}`, { waitUntil: "networkidle" });
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
     await page.evaluate(installDriver, entryPath);
     const shot = async (state) => {
@@ -68,6 +78,7 @@ async function captureOne(browser, { size, world, options, entryPath }) {
         file: path.basename(file),
         time: run.time,
         score: run.score,
+        runSeed: run.seed,
         level: run.level,
         state: run.state,
       });
@@ -101,7 +112,14 @@ async function main() {
   } finally {
     await browser.close();
   }
-  const summary = { seed: options.seed, entryPath, sessions };
+  const summary = {
+    seed: options.seed,
+    runSeed: options.runSeed,
+    scale: options.scale,
+    query: options.query,
+    entryPath,
+    sessions,
+  };
   await writeFile(
     path.join(options.out, "capture.json"),
     JSON.stringify(summary, null, 2),

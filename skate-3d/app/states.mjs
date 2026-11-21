@@ -15,6 +15,7 @@ import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
 import { renderResult, renderRunReport } from "../ui/result-card.mjs";
 import { $, prefersReducedMotion } from "./dom.mjs";
+import { randomRunSeed, seedFromQuery } from "./run-seed.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 
 const RUN_PANELS = [
@@ -46,7 +47,7 @@ export function resetRun() {
   updatePalette(0, true);
   session.runDaily = session.mode === "daily" ? dailyCourse() : null;
   session.run = new Run(
-    session.runDaily?.seed || Math.floor(Math.random() * 4294967295),
+    session.runDaily?.seed ?? seedFromQuery(location.search) ?? randomRunSeed(),
     onEvent,
   );
   session.ghostData = session.runDaily

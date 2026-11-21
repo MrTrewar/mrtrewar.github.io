@@ -21,6 +21,11 @@ const FOLLOW_RATE = 6;
 // Rider height (model 1.92 × scale 1.65) plus one unit of headroom. Low views (844×390 at ratio 1
 // shows 12 units) lift the camera just enough to keep a jump from a rail in the frame.
 const RIDER_HEADROOM = 1.92 * 1.65 + 1;
+// Short landscape views (844×390 shows about 12 units) set the ground lower, so the standing rider's
+// head is not behind the translucent score panel (gate B, round 4; the camera is redone in phase 3).
+const SHORT_VIEW = 14;
+const SHORT_VIEW_DROP = 0.75;
+const MAX_SHORT_VIEW_DROP = 1.4;
 
 export const view = {
   renderer: null,
@@ -100,7 +105,13 @@ export function updateCamera(dt, snap = false) {
   view.cameraZ = snap
     ? targetZ
     : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);
-  const restingY = 1.1 + (session.run?.lastSurfaceY || 0) * 0.45;
+  const shortViewDrop = THREE.MathUtils.clamp(
+    (SHORT_VIEW - viewHeight) * SHORT_VIEW_DROP,
+    0,
+    MAX_SHORT_VIEW_DROP,
+  );
+  const restingY =
+    1.1 + (session.run?.lastSurfaceY || 0) * 0.45 + shortViewDrop;
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
   const centerY = Math.max(restingY, riderTop - viewHeight / 2);
   const shake =

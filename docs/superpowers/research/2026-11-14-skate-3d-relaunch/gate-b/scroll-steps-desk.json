@@ -1,0 +1,987 @@
+{
+  "url": "http://127.0.0.1:4173/skate-3d/",
+  "size": "desk",
+  "pixelScale": 3,
+  "frames": 120,
+  "measuredStepHistogram": {
+    "0": 1,
+    "7": 3,
+    "8": 39,
+    "9": 49,
+    "10": 27,
+    "16": 1
+  },
+  "snappedOnlyStepHistogram": {
+    "0": 1,
+    "6": 15,
+    "9": 94,
+    "12": 9,
+    "15": 1
+  },
+  "maxDeviationFromExactScroll": 0.88,
+  "framesOffByMoreThanOneDevicePixel": 0,
+  "riderHorizontalMovesWithoutSteering": 0,
+  "framesWithoutSteering": 120,
+  "steps": [
+    {
+      "measured": 8,
+      "exact": 7.64,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 4,
+      "steered": false
+    },
+    {
+      "measured": 7,
+      "exact": 7.66,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.68,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 4,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.7,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 7,
+      "exact": 7.72,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 4,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.74,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.76,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.78,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.8,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 7,
+      "exact": 7.82,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.84,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.86,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.88,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.9,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 16,
+      "exact": 15.86,
+      "snapped": 15,
+      "riderMoved": 0,
+      "riderMovedY": 5,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.96,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 7.98,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.02,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.04,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.06,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.08,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.1,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.12,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.14,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.16,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.18,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.2,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.22,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.24,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.26,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.28,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.3,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.32,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.34,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.36,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.38,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.4,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.42,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.44,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.46,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.48,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.5,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.52,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.54,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.56,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.58,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.6,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.62,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.64,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.66,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.68,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.7,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.72,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.74,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.76,
+      "snapped": 6,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.78,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.8,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.82,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.84,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.86,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 8,
+      "exact": 8.88,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.9,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.92,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.94,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.96,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 8.98,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -4,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.02,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -4,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.04,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -3,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.06,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -4,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.08,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -4,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.1,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -2,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.12,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.14,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.16,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.18,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": -1,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.2,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.22,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.24,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.26,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.28,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.3,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.32,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 0,
+      "exact": 0,
+      "snapped": 0,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.34,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.36,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.38,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.4,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.42,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.44,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.46,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.48,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.5,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.52,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.54,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.56,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.58,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.6,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.62,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.64,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.66,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.68,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.7,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.72,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.74,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.76,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.78,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.8,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 9,
+      "exact": 9.82,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.84,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.86,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.88,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.9,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.92,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.94,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.96,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 9.98,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 10,
+      "snapped": 12,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    },
+    {
+      "measured": 10,
+      "exact": 10.02,
+      "snapped": 9,
+      "riderMoved": 0,
+      "riderMovedY": 0,
+      "steered": false
+    }
+  ]
+}

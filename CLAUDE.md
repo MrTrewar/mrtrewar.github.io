@@ -107,6 +107,7 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 - `app/` entry (`main.mjs`), run lifecycle (`states.mjs`), frame loop (`loop.mjs`), shared state (`session.mjs`), QA diagnostics (`inspect.mjs`, exported as `inspectGame` from `main.mjs`)
 - `render/` renderer and camera, surface meshes, rider model, ghost; since phase 1 also `pixel-grid.mjs` (integer scale, view width), `post-pass.mjs` (depth outline), `sky.mjs`/`sky-bands.mjs`, pools (`tiled-pool`, `particle-pool`, `halo-pool`), `blob-shadow.mjs` and `worlds/jungle*.mjs`
 - `app/query-options.mjs`: `?seed=<n>` fixes the run seed, `?backdrop=off` hides the jungle far plane; `app/settings.mjs`: reduced motion (default from `prefers-reduced-motion`)
+- `rider/` (since phase 2) rider v2 rig, baked clips (`clips.mjs`), clip state machine (`clip-state.mjs`, Node-testable) and trick layer; the figure is drawn as a 96×96 sprite (`render/rider-sprite.mjs`) and composed in `render/composite-shader.mjs`
 - `ui/` HUD, menus, help, result card, `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
 - `input/` keyboard, touch buttons, steering axis
 - `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
@@ -117,11 +118,13 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 
 ```sh
 node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
-node --test skate-3d/tools/*.test.mjs               # unit tests (116 + 1 todo)
+node --test skate-3d/tools/*.test.mjs               # unit tests (138 + 1 todo)
 node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
 node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
 node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
 node skate-3d/tools/art/backdrop.mjs                                 # rebuild assets/backdrops/jungle.png
+node skate-3d/tools/art/likeness-sheet.mjs --out <file.png> [--title "Runde 4"]  # sprites vs rider v2 (gate B)
+node skate-3d/tools/capture/scroll-steps.mjs [--size desk] [--out <file.json>]  # scroll remainder over 120 frames
 node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
 node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
 node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
@@ -277,6 +280,15 @@ const LEVELS = [
 - **Code:** WIP of 2026-11-14 committed; dead jungle code removed (`jungle-scene.mjs` now only pixel materials and `Batch` for city/egypt); `renderer.info` reset once per frame so `inspect().renderCalls` is the frame total; halos as one InstancedMesh; context loss pauses, restore recompiles.
 - **Testing:** 116 node tests, side-browser (incl. context loss via `WEBGL_lose_context`) and homepage-browser pass. Perf jungle 64/66 draw calls, 7.6k triangles max, CPU p95 ≤ 1.3 ms at ×4: within budget; city (147 calls) and egypt (116) are legacy worlds for phase 5. Rails: one thickness in 120 frames. Gate A images in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-a/`.
 - **Open:** sub-pixel remainder shift of the scroll moved to phase 2 (needs the rider in its own target); rider under the score panel when jumping at 844×390.
+
+### 2026-11-21 — Jungle Ride 3D relaunch, phase 2 (rider v2; waiting for gate B)
+
+- **Broken:** the old pixel rider did not look like the player on the 2D sprites and was barely readable on dark petrol at 844×390; the world could only scroll in whole game pixels (sub-pixel remainder deferred from phase 1). Additive trick layers corrupted the clips in place (giant rider during rodeo flips) because the glTF exporter shares constant track accessors; `rider/rig.mjs` keeps only moving tracks as own copies.
+- **Model:** `blender/create_rider_v2.py` (+ `rider_v2_spec/mesh/texture/pose.py`) → `assets/rider-v2.glb`: 2096 triangles, 18 bones, 128×128 atlas in the sprite palette, head projected from `player_body_idle.png`, 12 clips + 4 additive layers. Rebuild: `/opt/homebrew/bin/blender --background --factory-startup --python skate-3d/blender/create_rider_v2.py`. The old `pixel-rider.glb` and its script stay.
+- **Code:** `rider/clip-state.mjs` (pure state machine), `rider/clips.mjs` (mixer, 12 steps/s), `rider/trick-layer.mjs`, `rider/rig.mjs`; `render/rider-sprite.mjs` (96×96 target, 3 draw calls), `render/composite-shader.mjs` + `post-pass.mjs` (backdrop/play/overlay targets, play layer shifted by the scroll remainder, rider sprite with outline, blob shadow rect). The canvas now has device resolution. `inspectGame({ measure: true })` reads the sprite box back.
+- **Values:** figure 48 px without outline (box with board 45×59 game px); deck default `#f88b22`; switch stance mirrors instead of rotating; trick offsets scale 1 instead of 1.65.
+- **Testing:** 138 node tests (+avatar, clip-state, remainder, shadow rect), side-browser (bones 13 → 18, colour probe over half the canvas) and homepage-browser pass. Jungle perf 23/24 draw calls (was 64/66), CPU p95 ≤ 1.0 ms at ×4. Remainder: `tools/capture/scroll-steps.mjs` — play layer within 0.9 device px of the exact scroll in 120 frames, rider never jumps. Likeness: `tools/art/likeness-sheet.mjs --out <png>`; three rounds, gate B evidence in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-b/`.
+- **Open:** head too large / legs too short vs the sprite (≈1:3.2 vs 1:4.4), crouch reads as a block, arms unshaded — candidates for a fourth round if the user does not recognise himself. Rider still flies under the score panel at 844×390 (phase 4).
 
 ---
 

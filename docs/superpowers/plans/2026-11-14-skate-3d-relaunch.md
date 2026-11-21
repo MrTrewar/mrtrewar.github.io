@@ -20,7 +20,7 @@
 | ----- | ------------------------------------------------------- | ------ | ---------------------------- |
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
-| 2     | Figur v2                                                | offen  | **Gate B: Ähnlichkeit**      |
+| 2     | Figur v2                                                | fertig, wartet auf Gate B (mit Rest-Ausgleich aus Phase 1) | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | offen  | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
@@ -30,6 +30,25 @@
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
 
 **Gate A freigegeben (2026-11-21, Nutzer):** Die Stilrichtung stimmt. Die beruhigte Fernebene bleibt; `?backdrop=off` darf als Testoption bleiben. Weiter mit Phase 2, dabei den Rest-Ausgleich beim gerasterten Scroll mit dem Figur-Ziel bauen.
+
+**Notizen der Sitzung (2026-11-21, Phase 2, angehalten vor Gate B):**
+
+- Fertig: alle Punkte von Phase 2 und der Rest-Ausgleich aus Phase 1. Drei lokale Code-Commits auf `feat/skate-3d-relaunch` (Modell, Darstellung, Werkzeuge) plus dieser Doku-Commit, nicht gepusht.
+- **Modell:** `blender/create_rider_v2.py` mit `rider_v2_spec.py` (Maße, Palette), `rider_v2_mesh.py` (Grundformen), `rider_v2_texture.py` (Atlas 128×128) und `rider_v2_pose.py` (Posen-Löser). 2.096 Dreiecke, 18 Knochen (17 + Hals), 12 Clips plus 4 additive Trick-Schichten (Hocke, Greifen, Arme, Beine). Der Kopf wird im Kamerarahmen der Rollpose gebaut, damit die Pixel von `player_body_idle.png` direkt auf allen zur Kamera zeigenden Flächen liegen; Rückseiten bekommen Haar- bzw. Kopfhörer-Ton. Brett: orangefarbenes Deck (Farbe wählbar, Vorgabe `#f88b22`), dunkle Kontur aus dem Sprite-Umriss, weiße Rollen mit blauer Nabe.
+- **Darstellung:** Figur und Brett in ein 96×96-Ziel (`render/rider-sprite.mjs`, 3 Draw-Calls), Toon mit vier Stufen (Licht von oben links, beleuchtete Flächen zeigen den Paletten-Ton), 1-px-Kontur `#1a1024` aus dem Alpha des Ziels, gesetzt auf ganze Spiel-Pixel. Kulisse, Spielebene und Overlay haben je ein eigenes Ziel, ein Kompositions-Shader (`render/composite-shader.mjs`) setzt sie zusammen. Die Leinwand hat dafür jetzt Geräteauflösung. Der Schattenfleck ist ein Rechteck im Kompositions-Shader. Clips: `rider/clip-state.mjs` (Zustandsmaschine, ohne three.js, mit Node-Tests), `rider/clips.mjs` (Mixer, Überblendung 2 Schritte, 12 Schritte/s), `rider/trick-layer.mjs`.
+- **Rest-Ausgleich:** Die Spielebene wird im Kompositions-Shader um den Rest des gerasterten Scrolls verschoben (in Geräte-Pixeln). Die Figur bleibt auf ganzen Spiel-Pixeln stehen. `tools/capture/scroll-steps.mjs` misst in 120 Bildern direkt aus der Leinwand, wie weit sich die Spielebene bewegt. Ergebnis bei 1440×900 (k=3): Schritte 7 bis 10 Geräte-Pixel, nie mehr als 0,88 px vom exakten Scroll entfernt. Nur gerundet wären es Sprünge von 6/9/12/15 px. Bei 844×390 (k=2): 5 bis 7 px, höchstens 0,89 px Abweichung. Bei 390×844 (k=1) ist ein Spiel-Pixel ein Geräte-Pixel, dort gibt es keinen Rest. In keinem Bild ist die Figur ohne Lenken waagerecht versprungen. Rails: `rail-flicker.mjs --size land --scale 3` misst eine einzige Dicke (15 px) in 120 Bildern. Belege: `gate-b/scroll-steps-*.json`.
+- **Fehler unterwegs:** Der glTF-Exporter teilt konstante Spuren (Skalierung, Versatz) über alle Clips. `makeClipAdditive` änderte sie an Ort und Stelle, und beim Rodeo-Flip wurde die Figur riesig. Lösung in `rider/rig.mjs`: Die Clips behalten nur die bewegten Spuren, und zwar als eigene Kopien.
+- **Abweichungen:** Das Ähnlichkeitsblatt rendert im Browser über die Sprite-Pipeline des Spiels, nicht über Blender: So sieht man genau das, was das Spiel zeigt. Switch-Stance spiegelt die Figur (`scale.z = -1`) statt sie zu drehen, damit das Gesicht zur Kamera bleibt. Die Trick-Versätze laufen jetzt mit Faktor 1 (früher 1,65 durch die Figurskalierung), damit sie ins 96er-Fenster passen. „ZU KURZ"-Landungen zeigen den Bail-Clip. Der Hocke-Clip ist der Start des Absprungs und Vorlage fürs Ähnlichkeitsblatt. `side-browser.test.cjs` erwartet 18 Knochen und prüft die Farbenvielfalt nach dem Kontextverlust auf der halben Leinwand (vorher 64×64 Pixel, die bei Geräteauflösung nur noch 21 Spiel-Pixel abdecken).
+- **Ähnlichkeitsschleife (drei Runden, Blätter `gate-b/likeness-runde-0…3.png`):**
+  - Runde 0, erster Bau: Die Figur war 47 px hoch (unter 48). Am Hinterkopf saß ein dunkler „Mopp" und verdeckte den Kopfhörer. Die Idle-Brust war zu sehr im Profil, die Beine dünn und gespreizt. Die Hocke war zu hoch, das Pushen hatte zu wenig Vorlage, das Shirt war zu unruhig.
+  - Runde 1: Hüfte 58° zur Kamera gedreht, jede Pose mit eigener Drehung, Kopf fest bei 50°. Körper 4 % größer, Haar- und Kopfhörer-Töne aus dem Sprite, Muschel mit hellem Rand, breitere Hose, weniger Akzente, neue Posen; jetzt 51 px mit Kontur. Befund: Der Hinterkopf blieb ein dunkler Haarring, die Muscheln waren undeutlich und die Oberschenkel quollen unter dem Shirt hervor. Die Hose war gesprenkelt, die Ärmel zu kurz, die Schultern zu schmal. Der Kopf saß zu hoch, der Hals war sichtbar. Beim Pushen stimmte der nahe Arm nicht, und die Hocke lehnte zu stark vor.
+  - Runde 2: Der Kopf ist jetzt im Kamerarahmen gebaut (Schädel, Kiefer, Nase, große nahe Muschel, Rand der fernen Muschel, Bügel als Pfad). Er sitzt 1,2 px tiefer. Vier Toon-Stufen, Licht stärker von vorn oben links. Shirt mit breiterem Saum und längeren Ärmeln, Hose ohne Sprenkel. Befund: Das Gesicht ist jetzt klar das des Sprites. Die Arme lagen falsch, weil ihre Richtungen im Körperrahmen standen (der nahe Arm kreuzte den Körper), die Knie zeigten in den Bildschirm, die Hocke las sich als Block.
+  - Runde 3: Arm- und Kniestellung im Bildrahmen, so wie man sie vom Sprite abliest. Schultern breiter (8,2 statt 7,3), Rumpf schmaler, Hocke neu (Hüfte tiefer und weiter zurück), Pushen stärker ins Profil gedreht (−35°). 
+  - **Ehrlicher Stand für Gate B:** Kopf, Gesicht, Bart, Kopfhörer und alle Farbtöne treffen das Sprite gut (`gate-b/kopf-sprite-vs-modell.png`). Deutliche Abweichungen bleiben: (1) Der Kopf ist im Verhältnis zu groß und die Beine sind zu kurz: Kopf zu Körperhöhe etwa 1:3,2 statt 1:4,4. Das hilft der Lesbarkeit bei 48 px, macht die Figur aber gedrungener als das Original. (2) Der Rumpf steht frontaler als auf den Sprites. (3) Die Hocke liest sich als Block, weil die Knie hinter dem Shirt verschwinden; das Sprite zeigt die Knie klar nach vorn. (4) Die Arme sind flache Hautröhren ohne die Schattierung des Sprites. (5) Die Schuhe sind klein und kaum zu sehen. (6) Die Figur ist ohne Kontur 48 px hoch, also genau an der unteren Grenze. Das sind die naheliegenden Punkte für eine vierte Runde, falls der Nutzer sich nicht wiedererkennt.
+- **Abnahme:** 138 Node-Tests grün (1 todo aus Phase 3), darunter `sim-golden` (Simulation unverändert), neue Tests für Modell, Clip-Zustände, Rest und Schatten. `side-browser.test.cjs` und `homepage-browser.test.cjs` laufen durch. Figur: 3 Draw-Calls, Box mit Brett 45×59 Spiel-Pixel. Perf Dschungel auf allen drei Größen und beiden Drosselungen: 23/24 Draw-Calls (vorher 64/66), 7.556/8.073 Dreiecke, CPU p95 höchstens 1,0 ms bei ×4, 0 Shader-Links im Spiel. Neonstadt (bis 101 Calls) liegt weiter über 90; das ist die Altwelt aus Phase 5. Bericht `gate-b/perf-phase2.txt`. Bei 844×390 hebt sich die Figur dank Kontur jetzt klar vom dunklen Petrol ab.
+- **Offen:** Bei 844×390 fliegt die Figur im Sprung weiter unter das Score-Panel (Phase 4). Beim Rodeo-Flip sieht man kurz den Hinterkopf (Haar-Ton), das ist gewollt.
+- Gate-B-Belege in `research/2026-11-14-skate-3d-relaunch/gate-b/`: `likeness-final.png` (= Runde 3) und `likeness-runde-0…3.png`, `kopf-sprite-vs-modell.png`, Szenen `szene-start-push-*`, `szene-flug-trick-*`, `szene-grind-*` (je desk 1440×900 und land 844×390), Vorher-Nachher `vorher-nachher-{start,air,grind}-{desk,land,phone}.png` (links alt, rechts neu, gleicher Seed und Zustand).
+- Als Nächstes: Gate B vorlegen. Bei „nein" die Punkte oben als Ausgangsliste nehmen.
 
 **Notizen der Sitzung (2026-11-21, Phase 1, angehalten vor Gate A):**
 
@@ -95,7 +114,7 @@
 **Ziel:** Der Dschungel sieht aus wie in Abschnitt 6 beschrieben und läuft im Budget aus Abschnitt 7. Regeln und Figur bleiben vorerst wie sie sind. Vorher lesen: `berichte/rendering-threejs.md`.
 
 - [x] `render/pixel-grid.mjs`: ganzzahlige Skalierung (Geräte-Pixel pro Spiel-Pixel), Canvas-Größe daraus ableiten. Test: für zehn Bildgrößen ist das Verhältnis ganzzahlig.
-- [ ] Gerasterter Scroll: Welt-Scroll auf ganze Spiel-Pixel runden, Rest als Verschiebung der Ebene ausgleichen. Parallaxe-Ebenen runden für sich. Vorher-Nachher an dünnen Rails prüfen. **Teilweise:** Runden und 120-Bild-Prüfung erledigt, der Rest-Ausgleich ist auf Phase 2 verschoben (siehe Notizen).
+- [x] Gerasterter Scroll: Welt-Scroll auf ganze Spiel-Pixel runden, Rest als Verschiebung der Ebene ausgleichen. Parallaxe-Ebenen runden für sich. Vorher-Nachher an dünnen Rails prüfen. **Rest-Ausgleich in Phase 2 nachgezogen** (Kompositionsdurchgang, Belege `gate-b/scroll-steps-*.json`).
 - [x] Kamera vorläufig auf festen Zoom stellen (Sichtbreite höchstens 44), damit die Figur groß bleibt. Die endgültige Kamera kommt in Phase 3.
 - [x] `render/post-pass.mjs`: ein Ziel mit Tiefentextur, ein Vollbild-Shader mit Kontur aus Tiefenkanten (nur Spielebene und Figur: Kulisse zeichnen, Tiefe löschen, Spielebene zeichnen), ACES und sRGB im Shader, Raster nur für Verläufe. Auf iOS `highp` für die Sampler.
 - [x] Schattenkarte entfernen. Licht der Kulisse einbacken. Schattenfleck unter der Figur (schrumpft mit der Höhe, verschwindet über Lücken).
@@ -116,15 +135,15 @@
 
 **Ziel:** Die Figur sieht aus wie das Original-Sprite. Abschnitt 8 der Spezifikation ist verbindlich.
 
-- [ ] `tools/art/likeness-sheet`: rendert Modellposen in 64 Pixel Höhe neben `player_body_idle.png`, `player_body_pushing.png` und `player_body_jumping.png` (Vorlage: `lab-prototypen/render_side.py`, öffnet die Blend-Datei nur lesend).
-- [ ] `blender/create_rider_v2.py`: neues Modell aus organischen Formen, Textur 128×128 in der gemessenen Sprite-Palette, Skelett mit rund 17 Knochen. Aufruf `blender --background --python skate-3d/blender/create_rider_v2.py`. Ausgabe `assets/rider-v2.glb`. Das alte Modell und sein Skript bleiben liegen.
-- [ ] In Schleife arbeiten: rendern, Vergleichsblatt ansehen, Proportionen und Textur nachstellen. Höchstens drei Runden vor dem Gate.
-- [ ] Clips backen: Rollen, Pushen, Hocke, Absprung, Flug, Landung, Bail, Bremsen, vier Grind-Posen. `rider/clips.mjs` mit `AnimationMixer`, Überblendungen, Wiedergabe in 12 Schritten pro Sekunde.
-- [ ] `rider/trick-layer.mjs`: Die Posen aus `trick-pose.mjs` als Schicht über den Clips, vorerst mit den bisherigen 19 Tricks.
-- [ ] `render/rider-sprite.mjs`: Figur und Brett in ein Ziel von 96×96 Texeln zeichnen, als gerastertes Rechteck in die Welt setzen, Kontur im Sprite-Raum, Toon-Stufen mit Licht von oben links wie im Sprite.
-- [ ] Stauchen und Strecken um den Brettkontakt bei Landung und Absprung (zwei bis vier Bilder).
-- [ ] Brett nach `skateboard.png`: orange, dunkle Kontur, weiße Rollen mit blauer Nabe. Deckfarben bleiben wählbar.
-- [ ] `tools/avatar.test.mjs` auf das neue Modell umstellen (Knochen, Clips, Teile).
+- [x] (abweichend: `tools/art/likeness-sheet.mjs` zeichnet über die Sprite-Pipeline des Spiels im Browser statt über Blender) `tools/art/likeness-sheet`: rendert Modellposen in 64 Pixel Höhe neben `player_body_idle.png`, `player_body_pushing.png` und `player_body_jumping.png` (Vorlage: `lab-prototypen/render_side.py`, öffnet die Blend-Datei nur lesend).
+- [x] (18 Knochen, 2.096 Dreiecke) `blender/create_rider_v2.py`: neues Modell aus organischen Formen, Textur 128×128 in der gemessenen Sprite-Palette, Skelett mit rund 17 Knochen. Aufruf `blender --background --python skate-3d/blender/create_rider_v2.py`. Ausgabe `assets/rider-v2.glb`. Das alte Modell und sein Skript bleiben liegen.
+- [x] In Schleife arbeiten: rendern, Vergleichsblatt ansehen, Proportionen und Textur nachstellen. Höchstens drei Runden vor dem Gate.
+- [x] Clips backen: Rollen, Pushen, Hocke, Absprung, Flug, Landung, Bail, Bremsen, vier Grind-Posen. `rider/clips.mjs` mit `AnimationMixer`, Überblendungen, Wiedergabe in 12 Schritten pro Sekunde.
+- [x] `rider/trick-layer.mjs`: Die Posen aus `trick-pose.mjs` als Schicht über den Clips, vorerst mit den bisherigen 19 Tricks.
+- [x] `render/rider-sprite.mjs`: Figur und Brett in ein Ziel von 96×96 Texeln zeichnen, als gerastertes Rechteck in die Welt setzen, Kontur im Sprite-Raum, Toon-Stufen mit Licht von oben links wie im Sprite.
+- [x] Stauchen und Strecken um den Brettkontakt bei Landung und Absprung (zwei bis vier Bilder).
+- [x] Brett nach `skateboard.png`: orange, dunkle Kontur, weiße Rollen mit blauer Nabe. Deckfarben bleiben wählbar.
+- [x] `tools/avatar.test.mjs` auf das neue Modell umstellen (Knochen, Clips, Teile).
 
 **Abnahme:** Höchstens 6 Draw-Calls für die Figur. Figurhöhe 48 bis 64 Spiel-Pixel. Alle Clips laufen ohne Sprünge ineinander. Tests grün.
 

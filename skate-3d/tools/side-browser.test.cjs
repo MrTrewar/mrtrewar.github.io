@@ -187,6 +187,29 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       }
       await phone.close();
     }
+    // Context loss (spec 7.9): the run pauses without an error, and after the restore it renders and plays on.
+    const lost=await browser.newPage();lost.on('pageerror',e=>errors.push(e.message));await lost.setViewport({width:1440,height:900,deviceScaleFactor:1});await lost.evaluateOnNewDocument(virtualClock);
+    await lost.goto(base+'?seed=3892833116',{waitUntil:'networkidle0'});await lost.waitForSelector('#start:not([disabled])');await lost.click('#start');await lost.evaluate(()=>advanceFrames(60));
+    const contextCheck=await lost.evaluate(async()=>{
+      const game=(await import('./app/main.mjs')).inspectGame,canvas=document.querySelector('#world'),gl=canvas.getContext('webgl2'),extension=gl.getExtension('WEBGL_lose_context');
+      const event=name=>new Promise(resolve=>canvas.addEventListener(name,resolve,{once:true}));
+      const lostEvent=event('webglcontextlost');extension.loseContext();await lostEvent;advanceFrames(30);const during=game();advanceFrames(30);
+      // Chrome ignores restoreContext() until the loss has been processed in a later task.
+      await new Promise(resolve=>setTimeout(resolve,200));
+      const restored=event('webglcontextrestored');extension.restoreContext();await restored;
+      return {state:during.state,distance:during.distance,still:game().distance===during.distance,errorHidden:document.querySelector('#error').hidden};
+    });
+    assert.deepEqual([contextCheck.state,contextCheck.still,contextCheck.errorHidden],['paused',true,true]);
+    await lost.keyboard.press('p');
+    const afterRestore=await lost.evaluate(async()=>{
+      // Pixels are read in the same task as the render: the drawing buffer is cleared once composited.
+      const game=(await import('./app/main.mjs')).inspectGame;advanceFrames(20);const run=game(),gl=document.querySelector('#world').getContext('webgl2'),pixels=new Uint8Array(64*64*4);
+      gl.readPixels(Math.floor(gl.drawingBufferWidth/2)-32,Math.floor(gl.drawingBufferHeight/2)-32,64,64,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      const colors=new Set();for(let i=0;i<pixels.length;i+=4)colors.add(pixels[i]<<16|pixels[i+1]<<8|pixels[i+2]);
+      return {state:run.state,distance:run.distance,calls:run.renderCalls,colors:colors.size,lost:gl.isContextLost()};
+    });
+    assert.ok(['playing','crashing'].includes(afterRestore.state),afterRestore.state);assert.ok(afterRestore.distance>contextCheck.distance);assert.equal(afterRestore.lost,false);
+    assert.ok(afterRestore.calls>0&&afterRestore.colors>3,JSON.stringify(afterRestore));await lost.close();checks.push('context loss pauses, restore renders and plays on');
     const reduced=await browser.newPage();await reduced.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await reduced.evaluateOnNewDocument(virtualClock);
     await reduced.evaluateOnNewDocument(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('Storage blocked');}}));
     await reduced.goto(base,{waitUntil:'networkidle0'});await reduced.waitForSelector('#start:not([disabled])');await reduced.click('#start');await reduced.evaluate(()=>advanceFrames(240));

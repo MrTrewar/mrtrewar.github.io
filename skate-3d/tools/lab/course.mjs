@@ -7,7 +7,8 @@ import {
   PRO_TRICKS,
   ALL_TRICKS,
 } from "../../simulation.mjs";
-import { sideCameraWidth } from "../../side-camera.mjs";
+import { chooseGrid } from "../../render/pixel-grid.mjs";
+import { RIDER_ANCHOR } from "../../side-camera.mjs";
 import { planJump } from "../course-driver.mjs";
 
 export {
@@ -17,9 +18,18 @@ export {
   TRICKS,
   PRO_TRICKS,
   ALL_TRICKS,
-  sideCameraWidth,
+  RIDER_ANCHOR,
   planJump,
 };
+
+// Reference screens of the lab (device pixel ratios of typical hardware); fixed zoom since phase 1.
+export const REFERENCE_SCREENS = Object.freeze({
+  desk: Object.freeze({ cssWidth: 1440, cssHeight: 900, devicePixelRatio: 2 }),
+  land: Object.freeze({ cssWidth: 844, cssHeight: 390, devicePixelRatio: 3 }),
+  phone: Object.freeze({ cssWidth: 390, cssHeight: 844, devicePixelRatio: 3 }),
+});
+export const VIEW_WIDTHS = Object.freeze(Object.fromEntries(Object.entries(REFERENCE_SCREENS).map(([name, screen]) => [name, chooseGrid(screen).unitsWide])));
+export { chooseGrid };
 
 export const TICKS_PER_SECOND = 60;
 export const MS_PER_TICK = 1000 / TICKS_PER_SECOND;

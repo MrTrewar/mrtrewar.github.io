@@ -20,6 +20,7 @@ import {
 } from "./page-probes.mjs";
 
 const WARMUP_SECONDS = 10;
+const WORLD_NAMES = Object.freeze(["Dschungel", "Neonstadt", "Ägypten"]);
 const MB = 1024 * 1024;
 
 const ride = (page, condition, maxFrames) =>
@@ -33,6 +34,19 @@ const snapshot = (page) =>
     return window.perfSnapshot();
   });
 
+async function rideOnce(page) {
+  await ride(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
+  const afterWarmup = await snapshot(page);
+  const egypt = await ride(page, "r.level >= 2", 4000);
+  await ride(page, "false", 300);
+  const afterRide = await snapshot(page);
+  await page.evaluate(() => {
+    window.releaseBot();
+    for (let frame = 0; frame < 1800 && window.inspect().state !== "over"; frame++) window.advanceFrames(1);
+  });
+  return { afterWarmup, afterRide, egypt };
+}
+
 async function measureOne(browser, { size, throttle, seed, entryPath }) {
   const { context, page, errors } = await newGamePage(
     browser,
@@ -45,6 +59,11 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
     await page.evaluate(installDriver, entryPath);
     await page.evaluate(installFrameSampler);
+    // World index per frame (renderer modules exist since phase 1; older builds report -1).
+    await page.evaluate(async () => {
+      const scene = await import("./render/scene.mjs").catch(() => null);
+      if (scene?.view?.world) window.__perfLevel = () => scene.view.world.index;
+    });
     await page.evaluate(() => window.advanceFrames(20));
     const atIntro = await snapshot(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
@@ -53,20 +72,12 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
       window.__perf.sampling = true;
     });
     const atStart = await snapshot(page);
-    await ride(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
-    const afterWarmup = await snapshot(page);
-    const egypt = await ride(page, "r.level >= 2", 4000);
-    await ride(page, "false", 300);
-    const afterRide = await snapshot(page);
-    await page.evaluate(() => {
-      window.releaseBot();
-      for (
-        let frame = 0;
-        frame < 1800 && window.inspect().state !== "over";
-        frame++
-      )
-        window.advanceFrames(1);
-    });
+    const firstRun = await rideOnce(page);
+    // Second run on the same page: steady state, so heap growth is not world construction.
+    await page.click("#retry");
+    const secondRun = await rideOnce(page);
+    const { afterWarmup, afterRide } = secondRun;
+    const egypt = firstRun.egypt;
     const atEnd = await snapshot(page);
     const frames = await page.evaluate(() => window.__perf.frames);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
@@ -76,6 +87,16 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
         ? NaN
         : (afterRide.heapBytes - afterWarmup.heapBytes) / MB / minutes;
     const summary = summarizeFrames(frames);
+    const worlds = [...new Set(frames.map((frame) => frame.level))].map(
+      (level) => {
+        const own = frames.filter((frame) => frame.level === level);
+        return {
+          level,
+          summary: summarizeFrames(own),
+          programsLinked: own.at(-1).programs - own[0].programs,
+        };
+      },
+    );
     return {
       size,
       throttle,
@@ -92,6 +113,7 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
         textures: [afterWarmup.texturesLive, afterRide.texturesLive],
       },
       heapGrowthMbPerMinute: heapGrowth,
+      worlds,
       budget: checkBudget({
         summary,
         shadersCompiledWhilePlaying:
@@ -119,7 +141,7 @@ function renderResult(result) {
   const { summary } = result;
   const lines = [
     `### ${result.size} (${VIEWPORTS[result.size].width}×${VIEWPORTS[result.size].height}), CPU-Drosselung ×${result.throttle}`,
-    `${summary.frames} Bilder vom Start bis zur Endkarte, Ägypten ${result.reachedEgypt ? "erreicht" : "nicht erreicht"}.`,
+    `${summary.frames} Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten ${result.reachedEgypt ? "erreicht" : "nicht erreicht"}.`,
     "",
     "| Größe | Median | p95 | Maximum |",
     "| --- | --- | --- | --- |",
@@ -128,9 +150,16 @@ function renderResult(result) {
     `| CPU-Zeit pro Bild (ms) | ${number(summary.cpuMs.p50, 1)} | ${number(summary.cpuMs.p95, 1)} | ${number(summary.cpuMs.max, 1)} |`,
     "",
     `Shader-Programme: ${result.programs.atIntro} im Menü, ${result.programs.atEnd} nach dem Lauf (${result.programs.atEnd - result.programs.atStart} während des Spiels gelinkt). ` +
-      `Lebende WebGL-Puffer ${result.liveObjects.buffers.join(" → ")}, Texturen ${result.liveObjects.textures.join(" → ")} (nach ${WARMUP_SECONDS} s → Ende der Fahrt).`,
+      `Lebende WebGL-Puffer ${result.liveObjects.buffers.join(" → ")}, Texturen ${result.liveObjects.textures.join(" → ")} (zweiter Lauf: nach ${WARMUP_SECONDS} s → Ende der Fahrt).`,
     "",
-    "| Budget | Wert | Grenze | Ergebnis |",
+    "| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |",
+    "| --- | --- | --- | --- | --- | --- |",
+    ...result.worlds.map(
+      ({ level, summary: own, programsLinked }) =>
+        `| ${WORLD_NAMES[level] ?? "unbekannt"} | ${own.frames} | ${number(own.draws.p50)} / ${number(own.draws.max)} | ${number(own.triangles.p50)} / ${number(own.triangles.max)} | ${number(own.cpuMs.p95, 1)} | ${programsLinked} |`,
+    ),
+    "",
+    "| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |",
     "| --- | --- | --- | --- |",
     ...result.budget.map(
       (row) =>

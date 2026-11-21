@@ -71,7 +71,7 @@ export function checkBudget({
     },
     {
       id: "heapGrowth",
-      label: "JS-Speicherzuwachs (MB pro Spielminute)",
+      label: "JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf)",
       value: heapGrowthMbPerMinute,
       limit: BUDGET.heapGrowthMbPerMinute,
       ok: heapGrowthMbPerMinute < BUDGET.heapGrowthMbPerMinute,

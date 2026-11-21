@@ -11,7 +11,9 @@ import {
   nextRequired,
   planJump,
   recentre,
-  sideCameraWidth,
+  REFERENCE_SCREENS,
+  VIEW_WIDTHS,
+  chooseGrid,
   supportOf,
 } from "./course.mjs";
 import { firstVisibleTick, jumpWindow } from "./jump-window.mjs";
@@ -23,7 +25,6 @@ import {
   quantile,
 } from "./stats.mjs";
 
-const ASPECTS = Object.freeze({ desk: 1.6, land: 2.16, phone: 0.46 });
 const RIDER_UNITS = 1.92 * 1.65;
 
 function windowRow(run, tick, surface, target) {
@@ -46,7 +47,7 @@ function windowRow(run, tick, surface, target) {
   row.idealBeforeEdge = farEdge(surface) - ideal.position;
   row.latestBeforeEdge = farEdge(surface) - latest.position;
   row.preview = Object.fromEntries(
-    Object.entries(ASPECTS).map(([name, aspect]) => [
+    Object.entries(VIEW_WIDTHS).map(([name, aspect]) => [
       name,
       {
         near:
@@ -167,18 +168,17 @@ function previewTable(rows) {
 
 function riderHeightTable() {
   return markdownTable(
-    ["viewport", "at 8.5 m/s", "at 36 m/s"],
-    [
-      [1440, 900],
-      [844, 390],
-      [390, 844],
-    ].map(([width, height]) => [
-      `${width}x${height}`,
-      ...[8.5, 36].map((speed) => {
-        const view = sideCameraWidth(width / height, speed);
-        return `${((RIDER_UNITS / view) * width).toFixed(0)} px (view ${view.toFixed(1)} u)`;
-      }),
-    ]),
+    ["screen", "device pixels per game pixel", "view width", "rider height"],
+    Object.entries(REFERENCE_SCREENS).map(([name, screen]) => {
+      const grid = chooseGrid(screen);
+      const riderGamePixels = RIDER_UNITS * 16;
+      return [
+        `${name} ${screen.cssWidth}x${screen.cssHeight} @${screen.devicePixelRatio}x`,
+        grid.scale,
+        `${grid.unitsWide} u`,
+        `${riderGamePixels.toFixed(0)} game px = ${((riderGamePixels * grid.scale) / screen.devicePixelRatio).toFixed(0)} CSS px`,
+      ];
+    }),
   );
 }
 
@@ -195,7 +195,7 @@ export function measureWindows({ seeds = 60, seconds = 60 } = {}) {
     motifTable(top),
     "\n### Q3 preview: seconds between the landing surface entering the screen and the LATEST viable press (median, p10-p90)",
     previewTable(rows),
-    `\n### Q3 rider height on screen (CSS px), model 1.92 x scale 1.65 = ${RIDER_UNITS.toFixed(2)} units`,
+    `\n### Q3 rider height on screen (fixed zoom), model 1.92 x scale 1.65 = ${RIDER_UNITS.toFixed(2)} units`,
     riderHeightTable(),
   ].join("\n");
   const straightWindows = rows.map((row) => row.straightMs);

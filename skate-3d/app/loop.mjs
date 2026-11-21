@@ -3,7 +3,7 @@ import { CRASH_DURATION } from "../pixel-effects.mjs";
 import { updateEntities } from "../render/entities.mjs";
 import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater } from "../render/rider.mjs";
-import { updateCamera, updatePalette, view } from "../render/scene.mjs";
+import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../simulation.mjs";
 import {
   fadeCallouts,
@@ -51,12 +51,15 @@ export function animate(time) {
   const isIntro = state === "intro";
   const visualDt = state === "paused" ? 0 : dt;
   const { world, effects } = view;
+  // Camera first: backdrop layers place themselves relative to this frame's view.
+  updateCamera(visualDt);
   if (
     world.update(
       run.distance,
       session.visualTime,
       run.biome,
       state === "playing",
+      cameraState(),
     )
   ) {
     showWorldArrival();
@@ -80,13 +83,12 @@ export function animate(time) {
   if (session.state === "crashing" && effects.crashAge >= CRASH_DURATION)
     finish();
   updatePalette(visualDt);
-  updateCamera(visualDt);
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();
     updateCoach();
     session.lastHud = time;
   }
   fadeCallouts();
-  view.renderer.render(view.scene, view.camera);
+  renderFrame();
   requestAnimationFrame(animate);
 }

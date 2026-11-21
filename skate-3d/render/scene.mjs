@@ -1,67 +1,102 @@
-// Renderer, orthographic side camera, lights and the per-world palette.
+// Renderer, pixel grid, side camera, the three scenes (backdrop, play, overlay) and lights.
 import * as THREE from "three";
 
 import { $, prefersReducedMotion } from "../app/dom.mjs";
 import { session } from "../app/session.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
-import { sideCameraCenter, sideCameraWidth } from "../side-camera.mjs";
-import { BIOMES, PHYSICS } from "../simulation.mjs";
+import { sideCameraCenter } from "../side-camera.mjs";
+import { BIOMES } from "../simulation.mjs";
 import { WorldScene } from "../world-scene.mjs";
+import { JUNGLE } from "./palettes.mjs";
+import { chooseGrid, snapToGrid } from "./pixel-grid.mjs";
+import { PostPass } from "./post-pass.mjs";
+import { skyTexture } from "./sky.mjs";
+
+const NEAR = 0.1;
+const FAR = 160;
+const CAMERA_DISTANCE = 32;
+const FOLLOW_RATE = 6;
 
 export const view = {
   renderer: null,
+  backdrop: null,
   scene: null,
+  overlay: null,
   camera: null,
+  post: null,
   world: null,
   effects: null,
-  viewWidth: 28,
-  sunLight: null,
-  fillLight: null,
-  hemiLight: null,
+  grid: null,
+  sky: null,
+  skyColor: new THREE.Color("#426d63"),
+  viewWidth: 40,
+  viewHeight: 24,
+  cameraZ: 0,
+  lights: [],
   lookTarget: new THREE.Vector3(),
 };
 
+// Shadow maps are gone (spec 6.3): the rider and the older worlds keep plain directional light.
+function lightRig(scene) {
+  const hemi = new THREE.HemisphereLight("#e8edc7", "#263e34", 2.1);
+  const fill = new THREE.DirectionalLight("#fff0d0", 1.5);
+  const sun = new THREE.DirectionalLight("#ffe2a0", 3.1);
+  fill.position.set(20, 7, 5);
+  sun.position.set(10, 24, -18);
+  scene.add(hemi, fill, sun, sun.target);
+  return { hemi, fill, sun };
+}
+
+export const cameraState = () => ({
+  z: view.lookTarget.z,
+  y: view.lookTarget.y,
+  width: view.viewWidth,
+  height: view.viewHeight,
+});
+
 export function resizeScene() {
-  const factor =
-    innerWidth < 600 ? 1 : Math.max(2, Math.floor(innerWidth / 720));
+  const grid = chooseGrid({
+    cssWidth: innerWidth,
+    cssHeight: innerHeight,
+    devicePixelRatio: window.devicePixelRatio || 1,
+  });
+  const ratio = window.devicePixelRatio || 1;
+  view.grid = grid;
   view.renderer.setPixelRatio(1);
-  view.renderer.setSize(
-    Math.ceil(innerWidth / factor),
-    Math.ceil(innerHeight / factor),
-    false,
-  );
+  view.renderer.setSize(grid.gameWidth, grid.gameHeight, false);
+  const canvas = view.renderer.domElement;
+  canvas.style.width = `${(grid.gameWidth * grid.scale) / ratio}px`;
+  canvas.style.height = `${(grid.gameHeight * grid.scale) / ratio}px`;
+  view.post.setSize(grid.gameWidth, grid.gameHeight);
+  view.viewWidth = grid.unitsWide;
+  view.viewHeight = grid.unitsHigh;
+  view.sky?.dispose();
+  view.sky = skyTexture(JUNGLE.sky, grid.gameWidth, grid.gameHeight);
   updateCamera(0, true);
+  updatePalette(0, true);
 }
 
 export function updateCamera(dt, snap = false) {
-  const { camera, renderer, lookTarget } = view;
-  const aspect = innerWidth / innerHeight;
-  const target = sideCameraWidth(
-    aspect,
-    session.run?.speed || PHYSICS.baseSpeed,
-  );
-  view.viewWidth = snap
-    ? target
-    : THREE.MathUtils.damp(view.viewWidth, target, 2, dt);
-  camera.left = -view.viewWidth / 2;
-  camera.right = view.viewWidth / 2;
-  camera.top = view.viewWidth / aspect / 2;
-  camera.bottom = -camera.top;
-  const pixel = view.viewWidth / renderer.domElement.width;
-  const centerZ =
-    session.state === "intro"
-      ? view.viewWidth * 0.18
-      : sideCameraCenter(view.viewWidth);
+  const { camera, lookTarget, viewWidth, viewHeight } = view;
+  camera.left = -viewWidth / 2;
+  camera.right = viewWidth / 2;
+  camera.top = viewHeight / 2;
+  camera.bottom = -viewHeight / 2;
+  const intro = session.state === "intro";
+  const targetZ = intro
+    ? viewWidth * 0.18
+    : sideCameraCenter(viewWidth, session.run?.x || 0);
+  view.cameraZ = snap
+    ? targetZ
+    : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);
   const centerY = 1.1 + (session.run?.lastSurfaceY || 0) * 0.45;
-  lookTarget.set(
-    0,
-    Math.round(centerY / pixel) * pixel,
-    Math.round(centerZ / pixel) * pixel,
-  );
-  camera.position.set(32, lookTarget.y + 5.2, lookTarget.z);
-  if (session.kick > 0 && !prefersReducedMotion)
-    camera.position.y += Math.sin(session.visualTime * 65) * session.kick;
+  const shake =
+    session.kick > 0 && !prefersReducedMotion
+      ? Math.sin(session.visualTime * 65) * session.kick
+      : 0;
   session.kick = Math.max(0, session.kick - dt * 0.55);
+  lookTarget.set(0, snapToGrid(centerY + shake), snapToGrid(view.cameraZ));
+  camera.position.set(CAMERA_DISTANCE, lookTarget.y, lookTarget.z);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
 }
@@ -72,58 +107,91 @@ export function buildScene() {
     antialias: false,
     powerPreference: "high-performance",
   });
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#426d63");
-  scene.fog = new THREE.Fog("#426d63", 34, 100);
-  view.renderer = renderer;
-  view.scene = scene;
-  view.camera = new THREE.OrthographicCamera(-14, 14, 9, -9, 0.1, 160);
-  view.hemiLight = new THREE.HemisphereLight("#e8edc7", "#263e34", 2.1);
-  scene.add(view.hemiLight);
-  view.fillLight = new THREE.DirectionalLight("#fff0d0", 1.5);
-  view.fillLight.position.set(20, 7, 5);
-  scene.add(view.fillLight);
-  const sun = new THREE.DirectionalLight("#ffe2a0", 3.1);
-  view.sunLight = sun;
-  sun.position.set(10, 24, -18);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, {
-    left: -28,
-    right: 28,
-    top: 25,
-    bottom: -25,
-    near: 1,
-    far: 85,
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.NoToneMapping;
+  const fog = new THREE.Fog("#426d63", 34, 100);
+  const backdrop = new THREE.Scene();
+  const play = new THREE.Scene();
+  const overlay = new THREE.Scene();
+  backdrop.fog = fog;
+  play.fog = fog;
+  backdrop.background = view.skyColor;
+  Object.assign(view, { renderer, backdrop, scene: play, overlay });
+  view.camera = new THREE.OrthographicCamera(-14, 14, 9, -9, NEAR, FAR);
+  view.post = new PostPass({ near: NEAR, far: FAR });
+  view.lights = [lightRig(play), lightRig(backdrop)];
+  view.world = new WorldScene(backdrop, {
+    play,
+    overlay,
+    reducedMotion: prefersReducedMotion,
   });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.035;
-  scene.add(sun, sun.target);
-  view.world = new WorldScene(scene, { reducedMotion: prefersReducedMotion });
-  view.effects = new PixelEffects(scene, prefersReducedMotion);
+  view.effects = new PixelEffects(overlay, play, prefersReducedMotion);
   resizeScene();
 }
 
 export function updatePalette(dt, snap = false) {
-  const { scene, sunLight, fillLight, hemiLight } = view;
+  const { backdrop } = view;
   const level = BIOMES[view.world.index];
   const blend = snap ? 1 : 1 - Math.exp(-dt * 2.5);
-  scene.background.lerp(new THREE.Color(level.sky), blend);
-  scene.fog.color.copy(scene.background);
-  scene.fog.near = THREE.MathUtils.lerp(scene.fog.near, level.fogNear, blend);
-  scene.fog.far = THREE.MathUtils.lerp(scene.fog.far, level.fogFar, blend);
-  const lights = [
-    [sunLight, level.sun, level.sunPower],
-    [fillLight, level.fill, level.fillPower],
-    [hemiLight, level.hemi, level.hemiPower],
-  ];
-  for (const [light, color, power] of lights) {
-    light.color.lerp(new THREE.Color(color), blend);
-    light.intensity = THREE.MathUtils.lerp(light.intensity, power, blend);
+  view.skyColor.lerp(new THREE.Color(level.sky), blend);
+  backdrop.background = view.world.active.usesSky ? view.sky : view.skyColor;
+  backdrop.fog.color.copy(view.skyColor);
+  backdrop.fog.near = THREE.MathUtils.lerp(
+    backdrop.fog.near,
+    level.fogNear,
+    blend,
+  );
+  backdrop.fog.far = THREE.MathUtils.lerp(
+    backdrop.fog.far,
+    level.fogFar,
+    blend,
+  );
+  for (const { sun, fill, hemi } of view.lights) {
+    const lights = [
+      [sun, level.sun, level.sunPower],
+      [fill, level.fill, level.fillPower],
+      [hemi, level.hemi, level.hemiPower],
+    ];
+    for (const [light, color, power] of lights) {
+      light.color.lerp(new THREE.Color(color), blend);
+      light.intensity = THREE.MathUtils.lerp(light.intensity, power, blend);
+    }
+    hemi.groundColor.lerp(new THREE.Color(level.ground), blend);
   }
-  hemiLight.groundColor.lerp(new THREE.Color(level.ground), blend);
+}
+
+export function renderFrame() {
+  view.post.render(view.renderer, {
+    backdrop: view.backdrop,
+    play: view.scene,
+    overlay: view.overlay,
+    camera: view.camera,
+  });
+}
+
+// Links every shader program up front, including later worlds and crash effects, so nothing
+// compiles mid-run (spec section 7). Programs depend on the render target, hence two targets.
+export function precompileShaders() {
+  const hidden = [];
+  for (const scene of [view.backdrop, view.scene, view.overlay]) {
+    scene.traverse((object) => {
+      if (object.visible) return;
+      hidden.push(object);
+      object.visible = true;
+    });
+  }
+  const samples = view.world.sampleSurfaces();
+  for (const group of samples) view.scene.add(group);
+  const { renderer, camera, post } = view;
+  renderer.setRenderTarget(post.target);
+  renderer.compile(view.backdrop, camera);
+  renderer.compile(view.scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.compile(view.overlay, camera);
+  renderer.compile(post.scene, post.camera);
+  for (const object of hidden) object.visible = false;
+  for (const group of samples) {
+    view.scene.remove(group);
+    group.traverse((child) => child.isInstancedMesh && child.dispose());
+  }
 }

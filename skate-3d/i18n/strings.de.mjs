@@ -162,8 +162,6 @@ export const STRINGS = deepFreeze({
     title: "KURZER STOPP.",
     reload: "ERNEUT LADEN",
     classic: "ZUM 2D-SPIEL",
-    contextLost:
-      "Die Grafikverbindung wurde unterbrochen. Lade die Seite neu, um weiterzufahren.",
     loadFailed:
       "Die 3D-Version konnte nicht geladen werden. Öffne sie über die lokale Vorschau oder einen Webserver und verwende einen Browser mit WebGL 2.",
   },

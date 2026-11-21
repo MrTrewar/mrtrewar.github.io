@@ -1,5 +1,7 @@
 import * as THREE from 'three';
-import { JungleScene, Batch, pixelMaterial } from './jungle-scene.mjs';
+import { Batch, pixelMaterial } from './jungle-scene.mjs';
+import { JungleScene } from './render/worlds/jungle.mjs';
+import { LegacySurfaces } from './render/legacy-surfaces.mjs';
 import { LEVELS } from './levels.mjs';
 import { CityRunwayLights } from './city-runway.mjs';
 import { LevelTransition } from './level-transition.mjs';
@@ -216,11 +218,13 @@ function themedSurface(entity, theme) {
   b.finish(); group.userData.type = type; return group;
 }
 
+// Worlds draw their backdrop into `backdrop`; surfaces go to `options.play`. The jungle pools its
+// surfaces itself, the older worlds still get one group per surface (LegacySurfaces).
 export class WorldScene {
-  constructor(scene, options = {}) {
-    this.index = -1; this.transition = new LevelTransition();
+  constructor(backdrop, options = {}) {
+    this.index = -1; this.transition = new LevelTransition(); this.legacy = new LegacySurfaces(options.play);
     this.worlds = [JungleScene, CityScene, EgyptScene].map((World, index) => {
-      const root = new THREE.Group(); root.name = LEVELS[index].id; root.visible = false; scene.add(root);
+      const root = new THREE.Group(); root.name = LEVELS[index].id; root.visible = false; backdrop.add(root);
       return { root, scene: new World(root, options) };
     });
     this.setLevel(0);
@@ -229,13 +233,44 @@ export class WorldScene {
     this.transition.reset(index, time);
     if (index === this.index) return false;
     this.index = index;
-    this.worlds.forEach((world, i) => { world.root.visible = i === index; });
+    this.worlds.forEach((world, i) => { world.root.visible = i === index; world.scene.setVisible?.(i === index); });
     return true;
   }
-  update(distance, time, target, active = true) {
+  // Shader warm-up: every world visible at once, then back to the active one.
+  showAll(visible) {
+    this.worlds.forEach((world, i) => { const shown = visible || i === this.index; world.root.visible = shown; world.scene.setVisible?.(shown); });
+  }
+  get active() { return this.worlds[this.index].scene; }
+  update(distance, time, target, active = true, camera = { z: 0, y: 0, width: 40, height: 24 }) {
     const changed = this.transition.update(time, target, active);
     if (changed) this.setLevel(this.transition.index, time);
-    this.worlds[this.index].scene.update(distance, time); return changed;
+    this.active.update(distance, time, camera); return changed;
+  }
+  syncSurfaces(entities, scroll) {
+    const active = this.active;
+    for (const world of this.worlds) if (world.scene !== active) world.scene.clearSurfaces?.();
+    if (active.syncSurfaces) { this.legacy.clear(); active.syncSurfaces(entities, scroll); return; }
+    this.legacy.sync(entities, scroll, this.index, entity => this.surface(entity));
+  }
+  // One platform, one precision deck and one rail per pre-relaunch world, built only so their
+  // materials can be compiled at load time instead of at the first world change.
+  sampleSurfaces() {
+    const saved = this.index, groups = [];
+    const samples = [
+      { id: -1, type: 'platform', at: 0, y: 0, z: 0, x: 0, width: 2.6, length: 8, motif: 'deck' },
+      { id: -2, type: 'platform', at: 0, y: 0, z: 0, x: 0, width: 2.6, length: 6, motif: 'precision' },
+      { id: -3, type: 'rail', at: 0, y: 3, z: 0, x: 0, width: .3, length: 9, motif: 'rail' },
+    ];
+    this.worlds.forEach((world, index) => {
+      if (world.scene.syncSurfaces) return;
+      this.index = index;
+      for (const entity of samples) groups.push(this.surface(entity));
+    });
+    this.index = saved; return groups;
+  }
+  releaseSurfaces() { this.legacy.clear(); for (const world of this.worlds) world.scene.clearSurfaces?.(); }
+  get surfaceRecords() {
+    return this.active.syncSurfaces ? this.active.surfaceRecords.map(record => ({ ...record, level: this.index })) : this.legacy.records;
   }
   surface(entity) {
     const mesh = this.worlds[this.index].scene.surface(entity); mesh.userData.level = this.index;

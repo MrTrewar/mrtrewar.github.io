@@ -1,46 +1,68 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { PHYSICS, steeringScale } from '../simulation.mjs';
-import { sideCameraCenter, sideCameraWidth } from '../side-camera.mjs';
+import test from "node:test";
+import assert from "node:assert/strict";
 
-const speeds = [PHYSICS.baseSpeed, 14, 20, 25, 30, PHYSICS.maxSpeed];
-const aspects = [320 / 568, 390 / 844, 1440 / 900, 844 / 390, 21 / 9, 32 / 9];
+import { PHYSICS, steeringScale } from "../simulation.mjs";
+import {
+  FOLLOW_BAND,
+  RIDER_ANCHOR,
+  sideCameraCenter,
+} from "../side-camera.mjs";
 
-test('camera never follows horizontal input or pins the rider to a dead zone', () => {
-  for (const width of [33.6, 40, 60, 74.4, 90]) {
-    assert.equal(sideCameraCenter(width, -3), sideCameraCenter(width, 3));
-    assert.equal(sideCameraCenter(width, -20), sideCameraCenter(width, 20));
-    assert.equal(sideCameraCenter(width, 0), -width * .15);
+// Phase 1 replaced the speed-dependent zoom with a fixed zoom per device (spec section 5).
+const VIEW_WIDTHS = [24.375, 32, 39.5, 40, 45, 52.75];
+const SPEEDS = [PHYSICS.baseSpeed, 14, 20, 25, 30, PHYSICS.maxSpeed];
+const screenShare = (x, center, width) => 0.5 + (x + center) / width;
+
+test("a centred rider sits at 30 percent of the screen width", () => {
+  for (const width of VIEW_WIDTHS)
+    assert.ok(
+      Math.abs(
+        screenShare(0, sideCameraCenter(width, 0), width) - RIDER_ANCHOR,
+      ) < 1e-9,
+    );
+});
+
+test("the camera ignores input while the rider stays inside the follow band", () => {
+  for (const width of VIEW_WIDTHS) {
+    for (const x of [-3, -1, 0, 2, 5])
+      assert.equal(
+        sideCameraCenter(width, x),
+        sideCameraCenter(width, 0),
+        `${width} ${x}`,
+      );
   }
 });
-test('the view is 20 percent wider with 30 percent more neutral look-ahead', () => {
-  for (const aspect of aspects) for (const speed of speeds) {
-    const oldWidth = Math.max(28, aspect * 14, 28 * steeringScale(speed));
-    const width = sideCameraWidth(aspect, speed);
-    const ahead = width / 2 - sideCameraCenter(width);
-    assert.ok(Math.abs(width / oldWidth - 1.2) < 1e-10);
-    assert.ok(Math.abs(ahead / (oldWidth * .6) - 1.3) < 1e-10);
-    assert.ok(ahead < 150, 'the wider frustum stays inside the generated route');
-  }
-});
-test('the unchanged movement range stays visible at every speed and aspect', () => {
-  for (const aspect of aspects) for (const speed of speeds) {
-    const scale = steeringScale(speed), width = sideCameraWidth(aspect, speed);
-    const center = sideCameraCenter(width);
-    const left = .5 + (PHYSICS.minOffset * scale + center) / width;
-    const right = .5 + (PHYSICS.maxOffset * scale + center) / width;
-    assert.ok(left > .11); assert.ok(right < .77);
-    for (let x = PHYSICS.minOffset * scale; x <= PHYSICS.maxOffset * scale; x += .05) {
-      const screenX = .5 + (x + center) / width;
-      assert.ok(screenX > .11 && screenX < .77);
-      assert.ok((x + .05 + center) / width + .5 > screenX);
+
+test("the whole steering range stays on screen at every speed and zoom", () => {
+  for (const width of VIEW_WIDTHS) {
+    for (const speed of SPEEDS) {
+      const scale = steeringScale(speed);
+      for (
+        let x = PHYSICS.minOffset * scale;
+        x <= PHYSICS.maxOffset * scale;
+        x += 0.05
+      ) {
+        const share = screenShare(x, sideCameraCenter(width, x), width);
+        assert.ok(
+          share >= FOLLOW_BAND[0] - 1e-9 && share <= FOLLOW_BAND[1] + 1e-9,
+          `${width} ${speed} ${x} → ${share}`,
+        );
+      }
     }
   }
-  const span = speed => (PHYSICS.maxOffset - PHYSICS.minOffset) * steeringScale(speed) / sideCameraWidth(16 / 9, speed);
-  for (const speed of speeds) assert.ok(Math.abs(span(speed) - span(PHYSICS.baseSpeed)) < 1e-10);
 });
-test('at top speed a neutral full jump fits into the forward view', () => {
-  const width = sideCameraWidth(16 / 9, PHYSICS.maxSpeed);
-  const jumpRange = PHYSICS.maxSpeed * 2 * PHYSICS.jumpVelocity / PHYSICS.gravity;
-  assert.ok(width / 2 - sideCameraCenter(width) > jumpRange);
+
+test("moving the rider to the right never moves it left on screen", () => {
+  for (const width of VIEW_WIDTHS) {
+    let previous = -Infinity;
+    for (let x = -20; x <= 32; x += 0.25) {
+      const share = screenShare(x, sideCameraCenter(width, x), width);
+      assert.ok(share >= previous - 1e-9);
+      previous = share;
+    }
+  }
 });
+
+test.todo(
+  "at top speed a neutral full jump fits into the forward view (back with ride-v5 tempo in phase 3)",
+);

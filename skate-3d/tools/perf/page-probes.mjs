@@ -82,6 +82,8 @@ export function installFrameSampler() {
           draws: counters.draws,
           triangles: counters.triangles,
           cpuMs: perf.realNow() - started,
+          level: window.__perfLevel?.() ?? -1,
+          programs: counters.programsLinked,
         });
       }
     }

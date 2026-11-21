@@ -3,7 +3,7 @@ import { wireKeyboard } from "../input/keyboard.mjs";
 import { wireTouch } from "../input/touch.mjs";
 import { buildGhost } from "../render/ghost.mjs";
 import { applyDeck, loadRider } from "../render/rider.mjs";
-import { buildScene, resizeScene } from "../render/scene.mjs";
+import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs";
 import { renderHelpLists } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
 import {
@@ -62,10 +62,12 @@ function wireWindow() {
   });
   window.addEventListener("blur", pause);
   window.addEventListener("resize", resizeScene);
+  // A lost GPU context pauses the run; three.js rebuilds its state once the context is back.
   $("world").addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
-    showError(t("error.contextLost"));
+    pause();
   });
+  $("world").addEventListener("webglcontextrestored", precompileShaders);
 }
 
 async function init() {
@@ -77,6 +79,7 @@ async function init() {
     buildGhost();
     applyDeck();
     resetRun();
+    precompileShaders();
     wireButtons();
     wireKeyboard();
     wireTouch();

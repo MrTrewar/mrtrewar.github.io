@@ -4,7 +4,7 @@ import {
   buildTimeline,
   cloneRun,
   riderPosition,
-  sideCameraWidth,
+  RIDER_ANCHOR,
 } from "./course.mjs";
 
 const MAX_SURFACE_TICKS = 400;
@@ -45,15 +45,13 @@ function pressAt(walker, offset, axes, surfaceId) {
   return entry;
 }
 
-// Distance and speed depend only on time in ride-v4, so screen visibility is solved on a timeline.
+// Distance depends only on time in ride-v4, so screen visibility is solved on a timeline.
 const TIMELINE = buildTimeline(60 * 130);
-const RIDER_SCREEN_SHARE = 0.65;
 
-// First tick at which `position` is inside the visible area ahead of the rider.
-export function firstVisibleTick(position, aspect, beforeTick) {
+// First tick at which `position` is inside the visible area ahead of the rider (fixed zoom).
+export function firstVisibleTick(position, viewWidth, beforeTick) {
+  const visibleAhead = (1 - RIDER_ANCHOR) * viewWidth;
   for (let tick = Math.max(0, beforeTick - 600); tick <= beforeTick; tick++) {
-    const visibleAhead =
-      RIDER_SCREEN_SHARE * sideCameraWidth(aspect, TIMELINE.speed[tick]);
     if (position - TIMELINE.distance[tick] <= visibleAhead) return tick;
   }
   return beforeTick;

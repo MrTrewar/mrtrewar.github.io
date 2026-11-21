@@ -1,14 +1,11 @@
 // Read-only diagnostics for browser QA; no state mutation is exposed.
 import { CRASH_DURATION } from "../pixel-effects.mjs";
-import { objectMeshes } from "../render/entities.mjs";
+import { surfaceRecords } from "../render/entities.mjs";
 import { ghostView } from "../render/ghost.mjs";
 import { rig } from "../render/rider.mjs";
 import { view } from "../render/scene.mjs";
 import { BIOMES } from "../simulation.mjs";
 import { scope, session } from "./session.mjs";
-
-const meshesWith = (key) =>
-  [...objectMeshes.entries()].filter(([, object]) => object.userData[key]);
 
 function cameraFacts() {
   const { camera, renderer, viewWidth, lookTarget } = view;
@@ -24,6 +21,7 @@ function cameraFacts() {
     pixelWidth: renderer?.domElement.width,
     viewWidth,
     renderCalls: renderer?.info.render.calls,
+    grid: view.grid,
   };
 }
 
@@ -31,18 +29,14 @@ function worldFacts() {
   const { world, effects } = view;
   const run = session.run;
   return {
-    precisionSurfaces: meshesWith("precision").map(([id]) => id),
+    precisionSurfaces: surfaceRecords()
+      .filter((record) => record.precision)
+      .map((record) => record.id),
     levelProgress: world?.transition.status(run?.score || 0),
-    runwaySurfaces: meshesWith("runwayLights").map(([id, object]) => ({
-      id,
-      type: object.userData.type,
-      ...object.userData.runwayLights,
-    })),
-    surfaceThemes: [
-      ...new Set(
-        [...objectMeshes.values()].map((object) => object.userData.level),
-      ),
-    ],
+    runwaySurfaces: surfaceRecords()
+      .filter((record) => record.runwayLights)
+      .map((record) => ({ id: record.id, type: record.type, ...record.runwayLights })),
+    surfaceThemes: [...new Set(surfaceRecords().map((record) => record.level))],
     shockwaveVisible: effects?.ring.visible,
     level: world?.index,
     unlockedLevel: run?.biome,

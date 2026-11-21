@@ -2,88 +2,7 @@ const assert = require('node:assert/strict');
 const puppeteer = require(process.env.PUPPETEER_MODULE || 'puppeteer-core');
 const base = process.env.TEST_URL || 'http://127.0.0.1:4173/skate-3d/';
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-function virtualClock() {
-  let callbacks = [], time = 0;
-  Object.defineProperty(performance, 'now', { value: () => time });
-  window.requestAnimationFrame = fn => { callbacks.push(fn); return callbacks.length; };
-  window.advanceFrames = count => {
-    for (let i = 0; i < count; i++) {
-      time += 1000 / 60;
-      const frame = callbacks; callbacks = []; frame.forEach(fn => fn(time));
-    }
-  };
-}
-async function guide(page, name) {
-  const canvas=await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect()));
-  await page.click('#help-toggle');
-  assert.equal(await page.$eval('.help-dialog',e=>e.scrollTop),0);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close-top');
-  assert.equal(await page.$eval('.help-dialog',e=>e.scrollWidth<=e.clientWidth),true);
-  await page.screenshot({path:'/tmp/jungle-side-help-'+name+'.jpg',type:'jpeg',quality:82});
-  await page.keyboard.down('Shift');await page.keyboard.press('Tab');await page.keyboard.up('Shift');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close');
-  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close-top');
-  await page.keyboard.press('r');await page.keyboard.press('ArrowUp');
-  assert.equal(await page.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'intro');
-  assert.equal(await page.evaluate(async()=>{
-    const {CHALLENGES,readProgress}=await import('./progress.mjs'),p=readProgress(localStorage);
-    const cards=[...document.querySelectorAll('#challenges li')];
-    return CHALLENGES.every((c,i)=>cards[i].querySelector('strong').textContent===c.name&&cards[i].querySelector('span').textContent===c.label&&cards[i].classList.contains('complete')===p.unlocked.includes(c.id))&&document.querySelectorAll('#deck-options button').length===p.unlocked.length+1;
-  }),true);
-  const selected=await page.evaluate(()=>{
-    const button=document.querySelector('#deck-options button:last-child');button.focus();return button.dataset.deck;
-  });
-  await page.keyboard.press('Space');
-  assert.equal(await page.evaluate(()=>document.activeElement.dataset.deck),selected,'selection retains keyboard focus');
-  assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck),selected);
-  assert.equal(await page.evaluate(async()=>(await import('./progress.mjs')).readProgress(localStorage).selected),selected);
-  assert.equal(await page.$eval('#deck-status',e=>e.textContent.includes(document.querySelector('#deck-options button[aria-pressed="true"]').textContent)),true);
-  await page.$eval('#challenges',e=>e.scrollIntoView({block:'start'}));
-  await page.screenshot({path:'/tmp/jungle-side-boards-'+name+'.jpg',type:'jpeg',quality:82});
-  await page.keyboard.press('Escape');
-  assert.equal(await page.$eval('#help-detail',e=>e.hidden),true);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-toggle');
-  await page.click('#help-toggle');assert.equal(await page.$eval('.help-dialog',e=>e.scrollTop),0);
-  await page.click('#help-close-top');
-  assert.equal(await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect())),canvas);
-}
-async function controller(page) {
-  await page.evaluate(async () => {
-    const {planJump}=await import('./tools/course-driver.mjs');
-    let held = '';
-    const press = (code, shiftKey = false) => window.dispatchEvent(new KeyboardEvent('keydown', { code, shiftKey, bubbles: true }));
-    const release = code => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
-    window.seen = { tricks: [], wild: 0, safe: 0, sparks: 0, precision: 0 }; let last = null;window.countdownSeen ??= [];
-    window.rideCourse = (frames, wild = true) => {
-      for (let i = 0; i < frames; i++) {
-        const r = inspect(); if (r.state !== 'playing') break;
-        if(r.levelProgress.phase==='countdown'&&!countdownSeen.includes(r.levelProgress.seconds))countdownSeen.push(r.levelProgress.seconds);
-        const support = r.surfaces.find(e => e.id === r.support);
-        let error = -r.x;
-        if (support) {
-          if (last !== support.id && support.route) seen[support.route]++;
-          if(last!==support.id&&support.motif==='precision')seen.precision++;
-          last = support.id;
-          if (planJump(r,wild)?.jump) {
-            press('Space'); release('Space');
-          }
-        } else if (!r.catchBuffer && r.vy < 0) {
-          const targets = r.surfaces.filter(e => e.y < r.y && Math.abs(r.distance + r.x - e.at) < e.length / 2).sort((a,b) => b.y-a.y);
-          if (targets[0]) {
-            const remaining = (r.vy + Math.sqrt(r.vy * r.vy + 48 * (r.y-targets[0].y))) / 24;
-            if (remaining < .1) { press('KeyE'); release('KeyE'); }
-          }
-        }
-        const threshold = .13;
-        const nextKey = error > threshold ? 'KeyD' : error < -threshold ? 'KeyA' : '';
-        if (held !== nextKey) { if (held) release(held); if (nextKey) press(nextKey); held = nextKey; }
-        if (r.trick && !seen.tricks.includes(r.trick)) seen.tricks.push(r.trick);
-        seen.sparks = Math.max(seen.sparks, r.particles);
-        advanceFrames(1);
-      }
-    };
-  });
-}
+const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs');
 (async () => {
   const browser = await puppeteer.launch({ headless: true, executablePath: chrome, args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
   const errors = [], checks = [];
@@ -105,7 +24,8 @@ async function controller(page) {
     checks.push('current help and board requirements','scroll starts at top','dialog keyboard focus trap','board selection keeps focus','help never shifts canvas');
     await page.click('#start');
     await page.evaluate(()=>advanceFrames(1));
-    const startView=await inspect();assert.ok(Math.abs(startView.viewWidth-33.6)<1e-8,JSON.stringify(startView));assert.ok(startView.lookAhead>21.7);assert.ok(startView.riderScreenX>.34&&startView.riderScreenX<.36);
+    // Phase 1: fixed zoom from the pixel grid (spec 5), rider anchored at 30 percent.
+    const startView=await inspect();assert.equal(startView.viewWidth,startView.grid.unitsWide,JSON.stringify(startView));assert.ok(startView.viewWidth>=34&&startView.viewWidth<=46);assert.ok(Number.isInteger(startView.grid.scale));assert.ok(startView.lookAhead>21.7);assert.ok(startView.riderScreenX>.29&&startView.riderScreenX<.31);
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
     await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(66));await page.keyboard.up('ArrowLeft');
     const left=await inspect();assert.equal(left.x,-8);assert.equal(left.vx,0);assert.equal(left.state,'playing');
@@ -215,7 +135,7 @@ async function controller(page) {
     assert.ok(levelShots.has(1)&&levelShots.has(2));checks.push('score unlocks city and egypt','neon signs and pharaoh scenery','surface reskin preserves collision route');
     const later=await inspect();console.log('Run',JSON.stringify({distance:later.distance,state:later.state,stats:later.stats,calls:later.renderCalls}));
     assert.equal(later.levelProgress.phase,'endless');assert.equal(await page.$eval('#level-countdown',e=>e.textContent),'MAX');
-    assert.ok(later.viewWidth>74.3);assert.ok(later.lookAhead>48);checks.push('30 percent more forward view at top speed');
+    assert.equal(later.viewWidth,startView.viewWidth);assert.ok(later.lookAhead>=startView.viewWidth*.4);checks.push('fixed zoom at top speed keeps the rider large');
     assert.equal(later.state,'playing');assert.equal(later.speed,36);assert.equal(await page.$eval('#speed',e=>Number(e.textContent)),130);
     assert.ok(later.stats.rails>=3);assert.ok(later.stats.perfect>=3);assert.ok(later.stats.risky>=1);assert.ok(later.stats.banks>0);
     assert.ok(await page.evaluate(()=>seen.tricks.length>=4&&seen.wild>=2&&seen.sparks>5&&seen.precision>=2));checks.push('variable timing lands short precision platforms','precision target markings match collision surfaces');
@@ -275,14 +195,14 @@ async function controller(page) {
     assert.equal(calm.explosionBursts,3);assert.equal(calm.shockwaveVisible,false);
     const effectLifecycle=await reduced.evaluate(async()=>{
       const THREE=await import('three'),{PixelEffects}=await import('./pixel-effects.mjs');
-      const fx=new PixelEffects(new THREE.Scene());fx.crash(0,0);fx.update(.7,{speed:0},false);
+      const fx=new PixelEffects(new THREE.Scene(),new THREE.Scene());fx.crash(0,0);fx.update(.7,{speed:0},false);
       const age=fx.crashAge,count=fx.burstCount;fx.update(1,{speed:0},false,true);
       const paused=fx.crashAge===age&&fx.burstCount===count;
       fx.reset();fx.update(2,{speed:0},false);return {paused,bursts:fx.burstCount,particles:fx.activeCount};
     });assert.deepEqual(effectLifecycle,{paused:true,bursts:0,particles:0});
     const steadyLamps=await reduced.evaluate(async()=>{
       const THREE=await import('three'),{WorldScene}=await import('./world-scene.mjs');
-      const world=new WorldScene(new THREE.Scene(),{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});world.setLevel(1);
+      const world=new WorldScene(new THREE.Scene(),{play:new THREE.Scene(),overlay:new THREE.Scene(),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});world.setLevel(1);
       world.update(400,2,1);const before=world.diagnostics.runwayPulse;world.update(500,10,1);
       const entity={id:1,type:'rail',length:24,width:.18},beforeEntity=JSON.stringify(entity),mesh=world.surface(entity);
       let pointLights=0,transparent=0;

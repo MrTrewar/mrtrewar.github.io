@@ -18,8 +18,6 @@ function geometry(kind, values) {
 function addMesh(parent, shape, material, x, y, z) {
   const item = new THREE.Mesh(shape, material);
   item.position.set(x, y, z);
-  item.castShadow = false;
-  item.receiveShadow = true;
   parent.add(item);
   return item;
 }
@@ -27,7 +25,7 @@ function addMesh(parent, shape, material, x, y, z) {
 export function buildGhost() {
   const group = new THREE.Group();
   ghostView.group = group;
-  view.scene.add(group);
+  view.overlay.add(group);
   const material = new THREE.MeshBasicMaterial({
     color: "#c8f8ef",
     transparent: true,

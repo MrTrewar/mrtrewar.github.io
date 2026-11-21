@@ -123,7 +123,7 @@ node skate-3d/tools/side-browser.test.cjs           # browser regression (server
 node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
 node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
 node skate-3d/tools/art/backdrop.mjs                                 # rebuild assets/backdrops/jungle.png
-node skate-3d/tools/art/likeness-sheet.mjs --out <file.png> [--title "Runde 4"]  # sprites vs rider v2 (gate B)
+node skate-3d/tools/art/likeness-sheet.mjs --out <file.png> [--title "Runde 5"]  # sprites vs rider v2 (gate B)
 node skate-3d/tools/capture/scroll-steps.mjs [--size desk] [--out <file.json>]  # scroll remainder over 120 frames
 node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
 node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
@@ -288,7 +288,15 @@ const LEVELS = [
 - **Code:** `rider/clip-state.mjs` (pure state machine), `rider/clips.mjs` (mixer, 12 steps/s), `rider/trick-layer.mjs`, `rider/rig.mjs`; `render/rider-sprite.mjs` (96×96 target, 3 draw calls), `render/composite-shader.mjs` + `post-pass.mjs` (backdrop/play/overlay targets, play layer shifted by the scroll remainder, rider sprite with outline, blob shadow rect). The canvas now has device resolution. `inspectGame({ measure: true })` reads the sprite box back.
 - **Values:** figure 48 px without outline (box with board 45×59 game px); deck default `#f88b22`; switch stance mirrors instead of rotating; trick offsets scale 1 instead of 1.65.
 - **Testing:** 138 node tests (+avatar, clip-state, remainder, shadow rect), side-browser (bones 13 → 18, colour probe over half the canvas) and homepage-browser pass. Jungle perf 23/24 draw calls (was 64/66), CPU p95 ≤ 1.0 ms at ×4. Remainder: `tools/capture/scroll-steps.mjs` — play layer within 0.9 device px of the exact scroll in 120 frames, rider never jumps. Likeness: `tools/art/likeness-sheet.mjs --out <png>`; three rounds, gate B evidence in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-b/`.
-- **Open:** head too large / legs too short vs the sprite (≈1:3.2 vs 1:4.4), crouch reads as a block, arms unshaded — candidates for a fourth round if the user does not recognise himself. Rider still flies under the score panel at 844×390 (phase 4).
+- **Open:** head too large / legs too short vs the sprite (≈1:3.2 vs 1:4.4), crouch reads as a block, arms unshaded — candidates for a fourth round if the user does not recognise himself. Rider still flies under the score panel at 844×390 (phase 4). → Gate B not approved on 2026-11-22, see round 4 below.
+
+### 2026-11-22 — Jungle Ride 3D relaunch, phase 2 round 4 (rider v2 side-on; waiting for gate B)
+
+- **Broken:** gate B was not approved: in play the rider stood frontal like a block, the head was too large (crown to chin 1:3.0 against 1:3.56 on `player_body_idle.png`), the face looked black at 844×390 (it sat behind the translucent score panel and sampled single beard texels), the crouch hid the knees and rodeo flips showed a tangle with the back of the head.
+- **Values:** figure 48 → 57 game px (box with board 67–68); hips 58° → 28° towards the camera (head stays at 50°); trick pivot `PIVOT` 1.6 → 1.85; heights via `lift()` in `rider_v2_spec.py` (legs ×1.2, torso ×1.3, head unchanged, arms ×1.05); short views (< 14 units high, 844×390) rest the camera up to 1.4 units higher.
+- **Code:** Blender: `lift()`, deeper torso, new squat/flight/tuck poses, per-face tone ramps (four sprite tones by light) for skin, shirt, pants and shoes. `rider/rig.mjs`: atlas with nearest-mipmap sampling (face averages like the scaled sprite at game size, close-up unchanged), model cache key `rider-v2-4`. `rider/trick-layer.mjs`: the figure is mirrored through the screen plane when the face points away (spins, rodeo). `render/scene.mjs`: short-view ground drop.
+- **Testing:** 138 node tests (incl. `sim-golden`), side-browser and homepage-browser pass. Rider 3 draw calls; jungle perf 23/24 calls, CPU p95 ≤ 1.3 ms at ×4. Evidence in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-b/runde-4/` (likeness sheet, head sheet, scenes, old | round 3 | round 4 comparisons).
+- **Open:** squat flatter than the jumping sprite; rodeo shows the deck's underside; rider still flies under the score panel at 844×390 (phase 4).
 
 ---
 

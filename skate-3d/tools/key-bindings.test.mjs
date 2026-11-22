@@ -5,6 +5,7 @@ import test from "node:test";
 import { ACTION_TABLE, TOUCH_ACTIONS } from "../input/actions.mjs";
 import {
   BINDINGS_KEY,
+  assignKey,
   defaultBindings,
   keyLabel,
   keyMap,
@@ -83,4 +84,40 @@ test("key caps show readable names", () => {
   assert.equal(keyLabel("Digit4"), "4");
   assert.equal(keyLabel("Space"), "LEERTASTE");
   assert.equal(keyLabel("ArrowRight"), "→");
+});
+
+test("assigning a key that belongs to another action swaps the two keys", () => {
+  const { bindings, ok, moved } = assignKey(
+    defaultBindings(),
+    "jump",
+    0,
+    "KeyW",
+  );
+  assert.equal(ok, true);
+  assert.deepEqual(bindings.jump, ["KeyW", null]);
+  assert.deepEqual(bindings.flip, ["Space", "ArrowUp"]);
+  assert.deepEqual(moved, { action: "flip", code: "Space" });
+  const codes = Object.values(bindings).flat().filter(Boolean);
+  assert.equal(new Set(codes).size, codes.length, "no key bound twice");
+});
+
+test("an assignment that would leave an action without keys is refused", () => {
+  // jump has only Space; push gets an empty second slot by giving ArrowRight to jump.
+  const emptied = assignKey(defaultBindings(), "jump", 1, "ArrowRight");
+  assert.equal(emptied.ok, true);
+  assert.deepEqual(emptied.bindings.push, ["KeyD", null]);
+  const result = assignKey(emptied.bindings, "push", 1, "Space");
+  assert.equal(result.ok, true, "jump keeps ArrowRight");
+  const lone = assignKey(defaultBindings(), "grab", 0, "Space");
+  assert.equal(lone.ok, true, "a swap leaves KeyS for jump");
+  const onlyKey = { ...defaultBindings(), push: ["KeyD", null] };
+  const refused = assignKey(onlyKey, "push", 1, "Space");
+  assert.equal(refused.ok, false);
+  assert.equal(refused.reason, "last");
+  assert.equal(refused.moved.action, "jump");
+});
+
+test("reserved keys cannot be assigned", () => {
+  for (const code of ["KeyP", "Escape", "Tab", "Enter"])
+    assert.equal(assignKey(defaultBindings(), "jump", 1, code).ok, false);
 });

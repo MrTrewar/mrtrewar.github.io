@@ -1,5 +1,5 @@
 // Rebindable keys (spec 3.1, phase 4): two slots per action, stored per browser. The settings
-// screen (phase 4, part 2) calls rebind() and saveBindings(); the game reads keyMap().
+// dialog (ui/key-settings.mjs) calls assignKey() and saveBindings(); the game reads keyMap().
 import { STRINGS } from "../i18n/strings.de.mjs";
 import { ACTION_TABLE, RESERVED_KEYS } from "./actions.mjs";
 
@@ -47,6 +47,41 @@ export function rebind(bindings, action, slot, code) {
   );
   next[action][slot] = code;
   return { bindings: freeze(next), ok: true };
+}
+
+const placeOf = (bindings, code) => {
+  for (const [action, keys] of Object.entries(bindings)) {
+    const slot = keys.indexOf(code);
+    if (slot >= 0) return { action, slot };
+  }
+  return null;
+};
+
+// The settings dialog: puts `code` into `slot` of `action`. A key that belongs elsewhere swaps
+// places with the key it replaces, so no key is bound twice and no action loses its last key.
+// Returns { bindings, ok, reason?, moved? } — reason "reserved" or "last"; moved names the other
+// action that received the replaced key (or lost the code).
+export function assignKey(bindings, action, slot, code) {
+  const fits = action in bindings && slot >= 0 && slot < SLOTS;
+  if (!fits || !validCode(code))
+    return { bindings, ok: false, reason: "reserved" };
+  const other = placeOf(bindings, code);
+  if (other && other.action === action && other.slot === slot)
+    return { bindings, ok: true };
+  const replaced = bindings[action][slot];
+  const next = Object.fromEntries(
+    Object.entries(bindings).map(([id, keys]) => [id, [...keys]]),
+  );
+  next[action][slot] = code;
+  if (other) next[other.action][other.slot] = replaced;
+  const empty = Object.entries(next).find(([, keys]) => !keys.some(Boolean));
+  if (empty)
+    return { bindings, ok: false, reason: "last", moved: { action: empty[0] } };
+  return {
+    bindings: freeze(next),
+    ok: true,
+    moved: other ? { action: other.action, code: replaced } : undefined,
+  };
 }
 
 // Stored bindings are taken over only when every action has valid slots and no key repeats.

@@ -50,6 +50,10 @@ const botRide = (page, condition, maxFrames) =>
 // One run in a given world: warm-up, then 30 s (or until the gate leads out of the world).
 async function rideWorld(page, world) {
   const level = WORLD_INDEX[world];
+  // A fresh course bot per run: crashSoon() of the run before left it without jumps. After
+  // NOCHMAL the run starts a few frames later; the bot stops at once outside a ride.
+  await page.evaluate(installPhase4Bot);
+  await page.evaluate(() => window.advanceUntil("r.state === 'playing'", 600, 0));
   await botRide(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
   const afterWarmup = await snapshot(page);
   const stayed = await botRide(page, `r.level !== ${level} || r.time >= ${WARMUP_SECONDS + WORLD_SECONDS}`, 60 * 60);
@@ -89,7 +93,6 @@ async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
     });
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
     await page.evaluate(installDriver, entryPath);
-    if (world) await page.evaluate(installPhase4Bot);
     await page.evaluate(installFrameSampler);
     // World index per frame (renderer modules exist since phase 1; older builds report -1).
     await page.evaluate(async () => {

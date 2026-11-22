@@ -43,7 +43,10 @@ export class AngelBackdrop {
       }));
       return { ...layer, mesh, spots };
     });
-    this.canopy = null;
+    // Built now (so precompileShaders links it), its geometry follows the view width on resize.
+    this.canopy = new THREE.Mesh(canopyShape(40), material());
+    this.canopy.frustumCulled = false;
+    scene.add(this.canopy);
     this.vines = new THREE.InstancedMesh(
       vineShape(30, VINE_PERIOD),
       material(),
@@ -58,13 +61,8 @@ export class AngelBackdrop {
   resize(view, grid) {
     this.view = view;
     this.sky.resize(grid.gameWidth, grid.gameHeight, view.fieldWidth * 16);
-    if (this.canopy) {
-      this.scene.remove(this.canopy);
-      this.canopy.geometry.dispose();
-    }
-    this.canopy = new THREE.Mesh(canopyShape(view.width), material());
-    this.canopy.frustumCulled = false;
-    this.scene.add(this.canopy);
+    this.canopy.geometry.dispose();
+    this.canopy.geometry = canopyShape(view.width);
   }
 
   // climb: scrolled units since the start; altitude: metres (sky brightness).

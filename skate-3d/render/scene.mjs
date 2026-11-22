@@ -255,6 +255,8 @@ export function precompileShaders(extraScenes = []) {
   renderer.compile(view.overlay, camera);
   for (const [scene, sceneCamera] of extraScenes)
     renderer.compile(scene, sceneCamera);
+  renderer.setRenderTarget(post.frozen);
+  renderer.compile(post.scene, post.camera);
   renderer.setRenderTarget(null);
   renderer.compile(post.scene, post.camera);
   for (const object of hidden) object.visible = false;

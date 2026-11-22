@@ -62,6 +62,8 @@ export class PostPass {
     this.scene = new THREE.Scene();
     this.scene.add(this.quad);
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    // Target of freeze(); precompileShaders() also links the composite against it.
+    this.frozen = new THREE.WebGLRenderTarget(2, 2, { generateMipmaps: false });
   }
 
   setSize(width, height, pixelScale = 1) {
@@ -87,7 +89,6 @@ export class PostPass {
   // Freezes the next frame into a texture at device resolution (angel transition, spec 16.2);
   // later frames dissolve from it while setFade(share) is below 1.
   freeze(renderer, layers, width, height) {
-    this.frozen ??= new THREE.WebGLRenderTarget(width, height, { generateMipmaps: false });
     this.frozen.setSize(width, height);
     this.render(renderer, layers, this.frozen);
     this.material.uniforms.tFade.value = this.frozen.texture;
@@ -95,7 +96,7 @@ export class PostPass {
   }
 
   setFade(share) {
-    this.material.uniforms.fadeAmount.value = this.frozen ? share : 1;
+    this.material.uniforms.fadeAmount.value = share;
   }
 
   // The backdrop clears with its own background; play layer and overlay start transparent, so the

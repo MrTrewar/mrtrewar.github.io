@@ -26,7 +26,7 @@ function onKeyDown(event) {
   if (handleHelpKey(event)) return;
   if (event.repeat) return;
   if (event.code === "KeyP" || event.code === "Escape") {
-    if (session.state === "playing") pause();
+    if (["playing", "angel"].includes(session.state)) pause();
     else resume();
     return;
   }

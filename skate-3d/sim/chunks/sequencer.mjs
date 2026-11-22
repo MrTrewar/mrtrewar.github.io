@@ -20,20 +20,23 @@ export const CHUNKS = Object.freeze([...SHARED_CHUNKS, ...WORLD_CHUNKS]);
 const AFTER_PEAK = Object.freeze(["build"]);
 // Seconds of cruise tempo kept free before the boundary for the gate piece, and the share of a
 // signature chunk among the high points of its world.
-// peakRoom: below this many seconds of room the next chunk is the high point; lookahead: the
-// chunk is chosen while the last piece before it is laid (up to this long).
+// lookahead: the chunk is chosen while the last piece before it is laid (up to this long);
+// remixLength: a remix chunk is up to this much longer than measured (stone pairs).
 const SEQUENCE = Object.freeze({
   gateRoom: 2.6,
   lookahead: 2,
   signature: 0.6,
+  world: 0.5,
   filler: 4,
   warmChunk: 60,
-  peakReserve: 16,
+  remixLength: 1.15,
   builds: 2,
 });
 
 export const worldOfStage = (stage) =>
   STAGE_WORLDS[stage % STAGE_WORLDS.length];
+// Index into STAGE_WORLDS (and the palettes of worlds.mjs, same order).
+export const worldIndexOfStage = (stage) => stage % STAGE_WORLDS.length;
 export const isRemix = (stage) => stage >= REMIX_FROM;
 
 // Highest difficulty per role at a stage; remix stages allow one more.
@@ -98,11 +101,17 @@ function choose(run, role, stage, progress, room) {
       return pickOne(run, signature);
   }
   const top = Math.max(...pool.map((chunk) => chunk.difficulty));
-  const wanted = 1 + (top - 1) * progress;
+  // Build-ups start at difficulty 2 (the warm-up is the easy part of a stage).
+  const low = Math.min(top, role === "build" ? 2 : 1);
+  const wanted = low + (top - low) * progress;
   const fitting = pool.filter(
     (chunk) => Math.abs(chunk.difficulty - wanted) <= 1,
   );
-  return pickOne(run, fitting.length ? fitting : pool);
+  const choices = fitting.length ? fitting : pool;
+  // Half of the choices come from the world's own chunks when one fits (its blocks, spec 4.1).
+  const own = choices.filter((chunk) => chunk.world !== "any");
+  if (own.length && run.random() < SEQUENCE.world) return pickOne(run, own);
+  return pickOne(run, choices);
 }
 
 // The high point carries the stage's cassette over its first push gap (extras.mjs).
@@ -127,13 +136,21 @@ function queueGate(run, boundary) {
   run.gateAt = boundary;
 }
 
+// Seconds the shortest high point of a stage takes (a build-up leaves at least this much room).
+function peakReserve(stage) {
+  const shortest = Math.min(
+    ...candidates("peak", stage, null).map((chunk) => chunkSeconds(chunk)),
+  );
+  return shortest * (isRemix(stage) ? SEQUENCE.remixLength : 1);
+}
+
 // Role of the next chunk in the stage (spec 4.2: build-up, build-up, high point, rest) and the
-// room it may take: a build-up before the high point leaves `peakReserve` seconds for it.
-function roleFor(run, end, room) {
+// room it may take: a build-up before the high point leaves room for the shortest high point.
+function roleFor(run, end, room, stage) {
   if (end < COURSE.warmupMeters) return { role: "warm", room };
   if (run.peaked)
     return { role: AFTER_PEAK[run.cycle++ % AFTER_PEAK.length], room };
-  const left = room - SEQUENCE.peakReserve;
+  const left = room - peakReserve(stage);
   // The first stage (longest in seconds) has room for two build-ups, the faster ones for one.
   const builds = end < TEMPO.stageLength ? SEQUENCE.builds : 1;
   if (run.cycle < builds && left > 0) return { role: "build", room: left };
@@ -155,7 +172,7 @@ export function refill(run, place) {
     run.upcoming.push({ kind: "deck", chunk: "warm-filler" });
     return;
   }
-  const slot = roleFor(run, end, room);
+  const slot = roleFor(run, end, room, stage);
   const progress = Math.min(
     1,
     (end - stage * TEMPO.stageLength) / TEMPO.stageLength,

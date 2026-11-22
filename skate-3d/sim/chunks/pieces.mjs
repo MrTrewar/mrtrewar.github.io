@@ -35,8 +35,9 @@ export const COURSE = Object.freeze({
   tightestShare: 0.7,
   normalMin: 0.5,
   // Rail and fork lengths in seconds of the middle tempo (spec 3.5: 2 to 4 s of grind in a row;
-  // phase 5: shorter, the longest grind of a run was 4.6 s).
-  rail: Object.freeze([1.5, 0.7]),
+  // phase 5: the longest grind of a run is 2 to 4 s, lab). The tutorial keeps its short rail.
+  rail: Object.freeze([2.4, 0.8]),
+  scriptRail: Object.freeze([1.5, 0.7]),
   fork: Object.freeze([1.5, 0.6]),
   // Longer targets count with this length in the gap rule, so the landing stays reachable.
   ruleLengthCap: 0.9,
@@ -190,11 +191,11 @@ export function addClassic(run, place, piece, following) {
   const lengthMotif = roomy && kind !== "rail" ? "rest" : kind;
   // The tutorial stretches rest platforms, so a slow reaction (0.45 s) still has time to push.
   const stretch = run.script && lengthMotif === "rest" ? COURSE.scriptRest : 1;
+  const random = () => run.random();
   const length =
-    stretch *
-    targetLength(lengthMotif, place, roomy ? 0 : place.stage, () =>
-      run.random(),
-    );
+    run.script && kind === "rail"
+      ? place.middle * spread(COURSE.scriptRail, random)
+      : stretch * targetLength(lengthMotif, place, roomy ? 0 : place.stage, random);
   const gap =
     kind === "push" ? pushGapTo(run, place, y) : freeGap(place, length, y);
   const at = end + gap + length / 2;

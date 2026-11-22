@@ -13,8 +13,8 @@
 // Phase 5 blocks (2026-11-22): the digest counts beats, cassettes and cleared obstacles; the old
 // course has none, so the ride is unchanged and only the three zero counters were added.
 // Re-recorded in phase 5 (2026-11-22): the course is now laid from the chunk library with stage
-// gates (sim/chunks/), longer platforms (airtime share 61 % -> 46 %), shorter rails; the bot drives
-// the same rules and rides 90 s without a fall, collecting beats and two cassettes.
+// gates (sim/chunks/), longer platforms (airtime share 61 % -> 46 %), rails of 2.4 to 3.2 s; the
+// bot drives the same rules and rides 90 s without a fall, collecting beats and three cassettes.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,32 +28,32 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 16337,
-  points: 15085,
-  distance: 1252681994,
-  y: -623782,
+  score: 14504,
+  points: 12968,
+  distance: 1536832654,
+  y: 854737,
   speed: 23200000,
-  flow: 7250000,
+  flow: 0,
   boost: 0,
-  offset: 4065976,
+  offset: 3938396,
   links: 0,
   pending: 0,
   stance: 0,
   stats: {
-    lands: 27,
-    perfect: 9,
+    lands: 26,
+    perfect: 8,
     clean: 12,
     sketchy: 3,
     bails: 3,
     rails: 3,
     specials: 0,
-    banks: 16,
-    airTime: 38016667,
-    grindTime: 6266667,
-    longestGrind: 3450000,
+    banks: 15,
+    airTime: 37283333,
+    grindTime: 5550000,
+    longestGrind: 2183333,
     beats: 5,
-    cassettes: 2,
-    gaps: 0,
+    cassettes: 3,
+    gaps: 1,
   },
 });
 
@@ -61,7 +61,7 @@ test("the fixture is a valid input log for the capture seed", () => {
   assert.equal(fixture.seed, GOLDEN.seed);
   assert.equal(fixture.ticks, GOLDEN.ticks);
   assert.ok(isValidLog(fixture.log));
-  // Phase 5: longer platforms, fewer jumps in 90 s (147 log entries, before about 200).
+  // Phase 5: longer platforms, fewer jumps in 90 s (141 log entries, before about 200).
   assert.ok(fixture.log.length > 120);
 });
 

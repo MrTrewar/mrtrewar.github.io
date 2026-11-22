@@ -37,33 +37,23 @@ export const SHARED_CHUNKS = Object.freeze([
   chunk("push-rail-brake", "build", 2, ["push", "brake"], [
     "push", "rail", "brake", "rest",
   ]),
-  chunk("rail-between", "build", 3, ["push"], [
-    "push", "rail", "push", "rest",
-  ]),
-  chunk("fork-line", "build", 3, ["push", "brake"], [
-    "push", "fork", "push", "brake", "rest",
-  ], { tags: ["fork"] }),
-  chunk("precision-line", "build", 3, ["push"], [
-    "push", "push", "precision", "rest",
-  ]),
-  chunk("kicker-push", "build", 2, ["push"], [
-    "push", "kicker", "push", "rest",
-  ]),
-  chunk("box-push", "build", 2, ["push"], [
-    "push", pushed("block"), "push", "rest",
-  ]),
+  chunk("rail-between", "build", 3, ["push"], ["rail", "push", "rest"]),
+  chunk("fork-line", "build", 3, ["push"], ["push", "fork", "rest"], {
+    tags: ["fork"],
+  }),
+  chunk("precision-line", "build", 3, ["push"], ["push", "precision", "rest"]),
+  chunk("kicker-push", "build", 2, ["push"], ["kicker", "push", "rest"]),
+  chunk("box-push", "build", 2, ["push"], [pushed("block"), "push", "rest"]),
   chunk("box-stones", "build", 3, ["push", "brake"], [
     pushed("block"), "brake2", "rest",
   ]),
-  chunk("kicker-fork", "build", 2, ["push"], [
-    pushed("kicker"), "fork", "push", "rest",
-  ], { tags: ["fork"] }),
+  chunk("kicker-fork", "build", 2, ["push"], [pushed("kicker"), "fork", "rest"], {
+    tags: ["fork"],
+  }),
   chunk("beat-line", "build", 2, ["push", "brake"], [
     beats("push"), beats("rest"), "brake2", "rest",
   ]),
-  chunk("rail-kicker", "build", 3, ["push"], [
-    "push", "rail", pushed("kicker"), "push", "rest",
-  ]),
+  chunk("rail-kicker", "build", 3, ["push"], ["rail", pushed("kicker"), "rest"]),
   chunk("push-pair", "build", 1, ["push"], [beats("push"), "push", "rest"]),
   chunk("push-brake", "build", 2, ["push", "brake"], ["push", "brake", "rest"]),
   chunk("kicker-hop", "warm", 1, [], ["kicker", "rest"]),
@@ -78,7 +68,7 @@ export const SHARED_CHUNKS = Object.freeze([
     "push", pushed("block"), pushed("kicker"), "deck", "rest",
   ], { minStage: 1 }),
   chunk("wild-mix", "peak", 5, ["push", "brake"], [
-    "push", "fork", "fork-exit", "push", "brake2", "rest",
+    "fork", "fork-exit", "push", "brake2", "rest",
   ], { minStage: 3, tags: ["fork"] }),
   // The gate at the end of every stage (the sequencer lays it at the stage boundary).
   // (boundary 0: measured alone it is a plain long platform; the sequencer passes the boundary.)

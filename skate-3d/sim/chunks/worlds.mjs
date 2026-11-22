@@ -25,30 +25,26 @@ export const WORLD_CHUNKS = Object.freeze([
   chunk("crumble-bridge", "jungle", "peak", 3, ["push"], [
     "push", "crumble", "crumble", "rest", "push", "rest",
   ], { tags: ["signature"] }),
-  chunk("ruin-steps", "jungle", "build", 3, ["push"], [
-    "push", "crumble", "mushroom", "push", "rest",
-  ]),
-  chunk("root-crumble", "jungle", "build", 2, ["push", "brake"], [
-    pushed("block"), "crumble", "rest", "brake", "rest",
+  chunk("ruin-steps", "jungle", "build", 2, [], ["crumble", "mushroom", "rest"]),
+  chunk("root-crumble", "jungle", "build", 2, ["push"], [
+    pushed("block"), "crumble", "rest",
   ]),
   // Neon District: roofs of the elevated train.
   chunk("elevated-train", "city", "peak", 3, ["push"], [
     "push", pushed("mover"), "mover", "rail", "rest",
   ], { tags: ["signature"] }),
   chunk("cable-roof", "city", "build", 3, ["push"], [
-    "kicker", "rail", "push", pushed("mover"), "rest",
+    "rail", pushed("mover"), "rest",
   ]),
   chunk("roof-edge", "city", "build", 3, ["push", "brake"], [
-    "push", pushed("mover"), "block", "brake", "rest",
+    pushed("mover"), "block", "brake", "rest",
   ]),
   // Pharaoh Dunes: slopes down (flow) and kickers.
   chunk("dune-wave", "egypt", "peak", 3, ["push"], [
     "slope", "push", pushed("kicker"), "rest",
   ], { tags: ["signature"] }),
-  chunk("scarab-row", "egypt", "build", 3, ["push", "brake"], [
-    pushed("block"), "slope", "brake", "rest",
-  ]),
-  chunk("pyramid-kick", "egypt", "build", 3, ["push", "brake"], [
-    pushed("kicker"), "deck", "slope", "brake", "rest",
+  chunk("scarab-row", "egypt", "build", 3, ["brake"], ["slope", "brake", "rest"]),
+  chunk("pyramid-kick", "egypt", "build", 3, ["push"], [
+    pushed("kicker"), "deck", "rest",
   ]),
 ]);

@@ -1,4 +1,8 @@
-// On-screen buttons: every button holds its action while the finger stays on it.
+// On-screen buttons (spec 10): every button holds its action while the finger stays on it.
+// Edge guard: iOS starts its back/forward swipe from the left and right screen edge and the home
+// gesture from the bottom; while a run is on, a touch that starts within EDGE_GUARD px of those
+// edges is not handed to the browser (preventDefault on a non-passive touchstart), and the buttons
+// keep at least that distance from the edges (style/touch.css).
 import { flight } from "../app/angel-flow.mjs";
 import { session } from "../app/session.mjs";
 import { afterCrashInput } from "../app/states.mjs";
@@ -9,6 +13,27 @@ import { holdPointer, releasePointer } from "./held-actions.mjs";
 
 // Keyboard activation of a focused button (detail 0) taps the action for one frame.
 const KEYBOARD_POINTER = "keyboard";
+export const EDGE_GUARD = 24;
+
+function nearEdge(touch) {
+  return (
+    touch.clientX < EDGE_GUARD ||
+    touch.clientX > innerWidth - EDGE_GUARD ||
+    touch.clientY > innerHeight - EDGE_GUARD
+  );
+}
+
+function guardEdges() {
+  document.addEventListener(
+    "touchstart",
+    (event) => {
+      const running = ["playing", "angel"].includes(session.state);
+      if (running && [...event.changedTouches].some(nearEdge))
+        event.preventDefault();
+    },
+    { passive: false },
+  );
+}
 
 function wireButton(button) {
   const action = TOUCH_ACTIONS[button.dataset.action];
@@ -55,4 +80,5 @@ function wireAngel() {
 export function wireTouch() {
   document.querySelectorAll("[data-action]").forEach(wireButton);
   wireAngel();
+  guardEdges();
 }

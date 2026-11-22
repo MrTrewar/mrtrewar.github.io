@@ -1,18 +1,25 @@
-// Keyboard: game actions while playing, pause, start from the intro, restart after a crash,
-// help dialog focus trap. Form fields keep every key (the name field only reacts when focused).
-import { session } from "../app/session.mjs";
+// Keyboard: game actions from the rebindable table while playing, pause, start from the intro,
+// restart after a crash, focus traps of help, pause and result card. Form fields keep every key
+// (the name field only reacts when focused).
+import { $ } from "../app/dom.mjs";
+import { safeStorage, session } from "../app/session.mjs";
 import { afterCrashInput, pause, resume, start } from "../app/states.mjs";
+import { cycleFocus } from "../ui/focus-trap.mjs";
 import { handleHelpKey } from "../ui/menus.mjs";
-import { KEY_ACTIONS, SCROLL_KEYS } from "./actions.mjs";
+import { PAUSE_KEYS, RESTART_KEYS, SCROLL_KEYS } from "./actions.mjs";
 import { angelKey } from "./angel-input.mjs";
+import {
+  actionForKey,
+  defaultBindings,
+  readBindings,
+  setBindings,
+} from "./bindings.mjs";
 import { holdKey, releaseKey } from "./held-actions.mjs";
-
-const RESTART_KEYS = Object.freeze(["Space", "Enter", "NumpadEnter"]);
 
 function onKeyDown(event) {
   // Typing stays inside forms; buttons retain their native Enter/Space action.
   if (event.target.closest?.("input,textarea,select,[contenteditable]")) return;
-  const action = KEY_ACTIONS[event.code];
+  const action = actionForKey(event.code);
   // Angel section (spec 16.3): WASD and the arrows fly, fire runs by itself.
   if (session.state === "angel" && angelKey(event.code, true)) {
     event.preventDefault();
@@ -24,8 +31,11 @@ function onKeyDown(event) {
     return;
   }
   if (handleHelpKey(event)) return;
+  // Pause and result card keep Tab inside (spec 10: dialogs work with the keyboard).
+  if (session.state === "paused" && cycleFocus(event, $("pause-panel"))) return;
+  if (session.state === "over" && cycleFocus(event, $("end"))) return;
   if (event.repeat) return;
-  if (event.code === "KeyP" || event.code === "Escape") {
+  if (PAUSE_KEYS.includes(event.code)) {
     if (["playing", "angel"].includes(session.state)) pause();
     else resume();
     return;
@@ -47,6 +57,7 @@ function onKeyDown(event) {
 }
 
 export function wireKeyboard() {
+  setBindings(safeStorage(readBindings, defaultBindings()));
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", (event) => {
     releaseKey(event.code);

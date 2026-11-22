@@ -10,6 +10,7 @@ import {
 } from "../app/session.mjs";
 import { CHALLENGES, dailyCourse, saveProgress } from "../progress.mjs";
 import { applyDeck } from "../render/rider.mjs";
+import { cycleFocus } from "./focus-trap.mjs";
 import { t } from "./i18n.mjs";
 
 const ORIGINAL_DECK = Object.freeze({ id: "default", color: "#ff9b30" });
@@ -137,17 +138,6 @@ export function handleHelpKey(event) {
     event.preventDefault();
     closeHelp();
   }
-  if (event.code === "Tab") {
-    const buttons = [...$("help-detail").querySelectorAll("button")];
-    const first = buttons[0];
-    const last = buttons.at(-1);
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
+  cycleFocus(event, $("help-detail"));
   return true;
 }

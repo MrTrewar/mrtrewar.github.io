@@ -82,6 +82,8 @@ export function applyAngelGrid() {
 // Enters the angel scenes; the field is fixed for the whole section (determinism).
 export function enterAngelScene() {
   const grid = applyAngelGrid();
+  // Phase 5 part 2: the sky keeps the colours of the world the rider fell in.
+  angelView.scenery.sky.setWorld(view.world?.index ?? 0);
   angelView.field = fieldForGrid(grid);
   angelView.scenery.resize(
     {

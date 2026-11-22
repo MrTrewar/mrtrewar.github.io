@@ -3,8 +3,28 @@
 // height, with a pixel sun. A full-view quad in the backdrop; every fragment is one game pixel.
 import * as THREE from "three";
 
-const LOW = ["#0f3b3a", "#1f5c56", "#2f7a6b", "#8fc7a0", "#d9e6a1"];
-const HIGH = ["#2f7a6b", "#4f9a82", "#8fc7a0", "#c6e0a8", "#fff3ac"];
+// Per world (phase 5 part 2): the low sky is the world's skate sky (spec 6.2), the high one a
+// brighter step of it; the sun is the jungle sun, the Neon moon or the Dunes evening sun.
+const SKIES = Object.freeze([
+  Object.freeze({
+    low: ["#0f3b3a", "#1f5c56", "#2f7a6b", "#8fc7a0", "#d9e6a1"],
+    high: ["#2f7a6b", "#4f9a82", "#8fc7a0", "#c6e0a8", "#fff3ac"],
+    sun: "#fff3ac",
+    rim: "#ffd76a",
+  }),
+  Object.freeze({
+    low: ["#0a0f24", "#151a3f", "#2a1f55", "#5a2a6e", "#b8457a"],
+    high: ["#2a1f55", "#4a2a6e", "#7a3a86", "#b8569a", "#ffb0c8"],
+    sun: "#d8e4ff",
+    rim: "#8fa2d8",
+  }),
+  Object.freeze({
+    low: ["#2b1b4a", "#6a2f6b", "#c4506a", "#f08a4b", "#ffc66b"],
+    high: ["#6a2f6b", "#a8406a", "#f08a4b", "#ffc66b", "#fff0c0"],
+    sun: "#ffe08a",
+    rim: "#ff9a5a",
+  }),
+]);
 // Height (metres) at which the sky reaches its brightest step.
 export const BRIGHT_AT = 900;
 const STEPS = 5;
@@ -63,8 +83,8 @@ export class AngelSky {
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
       uniforms: {
-        low: { value: colors(LOW) },
-        high: { value: colors(HIGH) },
+        low: { value: colors(SKIES[0].low) },
+        high: { value: colors(SKIES[0].high) },
         lift: { value: 0 },
         gameSize: { value: new THREE.Vector2(2, 2) },
         sun: { value: new THREE.Vector2() },
@@ -79,6 +99,16 @@ export class AngelSky {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = -10;
     scene.add(this.mesh);
+  }
+
+  // world: index of the world the rider fell in; only uniforms change, no new shader.
+  setWorld(world) {
+    const sky = SKIES[world] ?? SKIES[0];
+    const uniforms = this.material.uniforms;
+    sky.low.forEach((hex, index) => uniforms.low.value[index].set(hex));
+    sky.high.forEach((hex, index) => uniforms.high.value[index].set(hex));
+    uniforms.sunColor.value.set(sky.sun);
+    uniforms.sunRim.value.set(sky.rim);
   }
 
   // The sun stands in the upper right of the play column (fieldWidth in game pixels).

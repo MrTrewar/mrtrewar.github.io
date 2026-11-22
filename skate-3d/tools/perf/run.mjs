@@ -1,5 +1,5 @@
 // Render budget check: draw calls, triangles, shader links, CPU time per frame and heap growth.
-// node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--out datei.md]
+// node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--scene ride|angel] [--out datei.md]
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
@@ -12,6 +12,7 @@ import {
   newGamePage,
 } from "../browser/launch.mjs";
 import { deterministicPage, installDriver } from "../capture/page-scripts.mjs";
+import { measureAngel, renderAngelResult } from "./angel-scene.mjs";
 import { checkBudget, summarizeFrames } from "./budget.mjs";
 import {
   installFrameSampler,
@@ -177,6 +178,7 @@ async function main() {
       size: { type: "string", default: "desk" },
       throttle: { type: "string", default: "1,4" },
       seed: { type: "string", default: "7" },
+      scene: { type: "string", default: "ride" },
       out: { type: "string" },
     },
   });
@@ -194,8 +196,9 @@ async function main() {
     await probe.close();
     for (const size of values.size.split(",")) {
       for (const throttle of values.throttle.split(",").map(Number)) {
+        const measure = values.scene === "angel" ? measureAngel : measureOne;
         results.push(
-          await measureOne(browser, {
+          await measure(browser, {
             size,
             throttle,
             seed: Number(values.seed),
@@ -211,7 +214,11 @@ async function main() {
     [
       `# Performance (${new Date().toISOString().slice(0, 10)}, ${entryPath})`,
       `Grafik: ${renderer}. Chrome ohne Fenster, Seed ${values.seed}.`,
-      ...results.map(renderResult),
+      ...results.map((result) =>
+        values.scene === "angel"
+          ? renderAngelResult(result, number, verdict)
+          : renderResult(result),
+      ),
     ].join("\n\n") + "\n";
   if (values.out) await writeFile(values.out, text);
   process.stdout.write(text);

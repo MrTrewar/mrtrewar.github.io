@@ -3,10 +3,14 @@
 // multiples of 1/16 land exactly on pixel boundaries.
 
 export const PIXELS_PER_UNIT = 16;
-// Fixed zoom until phase 3 (plan, phase 1): never wider than 44 units and never wider than the
-// pre-relaunch start zoom, so the rider is at least as large as before. Only whole scales are
-// allowed, so a window offers few widths (1440 CSS px at ratio 1: 45 or 30); the widest one
-// within both limits wins, because it shows the most of the course ahead.
+// Fixed zoom per device (spec section 5): landscape screens show 34 to 46 world units. Only whole
+// scales are allowed, so a window offers few widths (1440 CSS px at ratio 1: 45 or 30, at ratio 2:
+// 45, 36 or 30). The narrowest width in the range wins: the rider stays as large as possible and
+// the course ahead is still in view early enough (lab, phase 3: near edge ≥ 0.8 s at Fire).
+export const VIEW_RANGE = Object.freeze({ min: 34, max: 46 });
+// Portrait screens, and landscape screens without a whole scale in the range, keep the phase-1
+// rule until the handheld layout of phase 4: never wider than 44 units and never wider than the
+// pre-relaunch start zoom, the widest such width wins.
 export const MAX_UNITS_WIDE = 44;
 // sideCameraWidth(aspect, baseSpeed) of commit 76c9a0c.
 export const legacyStartWidth = (aspect) => Math.max(28, aspect * 14) * 1.2;
@@ -16,11 +20,8 @@ const MAX_SCALE = 12;
 
 const evenFloor = (value) => Math.floor(value / 2) * 2;
 
-export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
-  const deviceWidth = Math.round(cssWidth * devicePixelRatio);
-  const deviceHeight = Math.round(cssHeight * devicePixelRatio);
-  const limit = Math.min(MAX_UNITS_WIDE, legacyStartWidth(cssWidth / cssHeight));
-  const candidates = Array.from({ length: MAX_SCALE }, (_, index) => {
+function candidatesFor(deviceWidth, deviceHeight) {
+  return Array.from({ length: MAX_SCALE }, (_, index) => {
     const scale = index + 1;
     const gameWidth = Math.max(2, evenFloor(deviceWidth / scale));
     const gameHeight = Math.max(2, evenFloor(deviceHeight / scale));
@@ -32,15 +33,33 @@ export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
       unitsHigh: gameHeight / PIXELS_PER_UNIT,
     };
   });
+}
+
+// Phase-1 rule: widest width within 44 units and the old start zoom.
+function fallbackGrid(candidates, aspect) {
+  const limit = Math.min(MAX_UNITS_WIDE, legacyStartWidth(aspect));
   const narrowEnough = candidates.filter((grid) => grid.unitsWide <= limit);
   const fitting = narrowEnough.filter(
     (grid) => grid.unitsHigh >= MIN_UNITS_HIGH,
   );
-  if (!fitting.length) {
-    const widest = narrowEnough[0] || candidates[candidates.length - 1];
-    return { ...widest, deviceWidth, deviceHeight };
-  }
-  const [best] = fitting;
+  return fitting[0] || narrowEnough[0] || candidates[candidates.length - 1];
+}
+
+export function chooseGrid({ cssWidth, cssHeight, devicePixelRatio = 1 }) {
+  const deviceWidth = Math.round(cssWidth * devicePixelRatio);
+  const deviceHeight = Math.round(cssHeight * devicePixelRatio);
+  const candidates = candidatesFor(deviceWidth, deviceHeight);
+  const inRange =
+    cssWidth >= cssHeight
+      ? candidates.filter(
+          (grid) =>
+            grid.unitsWide >= VIEW_RANGE.min &&
+            grid.unitsWide <= VIEW_RANGE.max &&
+            grid.unitsHigh >= MIN_UNITS_HIGH,
+        )
+      : [];
+  // Candidates run from scale 1 (widest) upwards, so the last one in range is the narrowest.
+  const best = inRange.at(-1) || fallbackGrid(candidates, cssWidth / cssHeight);
   return { ...best, deviceWidth, deviceHeight };
 }
 

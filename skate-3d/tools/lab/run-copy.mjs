@@ -1,16 +1,17 @@
 // Read-only helpers of the ride-v5 lab: copies of a Run, course geometry, forced flow stages.
 import { chooseGrid } from "../../render/pixel-grid.mjs";
-import { RIDER_ANCHOR } from "../../side-camera.mjs";
+import { cruiseTempo, forwardView } from "../../side-camera.mjs";
 import { FIXED_STEP, FLOW, TEMPO } from "../../sim/constants.mjs";
 import { airtime } from "../../sim/physics.mjs";
 import { Run } from "../../sim/run.mjs";
 
-export { FIXED_STEP, RIDER_ANCHOR, Run, airtime };
+export { FIXED_STEP, Run, airtime, cruiseTempo, forwardView };
 
 export const TICKS_PER_SECOND = 60;
 export const MS_PER_TICK = 1000 / TICKS_PER_SECOND;
 
-// Reference screens of the lab (device pixel ratios of typical hardware); fixed zoom since phase 1.
+// Reference screens of the lab (device pixel ratios of typical hardware); fixed zoom since phase 1,
+// widths from render/pixel-grid.mjs (phase 3: desk 36, land 39.5 units).
 export const REFERENCE_SCREENS = Object.freeze({
   desk: Object.freeze({ cssWidth: 1440, cssHeight: 900, devicePixelRatio: 2 }),
   land: Object.freeze({ cssWidth: 844, cssHeight: 390, devicePixelRatio: 3 }),

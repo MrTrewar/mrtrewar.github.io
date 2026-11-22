@@ -1,12 +1,48 @@
-// Fixed-zoom side camera. Screen x grows towards -z, so a rider offset x appears at
-// 0.5 + (x + center) / width of the screen width.
-export const RIDER_ANCHOR = 0.3;
-export const FOLLOW_BAND = Object.freeze([0.15, 0.6]);
+// Fixed-zoom side camera (spec section 5). Screen x grows towards -z, so the rider at z = 0
+// appears at 0.5 + center / width of the screen width.
 
-// Camera centre on the z axis: rider at the anchor, followed only when it would leave the band.
-export function sideCameraCenter(width, riderX = 0) {
-  const neutral = (RIDER_ANCHOR - 0.5) * width;
-  const lowest = (FOLLOW_BAND[0] - 0.5) * width - riderX;
-  const highest = (FOLLOW_BAND[1] - 0.5) * width - riderX;
-  return Math.min(highest, Math.max(lowest, neutral));
+// Look-ahead instead of zoom: the rider sits at 30 % of the width at the base tempo and moves to
+// 22 % as the tempo rises. Tempo here is the cruise tempo (stage base × flow factor), without push,
+// brake or bail, so the frame does not twitch with every push.
+export const ANCHOR = Object.freeze({
+  slow: 0.3,
+  fast: 0.22,
+  slowTempo: 9.5,
+  fastTempo: 18,
+});
+
+// Vertical: the camera eases to the resting height of the last landing and snaps onto it.
+export const VERTICAL = Object.freeze({
+  rate: 18,
+  snap: 1 / 32,
+  base: 1.1,
+  surfaceShare: 0.45,
+});
+
+export function riderAnchor(tempo) {
+  const share =
+    (tempo - ANCHOR.slowTempo) / (ANCHOR.fastTempo - ANCHOR.slowTempo);
+  const clamped = Math.min(1, Math.max(0, share));
+  return ANCHOR.slow + (ANCHOR.fast - ANCHOR.slow) * clamped;
+}
+
+// Camera centre on the z axis for a rider at z = 0.
+export const sideCameraCenter = (width, anchor = ANCHOR.slow) =>
+  (anchor - 0.5) * width;
+
+// World units visible ahead of the rider.
+export const forwardView = (width, tempo) => (1 - riderAnchor(tempo)) * width;
+
+// Tempo the anchor follows: stage base × flow factor of a Run.
+export const cruiseTempo = (run) =>
+  run ? run.base * run.flowFactor : ANCHOR.slowTempo;
+
+export const restingHeight = (surfaceY, drop = 0) =>
+  VERTICAL.base + surfaceY * VERTICAL.surfaceShare + drop;
+
+// Eases towards the target (exponential, no overshoot) and snaps when within VERTICAL.snap.
+export function followHeight(current, target, dt, snap = false) {
+  if (snap) return target;
+  const eased = target + (current - target) * Math.exp(-VERTICAL.rate * dt);
+  return Math.abs(eased - target) <= VERTICAL.snap ? target : eased;
 }

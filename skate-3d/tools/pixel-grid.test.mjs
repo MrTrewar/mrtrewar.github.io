@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  MAX_UNITS_WIDE,
   MIN_UNITS_HIGH,
   PIXELS_PER_UNIT,
   chooseGrid,
   scrollRemainder,
+  VIEW_RANGE,
   legacyStartWidth,
   snapToGrid,
 } from "../render/pixel-grid.mjs";
@@ -66,25 +66,39 @@ test("the canvas covers the screen up to less than two game pixels", () => {
   }
 });
 
-test("no screen shows more than 44 world units, whatever its pixel ratio", () => {
+// Phase 3 part 2 (spec 5): landscape screens show 34 to 46 units, the narrowest such width wins.
+// The phase-1 limits (44 units, never wider than the old start zoom) now apply only to portrait
+// screens and to landscape screens without a whole scale in the range.
+const isLandscape = (screen) => screen.css[0] >= screen.css[1];
+
+test("no screen shows more than 46 world units, whatever its pixel ratio", () => {
   for (const screen of SCREENS) {
     const { unitsWide } = gridFor(screen);
-    assert.ok(unitsWide <= MAX_UNITS_WIDE, `${JSON.stringify(screen)} → ${unitsWide}`);
+    assert.ok(unitsWide <= VIEW_RANGE.max, `${JSON.stringify(screen)} → ${unitsWide}`);
   }
 });
 
-test("the rider is at least as large as with the pre-relaunch start zoom", () => {
+test("landscape screens with a whole scale in 34 to 46 units use the narrowest one", () => {
+  const expected = [
+    [{ css: [1440, 900], dpr: 1 }, 45],
+    [{ css: [1440, 900], dpr: 2 }, 36],
+    [{ css: [844, 390], dpr: 3 }, 39.5],
+    [{ css: [1920, 1080], dpr: 1 }, 40],
+    [{ css: [2560, 1440], dpr: 2 }, 35.5],
+  ];
+  for (const [screen, width] of expected)
+    assert.equal(gridFor(screen).unitsWide, width, JSON.stringify(screen));
+});
+
+test("portrait screens and landscape screens without a scale in range keep the phase-1 rule", () => {
   for (const screen of SCREENS) {
     const { unitsWide } = gridFor(screen);
-    const limit = legacyStartWidth(screen.css[0] / screen.css[1]);
+    if (isLandscape(screen) && unitsWide >= VIEW_RANGE.min) continue;
+    const limit = Math.min(44, legacyStartWidth(screen.css[0] / screen.css[1]));
     assert.ok(unitsWide <= limit + 1e-9, `${JSON.stringify(screen)} → ${unitsWide} > ${limit}`);
   }
-});
-
-test("the widest view within the limits wins, so the course ahead stays visible", () => {
-  const grid = gridFor({ css: [844, 390], dpr: 3 });
-  assert.equal(grid.scale, 5);
-  assert.equal(gridFor({ css: [1440, 900], dpr: 1 }).unitsWide, 30);
+  assert.equal(gridFor({ css: [844, 390], dpr: 1 }).unitsWide, 26.375);
+  assert.equal(gridFor({ css: [390, 844], dpr: 3 }).unitsWide, 24.375);
 });
 
 test("there is always room for a jump from a rail above the rider", () => {

@@ -1,49 +1,98 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import { chooseGrid } from "../render/pixel-grid.mjs";
 import {
-  FOLLOW_BAND,
-  RIDER_ANCHOR,
+  ANCHOR,
+  VERTICAL,
+  followHeight,
+  forwardView,
+  riderAnchor,
   sideCameraCenter,
 } from "../side-camera.mjs";
+import { PHYSICS, PUSH, TEMPO } from "../sim/constants.mjs";
+import { airtime } from "../sim/physics.mjs";
 
 // Phase 1 replaced the speed-dependent zoom with a fixed zoom per device (spec section 5).
-// Phase 3 (ride-v5) removed the free left/right offset, so the test "the whole steering range
-// stays on screen" has nothing left to check and is gone; the rider is always at offset 0.
-const VIEW_WIDTHS = [24.375, 32, 39.5, 40, 45, 52.75];
-const screenShare = (x, center, width) => 0.5 + (x + center) / width;
+// Phase 3 part 2: the rider moves from 30 to 22 percent with the tempo (look-ahead instead of
+// zoom); the follow band of the free offset is gone with ride-v5 (the rider is always at 0).
+const VIEW_WIDTHS = [24.375, 30, 36, 39.5, 45];
+const screenShare = (center, width) => 0.5 + center / width;
+const TOP_TEMPO = TEMPO.stageMax * TEMPO.flowFactors.at(-1);
 
-test("a centred rider sits at 30 percent of the screen width", () => {
-  for (const width of VIEW_WIDTHS)
-    assert.ok(
-      Math.abs(
-        screenShare(0, sideCameraCenter(width, 0), width) - RIDER_ANCHOR,
-      ) < 1e-9,
+test("at the start tempo the rider sits at 30 percent of the screen width", () => {
+  for (const width of VIEW_WIDTHS) {
+    const share = screenShare(
+      sideCameraCenter(width, riderAnchor(TEMPO.rampFrom)),
+      width,
     );
-});
-
-test("the camera ignores input while the rider stays inside the follow band", () => {
-  for (const width of VIEW_WIDTHS) {
-    for (const x of [-3, -1, 0, 2, 5])
-      assert.equal(
-        sideCameraCenter(width, x),
-        sideCameraCenter(width, 0),
-        `${width} ${x}`,
-      );
+    assert.ok(Math.abs(share - 0.3) < 1e-9, `${width}: ${share}`);
   }
 });
 
-test("moving the rider to the right never moves it left on screen", () => {
-  for (const width of VIEW_WIDTHS) {
-    let previous = -Infinity;
-    for (let x = -20; x <= 32; x += 0.25) {
-      const share = screenShare(x, sideCameraCenter(width, x), width);
-      assert.ok(share >= previous - 1e-9);
-      previous = share;
-    }
+test("at top tempo the rider sits at 22 percent of the screen width", () => {
+  assert.equal(riderAnchor(TOP_TEMPO), ANCHOR.fast);
+  assert.equal(riderAnchor(ANCHOR.fastTempo), 0.22);
+});
+
+test("a faster tempo never moves the rider to the right", () => {
+  let previous = Infinity;
+  for (let tempo = 0; tempo <= 25; tempo += 0.25) {
+    const anchor = riderAnchor(tempo);
+    assert.ok(anchor <= previous + 1e-12, `${tempo}: ${anchor}`);
+    assert.ok(anchor >= ANCHOR.fast && anchor <= ANCHOR.slow);
+    previous = anchor;
   }
 });
 
-test.todo(
-  "at top tempo (16 m/s × 1.25 × 1.15 ≈ 23 m/s, 1.05 s airtime ≈ 24 m) a full jump fits into the forward view: needs the phase-3 camera (zoom/look-ahead, second agent)",
-);
+test("at top tempo a full jump with pushing fits into the forward view of every landscape device", () => {
+  const jump = TOP_TEMPO * PUSH.max * airtime(0);
+  assert.ok(jump > 20, String(jump));
+  const screens = [
+    [1440, 900, 1],
+    [1440, 900, 2],
+    [1280, 800, 2],
+    [1920, 1080, 1],
+    [844, 390, 2],
+    [844, 390, 3],
+    [667, 375, 2],
+  ];
+  for (const [cssWidth, cssHeight, devicePixelRatio] of screens) {
+    const { unitsWide } = chooseGrid({ cssWidth, cssHeight, devicePixelRatio });
+    const ahead = forwardView(unitsWide, TOP_TEMPO);
+    assert.ok(
+      ahead >= jump,
+      `${cssWidth}×${cssHeight}@${devicePixelRatio}: ${ahead} < ${jump}`,
+    );
+  }
+});
+
+test("the camera stays at the resting height while nothing changes", () => {
+  assert.equal(followHeight(2.5, 2.5, 1 / 60), 2.5);
+});
+
+test("after a landing the camera reaches the new height within 0.3 s, without overshoot", () => {
+  let height = 1.1;
+  const target = 3.2;
+  let time = 0;
+  while (height !== target && time < 1) {
+    const next = followHeight(height, target, 1 / 60);
+    assert.ok(next >= height && next <= target, `${height} → ${next}`);
+    height = next;
+    time += 1 / 60;
+  }
+  assert.equal(height, target);
+  assert.ok(time <= 0.3, String(time));
+});
+
+test("the camera snaps onto the target once it is within the snap distance", () => {
+  const close = 3 - VERTICAL.snap / 2;
+  assert.equal(followHeight(close, 3, 1 / 60), 3);
+  assert.equal(followHeight(5, 3, 0, true), 3);
+});
+
+test("jump height and gravity make a jump take 1.05 s on equal height", () => {
+  // Guards the forward-view test above: it assumes the ride-v5 arc.
+  assert.equal(PHYSICS.gravity, 32);
+  assert.ok(Math.abs(airtime(0) - 1.05) < 1e-9);
+});

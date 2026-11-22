@@ -3,12 +3,13 @@
 import {
   FIXED_STEP,
   MS_PER_TICK,
-  RIDER_ANCHOR,
   Run,
   VIEW_WIDTHS,
   cloneRun,
+  cruiseTempo,
   farEdge,
   forceFlow,
+  forwardView,
   nearEdge,
   nextRequired,
   supportOf,
@@ -56,8 +57,9 @@ export function jumpWindowMs(run, stage) {
 }
 
 // Seconds before the take-off edge at which the near and the far edge of the target come into view.
+// The forward view follows the game camera: the rider moves from 30 to 22 % with the cruise tempo.
 function preview(run, support, target, viewWidth) {
-  const ahead = (1 - RIDER_ANCHOR) * viewWidth;
+  const ahead = forwardView(viewWidth, cruiseTempo(run));
   const edge = farEdge(support);
   return {
     near: (ahead - (nearEdge(target) - edge)) / run.speed,

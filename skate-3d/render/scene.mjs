@@ -6,7 +6,13 @@ import { farPlaneFromQuery } from "../app/query-options.mjs";
 import { session } from "../app/session.mjs";
 import { settings } from "../app/settings.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
-import { sideCameraCenter } from "../side-camera.mjs";
+import {
+  cruiseTempo,
+  followHeight,
+  restingHeight,
+  riderAnchor,
+  sideCameraCenter,
+} from "../side-camera.mjs";
 import { LEVELS as BIOMES } from "../levels.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
@@ -42,6 +48,7 @@ export const view = {
   viewWidth: 40,
   viewHeight: 24,
   cameraZ: 0,
+  cameraY: 0,
   lights: [],
   lookTarget: new THREE.Vector3(),
 };
@@ -92,6 +99,8 @@ export function resizeScene() {
   updatePalette(0, true);
 }
 
+// Horizontal: look-ahead by tempo (side-camera.mjs). Vertical: eases to the resting height of the
+// last landing and snaps onto it; only a rider about to leave the top edge pulls it up directly.
 export function updateCamera(dt, snap = false) {
   const { camera, lookTarget, viewWidth, viewHeight } = view;
   camera.left = -viewWidth / 2;
@@ -101,7 +110,7 @@ export function updateCamera(dt, snap = false) {
   const intro = session.state === "intro";
   const targetZ = intro
     ? viewWidth * 0.18
-    : sideCameraCenter(viewWidth, 0);
+    : sideCameraCenter(viewWidth, riderAnchor(cruiseTempo(session.run)));
   view.cameraZ = snap
     ? targetZ
     : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);
@@ -110,10 +119,13 @@ export function updateCamera(dt, snap = false) {
     0,
     MAX_SHORT_VIEW_DROP,
   );
-  const restingY =
-    1.1 + (session.run?.lastSurfaceY || 0) * 0.45 + shortViewDrop;
+  const restingY = restingHeight(
+    intro ? 0 : session.run?.lastSurfaceY || 0,
+    shortViewDrop,
+  );
+  view.cameraY = followHeight(view.cameraY, restingY, dt, snap || intro);
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
-  const centerY = Math.max(restingY, riderTop - viewHeight / 2);
+  const centerY = Math.max(view.cameraY, riderTop - viewHeight / 2);
   const shake =
     session.kick > 0 && !settings.reducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick

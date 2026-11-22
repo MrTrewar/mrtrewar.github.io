@@ -23,7 +23,7 @@
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | fertig, Gate C freigegeben 2026-11-22 (3. Vorlage) | **Gate C: Spielgefühl**      |
 | 3b    | Engel-Modus (nach dem Sturz, Spezifikation 16)          | fertig, Gate E freigegeben 2026-11-22 | **Gate E: Engel-Modus** |
-| 4     | Oberfläche, Touch, Einstieg                             | in Arbeit (Teil 1: Tokens, HUD, Touch, Ergebniskarte; Teil 2: Tutorial, Hilfe, Pause, Einstellungen, Audit) | keine |
+| 4     | Oberfläche, Touch, Einstieg                             | teilweise: HUD/Touch/Karte fertig (Teil 1, 2026-11-22; Audit-Grundfassung steht), Tutorial/Hilfe/Pause/Einstellungen offen | keine |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
 | 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | offen  | **Gate D: Veröffentlichung** |
@@ -277,16 +277,29 @@
 
 **Ziel:** Abschnitt 10 der Spezifikation. Vorlage für Messungen: `lab-prototypen/ui-audit/`.
 
-- [ ] `style/tokens.css`: Abstände, Schriftgrößen (Minimum 12 px), Farben je Welt. Zwei freie Schriften als `woff2` selbst hosten, Lizenzdateien nach `vendor/`.
-- [ ] Anzeige im Spiel neu: Score und Etappe oben links, Flow-Leiste unten links, Combo und Trickname an der Figur, Etappenlinie oben. Alte Elemente entfernen.
-- [ ] `input/actions.mjs` als gemeinsame Tabelle, `keyboard.mjs` mit Umbelegung, `touch.mjs` mit fünf Tasten (Größen nach Abschnitt 10), sichere Ränder, Schutz gegen die iOS-Randgeste für Berührungen nahe am Rand.
-- [ ] Hochformat als Handheld-Layout, Querformat mit Tasten in den Ecken, einmaliger Hinweis auf Querformat.
+- [x] `style/tokens.css`: Abstände, Schriftgrößen (Minimum 12 px), Farben je Welt. Zwei freie Schriften als `woff2` selbst hosten, Lizenzdateien nach `vendor/`.
+- [x] Anzeige im Spiel neu: Score und Etappe oben links, Flow-Leiste unten links, Combo und Trickname an der Figur, Etappenlinie oben. Alte Elemente entfernen.
+- [x] `input/actions.mjs` als gemeinsame Tabelle, `keyboard.mjs` mit Umbelegung, `touch.mjs` mit fünf Tasten (Größen nach Abschnitt 10), sichere Ränder, Schutz gegen die iOS-Randgeste für Berührungen nahe am Rand.
+- [x] Hochformat als Handheld-Layout, Querformat mit Tasten in den Ecken, einmaliger Hinweis auf Querformat.
 - [ ] `ui/tutorial.mjs`: „Erste Line" mit fester Chunk-Folge und Tastensymbolen über der Figur. Wird nach dem ersten Abschluss nicht mehr gezeigt, bleibt im Menü abrufbar.
-- [ ] Ergebniskarte nach Abschnitt 10, passt ohne Scrollen auf 844×390.
+- [x] Ergebniskarte nach Abschnitt 10, passt ohne Scrollen auf 844×390.
 - [ ] Hilfe auf eine Bildschirmseite kürzen. Pause mit 3-2-1 beim Fortsetzen. Einstellungen: Ton, Vibration, reduzierte Bewegung, Tastenbelegung, Assist.
-- [ ] `tools/ui/audit.mjs`: misst Schriftgrößen, Kontrast und Tastengrößen in allen Zuständen.
+- [x] `tools/ui/audit.mjs`: misst Schriftgrößen, Kontrast und Tastengrößen in allen Zuständen. (Grundfassung aus Teil 1; Teil 2 nimmt Tutorial, Einstellungen und 3-2-1 auf.)
 
 **Abnahme:** Kein Text unter 12 px, Kontrast mindestens 4,5 zu 1, alle Touch-Tasten mindestens 64×64 px mit 12 px Abstand, kein Bedienelement unter dem sichtbaren Bereich bei 844×390 und 390×844. Die Anzeige verdeckt nie den Bereich vor der Figur. Dialoge sind per Tastatur bedienbar.
+
+**Teil 1 fertig (2026-11-22).** Commits 126b4d0 (Aufnahme-Werkzeug `tools/capture/phase4.mjs`, Vorher-Bilder), 8db0bfd (Schriften), 10fa4bb (Aktionstabelle, Umbelegung, Randgeste, Fokusfalle), d6d47ad (Anzeige, Layouts, Karte, Engel-Anzeige, Vorlagen), 3df332e (`tools/ui/audit.mjs`), e5518f8 (Nachher-Bilder, Paare).
+
+- **Schriften:** Sofia Sans Extra Condensed 4.101 (Anzeige, Ziffern mit `tnum`) und JetBrains Mono 2.211 (Text), beide SIL OFL 1.1 ohne reservierten Namen, aus `github.com/google/fonts` (HTTPS) als Latin-Teilmenge mit Umlauten, Pfeilen und €; Herkunft, Commits, Prüfsummen und Lizenzen in `skate-3d/vendor/fonts/`. Keine Creme-/Serifen-/Inter-Kombination, keine Verläufe, keine Pillen; Haarlinien, ein Akzent je Welt (`style/tokens.css`, Welten über `body[data-level]`).
+- **Anzeige:** Score und Etappe oben links (`ui/hud.mjs`, `ui/views/hud-view.mjs`), Etappenlinie mit Tor oben, Flow-Leiste mit Marken bei 34/67 (Desktop unten links, quer im Band oben, Handheld im Dock), Weltname 2,4 s im Score-Block. Trickname, Güte und Punkte steigen hinter der Figur auf (`ui/float-points.mjs`; auf schmalen Feldern über Kopf und Anhängern, an der Vorderkante endend), Combo mit 1,0-s-Ring und Tastensymbol über dem Kopf (`ui/rider-tags.mjs`, Logik rein in `ui/cue.mjs`: Push/Bremsen 1,3 s vor der Kante, Rail-Ende = Absprung). Entfernt: Tempo, Strecke, Herausforderungszähler, „Punkte fehlen“, Hinweiszeile, Ansagen oben rechts, Welt-Kasten. Die Kamera hält Band + 48 px (schmal + 96 px) über dem Kopf frei (`render/scene.mjs` `topReserve`, `ui/layout.mjs` `cameraReserve`).
+- **Touch/Layout:** `ui/layout.mjs` setzt `body[data-layout]` (`desk`/`touch`/`handheld`) und `--field-h`; Handheld = Feld oben 55 %, Dock darunter mit Flow, Ton/Pause, Pfeilen (76×96, unter 360 px 64×96), GRAB/FLIP 64 über SPRUNG 96. Quer: Pfeile 72, GRAB/FLIP 64, SPRUNG 96 halbtransparent in den Ecken. Alle Tasten ≥ 28 px vom Rand und in `env(safe-area-inset-*)`; `touchstart` nahe am Rand wird im Lauf nicht an den Browser gegeben. Querformat-Hinweis einmal je Browser (`jungle-ride:hint:landscape`). Im Engel-Teil keine Skate-Tasten.
+- **Karte:** Score, Abstand zum Rekord, Skate/Engel mit Details, beste Combo mit Trickfolge (`ui/best-combo.mjs`), Sturz als Satz mit Tipp in den aktuellen Tasten, drei Missionen (Platzhalter: Board-Herausforderungen), NOCHMAL / TEILEN (vorbereitet, deaktiviert) / MENÜ, Eintrag in die Bestenliste. 844×390 zweispaltig ohne Scrollen, 390×844 einspaltig ohne Scrollen; bei 320×568 scrollt sie, NOCHMAL steht oben im Bild.
+- **Messung (`node skate-3d/tools/ui/audit.mjs`, 10 Zustände × 4 Größen):** kleinste Schrift 12 px; kleinster Kontrast 4,80 (844×390), sonst ≥ 6,19; kleinste Taste 64 px, SPRUNG 96 px, kleinster Abstand 12 px; keine Bedienelemente außerhalb (außer im scrollenden Hilfe-Dialog), nichts über oder vor der Figur; Hilfe, Pause und Karte per Tastatur (Tab bleibt im Dialog, Escape schließt). „Alle Regeln erfüllt.“
+- **Tests:** 255 Node-Tests grün (neu: `cue`, `layout`, `key-bindings`, `ui-checks`; `sim-golden` unverändert), `side-browser`, `angel-browser`, `homepage-browser` laufen. Angepasst mit Grund: Countdown-Panel und km/h-Anzeige gibt es nicht mehr (Etappenlinie wird stattdessen auf Pause-Stillstand geprüft), Rail-Ende prüft das Tastensymbol statt der Hinweiszeile, die Touch-Prüfung misst Tastengröße und -abstand statt „Lenkgruppe links von Trickgruppe“ (im Handheld liegen GRAB/FLIP über SPRUNG). `help-content.test.mjs` liest die Hilfe aus `ui/views/dialog-view.mjs`.
+- **Perf:** Fahrt ≤ 30 Draw-Calls, ≤ 10.115 Dreiecke, CPU p95 1,1 ms bei ×4, 0 Shader-Links; Shooter ≤ 29 Draw-Calls, CPU p95 0,8 ms.
+- **`index.html`:** 423 → 191 Zeilen; Anzeige, Touch, Pause, Hilfe und Karte entstehen in `ui/views/`.
+- **Belege:** `research/2026-11-14-skate-3d-relaunch/phase-4/` (`vorher/`, `nachher/`, `paare/<größe>-<zustand>.png`).
+- **Offen / Übergabe an Teil 2:** Tutorial „Erste Line“ (die Tastensymbole über der Figur liefern `ui/cue.mjs` + `ui/rider-tags.mjs`); Hilfe auf eine Seite kürzen (Inhalt noch lang, Dialog scrollt); Pause mit 3-2-1; Einstellungen (Ton liegt noch als Knopf in der Kopfleiste, reduzierte Bewegung, Vibration, Assist) und die Belegungs-Oberfläche auf `input/bindings.mjs` (`rebind`, `saveBindings`, `setBindings`, `activeBindings`, `keyLabel`; Speicher `jungle-ride:ride-v5:keys`); TEILEN freischalten (Phase 7); echte Missionen statt Board-Herausforderungen (Phase 7). `tools/ui/audit.mjs` um die neuen Zustände erweitern. Bei 320×568 sind Ton/Pause im Dock eng (Buchstabenabstand 0).
 
 ---
 

@@ -1,5 +1,9 @@
 // Page helpers of side-browser.test.cjs: virtual clock, help-dialog walk-through, course bot.
 const assert = require("node:assert/strict");
+// Marks the tutorial "Erste Line" as seen (phase 4 part 2): the suites below test the free run.
+function tutorialSeen() {
+  try { localStorage.setItem('jungle-ride:ride-v5:tutorial', 'done'); } catch {}
+}
 function virtualClock() {
   let callbacks = [], time = 0;
   Object.defineProperty(performance, 'now', { value: () => time });
@@ -11,18 +15,28 @@ function virtualClock() {
     }
   };
 }
+// Help (one screen since phase 4 part 2) and the boards dialog: focus, Tab trap, Escape, no scroll.
 async function guide(page, name) {
   const canvas=await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect()));
+  const focused=()=>page.evaluate(()=>document.activeElement.id);
   await page.click('#help-toggle');
   assert.equal(await page.$eval('.help-dialog',e=>e.scrollTop),0);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close-top');
+  assert.equal(await focused(),'help-close-top');
   assert.equal(await page.$eval('.help-dialog',e=>e.scrollWidth<=e.clientWidth),true);
+  // One screen down to 844×390 and 390×844 (spec 10); 320×568 may scroll inside the dialog.
+  const roomy=await page.evaluate(()=>Math.min(innerWidth,innerHeight)>=390);
+  if(roomy)assert.equal(await page.$eval('.help-dialog',e=>e.scrollHeight<=e.clientHeight+1),true,'help fits one screen');
   await page.screenshot({path:'/tmp/jungle-side-help-'+name+'.jpg',type:'jpeg',quality:82});
   await page.keyboard.down('Shift');await page.keyboard.press('Tab');await page.keyboard.up('Shift');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close');
-  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'help-close-top');
+  assert.equal(await focused(),'help-close');
+  await page.keyboard.press('Tab');assert.equal(await focused(),'help-close-top');
   await page.keyboard.press('r');await page.keyboard.press('ArrowUp');
   assert.equal(await page.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'intro');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.$eval('#help-detail',e=>e.hidden),true);
+  assert.equal(await focused(),'help-toggle');
+  await page.click('#boards-toggle');
+  assert.equal(await focused(),'boards-close-top');
   assert.equal(await page.evaluate(async()=>{
     const {CHALLENGES,readProgress}=await import('./progress.mjs'),p=readProgress(localStorage);
     const cards=[...document.querySelectorAll('#challenges li')];
@@ -36,11 +50,10 @@ async function guide(page, name) {
   assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck),selected);
   assert.equal(await page.evaluate(async()=>(await import('./progress.mjs')).readProgress(localStorage).selected),selected);
   assert.equal(await page.$eval('#deck-status',e=>e.textContent.includes(document.querySelector('#deck-options button[aria-pressed="true"]').textContent)),true);
-  await page.$eval('#challenges',e=>e.scrollIntoView({block:'start'}));
   await page.screenshot({path:'/tmp/jungle-side-boards-'+name+'.jpg',type:'jpeg',quality:82});
   await page.keyboard.press('Escape');
-  assert.equal(await page.$eval('#help-detail',e=>e.hidden),true);
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'help-toggle');
+  assert.equal(await page.$eval('#boards-detail',e=>e.hidden),true);
+  assert.equal(await focused(),'boards-toggle');
   await page.click('#help-toggle');assert.equal(await page.$eval('.help-dialog',e=>e.scrollTop),0);
   await page.click('#help-close-top');
   assert.equal(await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect())),canvas);
@@ -91,4 +104,4 @@ async function controller(page) {
     };
   });
 }
-module.exports = { virtualClock, guide, controller };
+module.exports = { virtualClock, tutorialSeen, guide, controller };

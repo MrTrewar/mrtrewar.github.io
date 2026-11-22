@@ -1,24 +1,58 @@
-// Pause and help dialogs as templates (moved out of index.html in phase 4). The help content is
-// filled by ui/help.mjs and ui/menus.mjs; part 2 of phase 4 shortens it to one screen.
+// Pause, help and boards dialogs as templates (moved out of index.html in phase 4). Help fits one
+// screen since part 2 (ui/help.mjs fills the key caps); the board colours have their own dialog.
 import { el, symbol } from "./build.mjs";
 
-function pausePanel() {
-  return el(
+const layer = (id, labelledBy, ...children) =>
+  el(
     "section",
     {
-      id: "pause-panel",
+      id,
       class: "modal-layer",
       hidden: true,
       role: "dialog",
       "aria-modal": "true",
-      "aria-labelledby": "pause-title",
+      "aria-labelledby": labelledBy,
     },
+    ...children,
+  );
+
+// Eyebrow, title (#<prefix>-title) and the × button (#<prefix>-close-top) of a dialog.
+export function dialogHeading(name, prefix) {
+  return el(
+    "div",
+    { class: "dialog-heading" },
     el(
       "div",
-      { class: "dialog compact" },
+      {},
+      el("p", { class: "eyebrow", "data-i18n": `${name}.eyebrow` }),
+      el("h2", {
+        id: `${prefix}-title`,
+        "data-i18n": `${name}.title`,
+      }),
+    ),
+    el(
+      "button",
+      {
+        id: `${prefix}-close-top`,
+        class: "dialog-dismiss",
+        type: "button",
+        "data-i18n-attr": `aria-label:${name}.closeLabel`,
+      },
+      symbol("×"),
+    ),
+  );
+}
+
+function pausePanel() {
+  return layer(
+    "pause-panel",
+    "pause-title",
+    el(
+      "div",
+      { class: "dialog compact pause-dialog" },
       el("p", { class: "eyebrow", "data-i18n": "pause.eyebrow" }),
       el("h2", { id: "pause-title", "data-i18n": "pause.title" }),
-      el("p", { "data-i18n": "pause.text" }),
+      el("p", { class: "pause-text", "data-i18n": "pause.text" }),
       el(
         "button",
         {
@@ -29,72 +63,54 @@ function pausePanel() {
         },
         el("span", { "aria-hidden": "true" }, symbol("↗")),
       ),
-      el("button", {
-        id: "pause-restart",
-        type: "button",
-        class: "secondary",
-        "data-i18n": "pause.restart",
-      }),
-      el("button", {
-        id: "pause-menu",
-        type: "button",
-        class: "secondary",
-        "data-i18n": "pause.menu",
-      }),
+      el(
+        "div",
+        { class: "pause-actions" },
+        el("button", {
+          id: "pause-settings",
+          type: "button",
+          class: "secondary",
+          "data-i18n": "pause.settings",
+        }),
+        el("button", {
+          id: "pause-restart",
+          type: "button",
+          class: "secondary",
+          "data-i18n": "pause.restart",
+        }),
+        el("button", {
+          id: "pause-menu",
+          type: "button",
+          class: "secondary",
+          "data-i18n": "pause.menu",
+        }),
+      ),
     ),
   );
 }
-
-const helpList = (name) =>
-  el("dl", { class: "control-list", "data-help-list": name });
 
 function helpDialog() {
   return el(
     "div",
     { class: "dialog help-dialog" },
+    dialogHeading("help", "help"),
     el(
       "div",
-      { class: "help-heading" },
+      { class: "help-columns" },
       el(
         "div",
         {},
-        el("p", { class: "eyebrow", "data-i18n": "help.eyebrow" }),
-        el(
-          "h2",
-          { id: "help-title", "data-i18n-segments": "help.title" },
-          el("br"),
-        ),
+        el("h3", { "data-i18n": "help.controlsTitle" }),
+        el("dl", { class: "control-list", "data-help-list": "controls" }),
+        el("p", { class: "help-landing", "data-i18n": "help.landing" }),
       ),
       el(
-        "button",
-        {
-          id: "help-close-top",
-          class: "help-dismiss",
-          type: "button",
-          "data-i18n-attr": "aria-label:help.closeLabel",
-        },
-        symbol("×"),
+        "div",
+        {},
+        el("h3", { "data-i18n": "help.courseTitle" }),
+        el("dl", { class: "course-list", "data-help-list": "course" }),
       ),
     ),
-    el("p", { "data-i18n": "help.intro" }),
-    el("h3", { "data-i18n": "help.controlsTitle" }),
-    helpList("controls"),
-    el("h3", { "data-i18n": "help.courseTitle" }),
-    helpList("course"),
-    el("h3", { "data-i18n": "help.boardsTitle" }),
-    el("p", { "data-i18n": "help.boardsIntro" }),
-    el("ul", { id: "challenges", class: "challenges" }),
-    el("p", { "data-i18n": "help.boardsOutro" }),
-    el("div", {
-      id: "deck-options",
-      class: "deck-options",
-      role: "group",
-      "data-i18n-attr": "aria-label:boards.optionsLabel",
-    }),
-    el("p", { id: "deck-status", class: "deck-status", role: "status" }),
-    el("h3", { "data-i18n": "help.recordsTitle" }),
-    el("p", { "data-i18n": "help.recordsDaily" }),
-    el("p", { "data-i18n": "help.recordsLocal" }),
     el("button", {
       id: "help-close",
       class: "primary",
@@ -104,20 +120,33 @@ function helpDialog() {
   );
 }
 
+function boardsDialog() {
+  return el(
+    "div",
+    { class: "dialog boards-dialog" },
+    dialogHeading("boardsDialog", "boards"),
+    el("p", { "data-i18n": "boardsDialog.intro" }),
+    el("ul", { id: "challenges", class: "challenges" }),
+    el("div", {
+      id: "deck-options",
+      class: "deck-options",
+      role: "group",
+      "data-i18n-attr": "aria-label:boards.optionsLabel",
+    }),
+    el("p", { id: "deck-status", class: "deck-status", role: "status" }),
+    el("button", {
+      id: "boards-close",
+      class: "primary",
+      type: "button",
+      "data-i18n": "boardsDialog.close",
+    }),
+  );
+}
+
 export function buildDialogViews(parent) {
   parent.append(
     pausePanel(),
-    el(
-      "section",
-      {
-        id: "help-detail",
-        class: "modal-layer",
-        hidden: true,
-        role: "dialog",
-        "aria-modal": "true",
-        "aria-labelledby": "help-title",
-      },
-      helpDialog(),
-    ),
+    layer("help-detail", "help-title", helpDialog()),
+    layer("boards-detail", "boards-title", boardsDialog()),
   );
 }

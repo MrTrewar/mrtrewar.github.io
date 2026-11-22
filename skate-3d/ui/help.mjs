@@ -1,49 +1,70 @@
-// Builds the term/description lists of the help dialog from i18n/help.de.mjs and the three-line
-// quick help of the start screen (keyboard or touch, by the device's pointer).
+// Help on one screen (spec 10) and the three-line quick help of the start screen, both with the
+// current keys (or touch buttons): rendered again whenever the bindings change.
 import { isMobile } from "../app/dom.mjs";
+import { activeBindings } from "../input/bindings.mjs";
 import { lookup } from "./i18n.mjs";
+import { actionKeys, keyPieces } from "./key-names.mjs";
 
-const KEY_MARK = /\[([^\]]+)\]/g;
+export const keyOptions = () => ({
+  touch: isMobile,
+  bindings: activeBindings(),
+});
 
-// "[D] pusht" → <span class="keycap">D</span> pusht
-function quickLine(text) {
-  const item = document.createElement("li");
-  let last = 0;
-  for (const match of text.matchAll(KEY_MARK)) {
-    item.append(text.slice(last, match.index));
-    const key = document.createElement("span");
-    key.className = "keycap";
-    key.textContent = match[1];
-    item.append(key);
-    last = match.index + match[0].length;
-  }
-  item.append(text.slice(last));
-  return item;
+function keycap(text) {
+  const key = document.createElement("span");
+  key.className = "keycap";
+  key.textContent = text;
+  return key;
+}
+
+// Fills an element with text whose {action} placeholders become key caps.
+export function fillWithKeys(element, template) {
+  element.replaceChildren(
+    ...keyPieces(template, keyOptions()).map((piece) =>
+      typeof piece === "string" ? piece : keycap(piece.key),
+    ),
+  );
+  return element;
 }
 
 export function renderQuickHelp(list = document.getElementById("quick-help")) {
-  const lines = lookup(isMobile ? "intro.quickTouch" : "intro.quickKeys");
-  list?.replaceChildren(...lines.map(quickLine));
+  const lines = lookup(isMobile ? "intro.quickTouch" : "intro.quick");
+  list?.replaceChildren(
+    ...lines.map((line) => fillWithKeys(document.createElement("li"), line)),
+  );
 }
 
-function termElement(lines) {
+function controlRow({ actions, text }) {
   const term = document.createElement("dt");
-  lines.forEach((line, index) => {
-    if (index > 0) term.append(document.createElement("br"));
-    term.append(line);
-  });
-  return term;
+  term.append(
+    ...actions
+      .flatMap((action) => actionKeys(action, keyOptions()))
+      .map(keycap),
+  );
+  const description = document.createElement("dd");
+  description.textContent = text;
+  return [term, description];
+}
+
+function courseRow({ term, text }) {
+  const name = document.createElement("dt");
+  name.textContent = term;
+  const description = document.createElement("dd");
+  description.textContent = text;
+  return [name, description];
 }
 
 export function renderHelpLists(root = document) {
-  for (const list of root.querySelectorAll("[data-help-list]")) {
-    const entries = lookup(`help.${list.dataset.helpList}`);
-    list.replaceChildren(
-      ...entries.flatMap((entry) => {
-        const description = document.createElement("dd");
-        description.textContent = entry.text;
-        return [termElement(entry.term), description];
-      }),
-    );
-  }
+  root
+    .querySelector('[data-help-list="controls"]')
+    ?.replaceChildren(...lookup("help.controls").flatMap(controlRow));
+  root
+    .querySelector('[data-help-list="course"]')
+    ?.replaceChildren(...lookup("help.course").flatMap(courseRow));
+}
+
+// Everything that shows keys: help, quick help (the tutorial and cues read keys when they draw).
+export function renderKeyTexts() {
+  renderHelpLists();
+  renderQuickHelp();
 }

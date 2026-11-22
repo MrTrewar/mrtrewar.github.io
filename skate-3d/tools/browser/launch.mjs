@@ -43,7 +43,24 @@ export async function gameEntryPath(url = GAME_URL) {
   return response.ok ? "./app/main.mjs" : "./game.js";
 }
 
-export async function newGamePage(browser, viewport, initScripts = []) {
+// Since phase 4 part 2 the first run of a browser is the tutorial "Erste Line"; tools start with it
+// marked as done (meta/tutorial.mjs TUTORIAL_DONE_KEY) unless they test it ({ tutorialDone: false }).
+export const TUTORIAL_DONE_KEY = "jungle-ride:ride-v5:tutorial";
+
+function markTutorialDone(key) {
+  try {
+    localStorage.setItem(key, "done");
+  } catch {
+    // storage blocked: the page shows the tutorial
+  }
+}
+
+export async function newGamePage(
+  browser,
+  viewport,
+  initScripts = [],
+  { tutorialDone = true } = {},
+) {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
     deviceScaleFactor: viewport.deviceScaleFactor || 1,
@@ -60,6 +77,7 @@ export async function newGamePage(browser, viewport, initScripts = []) {
     if (response.status() >= 400)
       errors.push(`${response.status()} ${response.url()}`);
   });
+  if (tutorialDone) await page.addInitScript(markTutorialDone, TUTORIAL_DONE_KEY);
   for (const [script, argument] of initScripts)
     await page.addInitScript(script, argument);
   return { context, page, errors };

@@ -2,11 +2,12 @@
 // layout hint and the key names of the binding table. Placeholders: {name}.
 export const HUD = {
   label: "Spielstand",
-  score: "SCORE",
+  score: "PUNKTE",
   stage: "ETAPPE {stage}",
   stageProgress: "Etappe {stage}: {metres} von {length} Metern bis zum Tor",
   stageLabel: "Etappenfortschritt",
-  ghost: "GHOST",
+  ghost: "SCHATTEN",
+  assist: "ASSIST",
   flowLabel: "Flow-Leiste",
   flow: "{stage} {value}",
   special: "SPECIAL {seconds} S",
@@ -15,10 +16,16 @@ export const HUD = {
   world: "WELT {number} · {name}",
 };
 
+// Ids from ui/cue.mjs and meta/tutorial.mjs; {push}/{brake} are the current keys.
 export const CUES = {
-  push: "PUSH",
+  push: "PUSHEN",
   brake: "BREMSEN",
   jump: "ABSPRINGEN",
+  hop: "SPRINGEN",
+  "hop-push": "SPRINGEN · {push} HALTEN",
+  "hop-brake": "SPRINGEN · {brake} HALTEN",
+  flip: "FLIP HALTEN",
+  release: "LOSLASSEN",
   label: "Jetzt {key}: {what}",
 };
 
@@ -48,8 +55,12 @@ export const KEYS = {
   ArrowRight: "→",
   ArrowUp: "↑",
   ArrowDown: "↓",
-  ShiftLeft: "SHIFT",
-  ShiftRight: "SHIFT",
+  ShiftLeft: "UMSCHALT",
+  ShiftRight: "UMSCHALT",
+  Backspace: "RÜCKTASTE",
+  CapsLock: "FESTSTELL",
+  AltLeft: "ALT",
+  AltRight: "ALT GR",
   ControlLeft: "STRG",
   ControlRight: "STRG",
   unknown: "?",

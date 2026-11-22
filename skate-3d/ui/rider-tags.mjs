@@ -2,15 +2,16 @@
 // the combo value with its 1.0 s ring, both above the head. Placed every frame from the rider's
 // screen point; never above the display band. Where the head is too close to the band, the tags
 // move beside the head (behind the rider), so they never cover the course ahead.
-import { $, isMobile } from "../app/dom.mjs";
+import { $ } from "../app/dom.mjs";
 import { session } from "../app/session.mjs";
-import { actionEntry } from "../input/actions.mjs";
-import { actionKeyLabel } from "../input/bindings.mjs";
+import { tutorialCue } from "../meta/tutorial.mjs";
 import { riderScreenPoint } from "../render/rider.mjs";
 import { view } from "../render/scene.mjs";
 import { COMBO } from "../sim/constants.mjs";
 import { actionCue } from "./cue.mjs";
+import { keyOptions } from "./help.mjs";
 import { t } from "./i18n.mjs";
+import { actionKey, keyText } from "./key-names.mjs";
 import { RIDER_HEAD_HEIGHT, hudBand } from "./layout.mjs";
 import { liveCombo } from "./live-points.mjs";
 import { RING } from "./views/hud-view.mjs";
@@ -19,21 +20,30 @@ import { RING } from "./views/hud-view.mjs";
 const TAGS = Object.freeze({ gap: 6, besideHalf: 26 });
 const shown = { cue: null, combo: "", ring: -1 };
 
-// Touch shows the button symbol (or its word for the jump), keys the first bound key.
-function cueKey(action) {
-  if (!isMobile) return actionKeyLabel(action);
-  return action === "jump" ? t("touch.jump") : actionEntry(action).symbol;
+// Cue id → the action whose key is shown (the tutorial adds hop, flip and release cues).
+const CUE_ACTIONS = Object.freeze({
+  hop: "jump",
+  "hop-push": "jump",
+  "hop-brake": "jump",
+  release: "flip",
+});
+
+// Touch shows the button (symbol or word), keys the first bound key of the current bindings.
+function showCue(cue) {
+  if (shown.cue === cue) return;
+  shown.cue = cue;
+  $("rider-cue").hidden = cue === null;
+  if (cue === null) return;
+  const options = keyOptions();
+  $("cue-key").textContent = actionKey(CUE_ACTIONS[cue] ?? cue, options);
+  $("cue-text").textContent = keyText(t(`cues.${cue}`), options);
+  $("rider-cue").dataset.cue = cue;
 }
 
-function showCue(action) {
-  if (shown.cue === action) return;
-  shown.cue = action;
-  $("rider-cue").hidden = action === null;
-  if (action === null) return;
-  $("cue-key").textContent = cueKey(action);
-  $("cue-text").textContent = t(`cues.${action}`);
-  $("rider-cue").dataset.cue = action;
-}
+const currentCue = (run) =>
+  session.tutorial
+    ? tutorialCue(run, session.tutorial.lesson)
+    : actionCue(run);
 
 // Share of the ring still to run: full while the combo is held open by a trick or grind.
 const ringLeft = (run) =>
@@ -90,7 +100,7 @@ export function updateRiderTags() {
   const active = run && (state === "playing" || state === "paused");
   tags.hidden = !active;
   if (!active) return;
-  showCue(state === "playing" ? actionCue(run) : null);
+  showCue(state === "playing" ? currentCue(run) : null);
   showCombo(run);
   if ($("rider-cue").hidden && $("combo-badge").hidden) return;
   place(tags);

@@ -1,0 +1,144 @@
+/* Settings dialog (spec 10): two groups side by side (sound | vibration, motion, assist), then the
+   key grid (keyboard only). Switches are buttons with a visible AN/AUS; on = accent. */
+.settings-dialog {
+  width: min(780px, 100%);
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--space-5);
+  margin-top: var(--space-3);
+}
+.settings-group {
+  display: grid;
+  align-content: start;
+}
+.setting-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--hairline) solid var(--line);
+  font-size: var(--text-s);
+  color: var(--paper);
+}
+.dialog .setting-hint {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.switch {
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: var(--track);
+}
+.switch[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.switch:disabled,
+.range input:disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.range input {
+  width: 128px;
+  min-height: 40px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.range output {
+  min-width: 44px;
+  font-size: var(--text-xs);
+  text-align: right;
+  color: var(--paper);
+}
+.keys-section h3 {
+  margin-top: var(--space-4);
+}
+.dialog .keys-section > .setting-hint {
+  margin-bottom: var(--space-2);
+}
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.key-row {
+  display: grid;
+  grid-template-rows: minmax(2.9em, auto) auto auto;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+}
+.key-row > span {
+  align-self: end;
+}
+.key-slot {
+  min-height: 40px;
+  padding: 0 var(--space-1);
+  border: var(--hairline) solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.key-slot:hover {
+  border-color: var(--accent);
+}
+.key-slot[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.keys-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.dialog .keys-status {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .key-grid {
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  }
+}
+@media (max-height: 500px) {
+  .settings-grid {
+    margin-top: var(--space-1);
+  }
+  .setting-row {
+    padding: 2px 0;
+  }
+  .switch {
+    min-height: 36px;
+  }
+  .range input {
+    min-height: 32px;
+  }
+}

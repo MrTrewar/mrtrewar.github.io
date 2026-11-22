@@ -11,43 +11,65 @@ import { buildGhost } from "../render/ghost.mjs";
 import { applyDeck, loadRider, riderScenes } from "../render/rider.mjs";
 import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs";
 import { buildAngelHud } from "../ui/angel-hud.mjs";
-import { renderHelpLists, renderQuickHelp } from "../ui/help.mjs";
+import { renderKeyTexts } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
 import { applyLayout } from "../ui/layout.mjs";
 import {
+  closeBoards,
   closeHelp,
+  openBoards,
   openHelp,
   renderProgress,
   updateMode,
-  updateSoundButton,
 } from "../ui/menus.mjs";
 import { openEntry, submitEntry } from "../ui/result-card.mjs";
+import { openSettings, wireSettings } from "../ui/settings.mjs";
 import { buildViews } from "../ui/views/index.mjs";
 import { $ } from "./dom.mjs";
 import { animate } from "./loop.mjs";
-import { audio, session } from "./session.mjs";
+import { pause, resume } from "./pause-flow.mjs";
+import { session } from "./session.mjs";
+import { launchRun, resetRun, showError, showIntro, start } from "./states.mjs";
 import {
-  pause,
-  resetRun,
-  resume,
-  showError,
-  showIntro,
-  start,
-} from "./states.mjs";
+  beginTutorial,
+  chooseAfterTutorial,
+  skipTutorial,
+} from "./tutorial-flow.mjs";
 
 export { inspectGame } from "./inspect.mjs";
 
 const CARD_CONTROLS = "button,a,input,label,form,.leaderboard";
 
+const on = (id, handler) => $(id).addEventListener("click", handler);
+
+// "Erste Line" from the menu (spec 10: also after it was done once).
+function startTutorial() {
+  if (session.state !== "intro") return;
+  beginTutorial(0);
+  launchRun();
+}
+
+function wireTutorial() {
+  on("tutorial-toggle", startTutorial);
+  on("tutorial-skip", skipTutorial);
+  on("tutorial-start", () => chooseAfterTutorial("start"));
+  on("tutorial-menu", () => chooseAfterTutorial("menu"));
+}
+
+function wireDialogs() {
+  on("help-toggle", openHelp);
+  on("boards-toggle", openBoards);
+  for (const id of ["help-close", "help-close-top"]) on(id, closeHelp);
+  for (const id of ["boards-close", "boards-close-top"]) on(id, closeBoards);
+  for (const id of ["settings-open", "pause-settings"]) on(id, openSettings);
+}
+
 function wireButtons() {
-  for (const id of ["start", "retry", "pause-restart"])
-    $(id).addEventListener("click", start);
-  $("pause").addEventListener("click", pause);
-  $("resume").addEventListener("click", resume);
-  $("sound").addEventListener("click", async () => {
-    await audio.enable(!audio.enabled);
-    updateSoundButton();
-  });
+  for (const id of ["start", "retry"]) on(id, start);
+  // In the tutorial NEU STARTEN becomes ÜBERSPRINGEN (ui/tutorial.mjs).
+  on("pause-restart", () => (session.tutorial ? skipTutorial() : start()));
+  on("pause", pause);
+  on("resume", resume);
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.addEventListener("click", () => {
       if (session.state !== "intro") return;
@@ -64,9 +86,8 @@ function wireButtons() {
     start();
   });
   $("pause-menu").addEventListener("click", showIntro);
-  $("help-toggle").addEventListener("click", openHelp);
-  $("help-close").addEventListener("click", closeHelp);
-  $("help-close-top").addEventListener("click", closeHelp);
+  wireDialogs();
+  wireTutorial();
   $("open-entry").addEventListener("click", openEntry);
   $("entry").addEventListener("submit", submitEntry);
   $("name").addEventListener("input", () => $("name").setCustomValidity(""));
@@ -107,8 +128,7 @@ async function init() {
   buildViews();
   applyLayout();
   applyStrings();
-  renderHelpLists();
-  renderQuickHelp();
+  renderKeyTexts();
   try {
     buildScene();
     buildAngelScene();
@@ -121,13 +141,13 @@ async function init() {
     precompileAll();
     wireButtons();
     wireKeyboard();
+    wireSettings();
     wireTouch();
     wireWindow();
     renderProgress();
-    updateMode();
     session.state = "intro";
     $("start").disabled = false;
-    $("start-label").textContent = t("intro.ready");
+    updateMode();
     $("load-status").textContent = t("intro.loadReady");
     session.lastTime = performance.now();
     requestAnimationFrame(animate);

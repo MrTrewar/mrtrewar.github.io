@@ -1,16 +1,18 @@
-// Menu content: board challenges, deck choice, mode picker, local records, sound button, help dialog.
+// Menu content: board challenges, deck choice, mode picker, local records, the start button, and
+// the help and boards dialogs (ui/dialogs.mjs).
 import { $ } from "../app/dom.mjs";
+import { tutorialPending } from "../app/tutorial-flow.mjs";
 import {
-  audio,
   best,
   formatScore,
   readLocalRecords,
   safeStorage,
+  scope,
   session,
 } from "../app/session.mjs";
 import { CHALLENGES, dailyCourse, saveProgress } from "../progress.mjs";
 import { applyDeck } from "../render/rider.mjs";
-import { cycleFocus } from "./focus-trap.mjs";
+import { closeDialog, openDialog } from "./dialogs.mjs";
 import { t } from "./i18n.mjs";
 
 const ORIGINAL_DECK = Object.freeze({ id: "default", color: "#ff9b30" });
@@ -105,39 +107,34 @@ export function updateMode() {
   $("mode-info").textContent = isDaily
     ? t("intro.dailyInfo", { day: daily.day })
     : t("intro.endlessInfo");
-  $("board-scope").textContent = isDaily
-    ? t("result.scopeDaily")
-    : t("result.scopeEndless");
+  const assist = scope().startsWith("assist:");
+  const scopeKey = `result.scope${assist ? "Assist" : ""}${isDaily ? "Daily" : "Endless"}`;
+  $("board-scope").textContent = t(scopeKey);
   renderRecords();
+  updateStartLabel();
 }
 
-export function updateSoundButton() {
-  $("sound").textContent = audio.enabled
-    ? t("toolbar.soundOn")
-    : t("toolbar.soundOff");
-  $("sound").setAttribute("aria-pressed", String(audio.enabled));
+// The first run of a browser is the "Erste Line" (spec 10).
+export function updateStartLabel() {
+  if (session.state !== "intro") return;
+  $("start-label").textContent = tutorialPending()
+    ? t("intro.readyTutorial")
+    : t("intro.ready");
 }
 
-export function openHelp() {
-  $("help-toggle").setAttribute("aria-expanded", "true");
-  $("help-detail").hidden = false;
-  $("help-detail").querySelector(".help-dialog").scrollTop = 0;
-  $("help-close-top").focus({ preventScroll: true });
+export function openHelp(event) {
+  openDialog("help-detail", {
+    focus: "help-close-top",
+    toggle: event?.currentTarget,
+  });
 }
 
-export function closeHelp() {
-  $("help-detail").hidden = true;
-  $("help-toggle").setAttribute("aria-expanded", "false");
-  $("help-toggle").focus();
+export function openBoards(event) {
+  openDialog("boards-detail", {
+    focus: "boards-close-top",
+    toggle: event?.currentTarget,
+  });
 }
 
-// Escape closes, Tab cycles inside the dialog. Returns true when the help dialog owns the key.
-export function handleHelpKey(event) {
-  if ($("help-detail").hidden) return false;
-  if (event.code === "Escape") {
-    event.preventDefault();
-    closeHelp();
-  }
-  cycleFocus(event, $("help-detail"));
-  return true;
-}
+export const closeHelp = () => closeDialog("help-detail");
+export const closeBoards = () => closeDialog("boards-detail");

@@ -1,5 +1,6 @@
 // Trick, grind and landing names of ride-v5 (sim/trick-names.mjs gives the keys).
-// Skate terms stay English like in the old pool; placeholders: {name}.
+// Trick, landing and grind names are skate terms and stay English (PERFECT, BAIL, KICKFLIP …);
+// the flow stages are German since phase 4 part 2. Placeholders: {name}.
 export const TRICKS = {
   names: {
     kickflip: "KICKFLIP",
@@ -47,7 +48,7 @@ export const TRICKS = {
     sketchy: "WACKLIG",
     bail: "BAIL",
   },
-  flowStages: ["CRUISE", "FLOW", "FIRE"],
+  flowStages: ["ROLLEN", "FLOW", "FEUER"],
   special: "SPECIAL",
   switchBonus: "SWITCH",
   join: " + ",

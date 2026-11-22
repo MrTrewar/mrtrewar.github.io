@@ -3,9 +3,11 @@
 // the <noscript> notice stay in index.html because they must work without JavaScript.
 import { ANGEL } from "./angel.de.mjs";
 import { DEATH, RESULT } from "./card.de.mjs";
-import { HELP } from "./help.de.mjs";
+import { BOARDS, HELP } from "./help.de.mjs";
 import { CUES, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
+import { SETTINGS } from "./settings.de.mjs";
 import { TRICKS } from "./tricks.de.mjs";
+import { COUNTDOWN, TUTORIAL } from "./tutorial.de.mjs";
 
 const deepFreeze = (value) => {
   if (value && typeof value === "object")
@@ -21,24 +23,23 @@ export const STRINGS = deepFreeze({
     brandIcon: "J/",
     brandSegments: ["", " JUNGLE RIDE ", ""],
     edition: "PIXEL / 3D",
-    footerLeftSegments: ["", " WELCOME TO THE JUNGLE"],
-    footerRightSegments: ["SKATE. EXPLORE. REPEAT. ", ""],
+    footerLeftSegments: ["", " WILLKOMMEN IM DSCHUNGEL"],
+    footerRightSegments: ["FAHREN. ENTDECKEN. NOCHMAL. ", ""],
     footerCount: "01 / ∞",
   },
   toolbar: {
-    soundOn: "SOUND AN",
-    soundOff: "SOUND AUS",
-    soundTitle: "Sound umschalten",
+    settings: "EINSTELLUNGEN",
+    settingsTitle: "Ton, Bewegung, Assist und Tasten",
     pauseSegments: ["PAUSE ", ""],
     pauseRunning: "PAUSE II",
     pauseTitle: "Pause (P oder Escape)",
   },
   intro: {
-    eyebrowSegments: ["", " SIDE SCROLL / JUNGLE RIDE 04"],
-    titleSegments: ["INTO THE", "", ""],
-    titleAccent: "JUNGLE.",
+    eyebrowSegments: ["", " SEITENANSICHT / JUNGLE RIDE 04"],
+    titleSegments: ["AB IN DEN", "", ""],
+    titleAccent: "DSCHUNGEL.",
     copy: [
-      "Dein Board. Dein Rhythmus. Dein Run.",
+      "Dein Board. Dein Rhythmus. Deine Fahrt.",
       "Spring über Schluchten, lande auf Plattformen",
       " und erreiche Neonstadt und Pharaonentempel.",
     ],
@@ -46,32 +47,37 @@ export const STRINGS = deepFreeze({
     endlessSegments: ["ENDLOS ", ""],
     endlessHint: "FINDE DEINE LINE",
     dailySegments: ["TAGESLINE ", ""],
-    dailyHint: "DEIN REKORD-GHOST",
+    dailyHint: "REKORD ALS SCHATTEN",
     endlessInfo:
       "Orange Pfeile: ohne Pushen zu weit. Blaue Steine: ohne Bremsen zu weit. Tricks geben Tempo.",
-    dailyInfo: "Tagesline {day} (UTC). Gleicher Kurs. Dein Rekord als Ghost.",
+    dailyInfo:
+      "Tagesline {day} (UTC). Gleicher Kurs. Dein Rekord fährt als Schatten mit.",
     loading: "STRECKE WIRD GELADEN",
-    ready: "RUN STARTEN",
+    ready: "LOSFAHREN",
+    readyTutorial: "ERSTE LINE STARTEN",
     bestSegments: ["DEIN REKORD", ""],
-    // Start-screen quick help (three lines per device); [key] is drawn as a key cap.
+    // Start-screen quick help (three lines); {action} becomes the current key cap (keyboard) or
+    // the touch button.
     quickLabel: "Kurzanleitung",
-    quickKeys: [
-      "[A] [D] bewegen, auch in der Luft · Pfeile: [D] · Steine: [A]",
-      "[SPACE] springt · halten = Spin · auf Rail landen = Grind",
-      "Luft: [W] Flip / [S] Grab halten, vor dem Landen loslassen",
+    quick: [
+      "{brake} {push} bewegen, auch in der Luft · Pfeile: {push} · Steine: {brake}",
+      "{jump} springt · halten = Spin · auf Rail landen = Grind",
+      "Luft: {flip} Flip / {grab} Grab halten, vor dem Landen loslassen",
     ],
     quickTouch: [
-      "[←] [→] bewegen, auch in der Luft",
-      "[SPRUNG] springt · halten = Spin · Rail = Grind",
-      "Luft: [FLIP] / [GRAB] halten, vor dem Landen loslassen",
+      "{brake} {push} bewegen, auch in der Luft",
+      "{jump} springt · halten = Spin · Rail = Grind",
+      "Luft: {flip} / {grab} halten, vor dem Landen loslassen",
     ],
     extrasLabel: "Spielhilfe und weitere Projekte",
-    helpToggle: "STEUERUNG & BOARDS",
+    helpToggle: "STEUERUNG",
+    boardsToggle: "BOARDS",
+    tutorialToggle: "ERSTE LINE",
     classic: "2D-KLASSIKER",
     training: "TRAINING",
     sharedBoard: "SHARED BOARD",
     loadStatus: "3D-Modell und Dschungel werden vorbereitet ...",
-    loadReady: "BEREIT FÜR DEINE ERSTE LINE.",
+    loadReady: "BEREIT.",
   },
   hud: HUD,
   cues: CUES,
@@ -88,8 +94,10 @@ export const STRINGS = deepFreeze({
     title: "PAUSE.",
     text: "Deine Line wartet auf dich.",
     resumeSegments: ["WEITERFAHREN ", ""],
-    restart: "NEUEN RUN STARTEN",
-    menu: "MODUS & BOARDS",
+    settings: "EINSTELLUNGEN",
+    restart: "NEU STARTEN",
+    skip: "ÜBERSPRINGEN",
+    menu: "MENÜ",
   },
   result: RESULT,
   error: {
@@ -107,8 +115,9 @@ export const STRINGS = deepFreeze({
     locked: "NOCH GESPERRT",
     status: "Aktives Board: {name}. Gleiche Fahrwerte bei jeder Farbe.",
     optionsLabel: "Freigeschaltete Boardfarben",
+    names: { rails: "FLUSS", perfect: "ABENDROT", risky: "BLÜTE" },
     challenges: {
-      rails: "3 Rails in einem Run",
+      rails: "3 Rails in einem Lauf",
       perfect: "5 perfekte Landungen",
       risky: "3 Specials landen",
     },
@@ -119,6 +128,16 @@ export const STRINGS = deepFreeze({
     gap: "In die Schlucht gestürzt. Vor dem Absprung mit D pushen oder mit A bremsen, in der Luft mit A/D nachkorrigieren.",
   },
   help: HELP,
+  boardsDialog: BOARDS,
+  settings: SETTINGS,
+  tutorial: TUTORIAL,
+  countdown: COUNTDOWN,
+  // Display names of the worlds (levels.mjs ids).
+  worlds: {
+    jungle: "DSCHUNGELRUINEN",
+    city: "NEONVIERTEL",
+    egypt: "PHARAONENDÜNEN",
+  },
   tricks: TRICKS,
   angel: ANGEL,
 });

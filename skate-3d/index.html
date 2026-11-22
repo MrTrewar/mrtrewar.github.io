@@ -30,15 +30,17 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style/tokens.css?v=phase-4" />
-    <link rel="stylesheet" href="style/frame.css?v=phase-4" />
-    <link rel="stylesheet" href="style/hud.css?v=phase-4" />
-    <link rel="stylesheet" href="style/rider.css?v=phase-4" />
-    <link rel="stylesheet" href="style/menus.css?v=phase-4" />
-    <link rel="stylesheet" href="style/dialogs.css?v=phase-4" />
-    <link rel="stylesheet" href="style/card.css?v=phase-4" />
-    <link rel="stylesheet" href="style/touch.css?v=phase-4" />
-    <link rel="stylesheet" href="style/angel.css?v=phase-4" />
+    <link rel="stylesheet" href="style/tokens.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/frame.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/hud.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/rider.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/menus.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/dialogs.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/settings.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/card.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/touch.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/angel.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/tutorial.css?v=phase-4-2" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -57,11 +59,12 @@
       ></a>
       <div class="toolbar">
         <button
-          id="sound"
+          id="settings-open"
           class="tool"
-          aria-pressed="false"
-          data-i18n="toolbar.soundOff"
-          data-i18n-attr="title:toolbar.soundTitle"
+          aria-haspopup="dialog"
+          aria-controls="settings-detail"
+          data-i18n="toolbar.settings"
+          data-i18n-attr="title:toolbar.settingsTitle"
         ></button>
         <button
           id="pause"
@@ -130,6 +133,18 @@
             aria-expanded="false"
             aria-controls="help-detail"
             data-i18n="intro.helpToggle"
+          ></button>
+          <button
+            id="boards-toggle"
+            class="text-button"
+            aria-expanded="false"
+            aria-controls="boards-detail"
+            data-i18n="intro.boardsToggle"
+          ></button>
+          <button
+            id="tutorial-toggle"
+            class="text-button"
+            data-i18n="intro.tutorialToggle"
           ></button>
           <a
             class="text-button"

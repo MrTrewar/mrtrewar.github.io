@@ -29,6 +29,7 @@ export const CHALLENGES = Object.freeze(
   ].map((challenge) =>
     Object.freeze({
       ...challenge,
+      name: STRINGS.boards.names[challenge.id],
       label: STRINGS.boards.challenges[challenge.id],
     }),
   ),

@@ -4,6 +4,7 @@
 // edges is not handed to the browser (preventDefault on a non-passive touchstart), and the buttons
 // keep at least that distance from the edges (style/touch.css).
 import { flight } from "../app/angel-flow.mjs";
+import { counting } from "../app/pause-flow.mjs";
 import { session } from "../app/session.mjs";
 import { afterCrashInput } from "../app/states.mjs";
 import { angelView } from "../render/angel-scene.mjs";
@@ -35,17 +36,20 @@ function guardEdges() {
   );
 }
 
+// A finger can rest on a button during the 3-2-1, so the run goes on with the action held.
+const holdable = () => session.state === "playing" || counting();
+
 function wireButton(button) {
   const action = TOUCH_ACTIONS[button.dataset.action];
   if (!action) return;
   button.addEventListener("click", (event) => {
-    if (event.detail !== 0 || session.state !== "playing") return;
+    if (event.detail !== 0 || !holdable()) return;
     holdPointer(KEYBOARD_POINTER, action);
     requestAnimationFrame(() => releasePointer(KEYBOARD_POINTER));
   });
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
-    if (session.state !== "playing") return;
+    if (!holdable()) return;
     holdPointer(event.pointerId, action);
     // The pointer can already be gone (quick tap, synthetic events); holding still works.
     try {

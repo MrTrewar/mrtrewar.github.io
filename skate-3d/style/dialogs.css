@@ -1,5 +1,5 @@
-/* Dialog layer: pause, help, error (spec 10). Solid ink panel, hairline frame, no blur. The help
-   content itself is reworked in phase 4 part 2 (tutorial, help, settings). */
+/* Dialog layer: pause, help, boards, settings, end of the tutorial, error (spec 10). Solid ink
+   panel, hairline frame, no blur. Help and boards fit one screen down to 844×390 and 390×844. */
 .modal-layer {
   position: fixed;
   inset: 0;
@@ -11,17 +11,23 @@
   background: var(--scrim);
   overflow: auto;
 }
+/* Settings over the pause dialog. */
+#settings-detail {
+  z-index: 22;
+}
 .dialog {
   width: min(490px, 100%);
   max-height: 100%;
   overflow-y: auto;
-  padding: var(--space-5) var(--space-5);
+  overscroll-behavior: contain;
+  scrollbar-color: var(--accent) var(--ink);
+  padding: var(--space-5);
   background: var(--ink);
   border: var(--hairline) solid var(--line);
   box-shadow: 6px 6px 0 var(--outline);
 }
 .dialog .eyebrow {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 .dialog h2 {
   margin: 0;
@@ -29,9 +35,9 @@
   line-height: 1;
   color: var(--paper);
 }
-.dialog > p:not(.eyebrow) {
+.dialog p:not(.eyebrow) {
   font-size: var(--text-s);
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--muted);
 }
 .dialog > .primary,
@@ -43,18 +49,13 @@
 .compact {
   max-width: 390px;
 }
-.help-dialog {
-  width: min(690px, 100%);
-  overscroll-behavior: contain;
-  scrollbar-color: var(--accent) var(--ink);
-}
-.help-heading {
+.dialog-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
 }
-.help-dismiss {
+.dialog-dismiss {
   flex: none;
   width: 44px;
   height: 44px;
@@ -63,11 +64,11 @@
   color: var(--paper);
   font-size: var(--text-l);
 }
-.help-dismiss:hover {
+.dialog-dismiss:hover {
   border-color: var(--accent);
 }
-.help-dialog h3 {
-  margin: var(--space-5) 0 var(--space-3);
+.dialog h3 {
+  margin: var(--space-4) 0 var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: var(--hairline) solid var(--line);
   font-family: var(--font-text);
@@ -76,34 +77,76 @@
   letter-spacing: var(--track);
   color: var(--accent);
 }
-.control-list {
+/* Pause: the way on is the big button, the rest one row below. */
+.pause-actions {
   display: grid;
-  grid-template-columns: 155px minmax(0, 1fr);
-  gap: var(--space-3) var(--space-5);
-  margin: var(--space-3) 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.pause-actions .secondary {
+  padding: var(--space-2);
+  white-space: nowrap;
+}
+/* Help: keys left, course right; one column below 640 px. */
+.help-dialog {
+  width: min(760px, 100%);
+}
+.help-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0 var(--space-5);
+}
+.control-list,
+.course-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
   font-size: var(--text-xs);
-  line-height: 1.6;
+  line-height: 1.45;
 }
 .control-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-content: start;
+}
+.course-list dt {
   font-weight: 700;
   color: var(--paper);
 }
-.control-list dd {
+.control-list dd,
+.course-list dd {
   margin: 0;
   color: var(--muted);
+}
+.help-dialog .keycap {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+}
+.dialog .help-landing {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-xs);
+  color: var(--paper);
+}
+/* Boards: three colours side by side, one column below 520 px. */
+.boards-dialog {
+  width: min(600px, 100%);
 }
 .challenges {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin: var(--space-4) 0;
+  margin: var(--space-3) 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-xs);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 .challenges li {
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border: var(--hairline) solid var(--line);
   border-top: 3px solid var(--swatch);
   color: var(--muted);
@@ -119,7 +162,7 @@
   color: var(--swatch);
 }
 .challenges small {
-  margin: var(--space-1) 0 var(--space-2);
+  margin: var(--space-1) 0;
   font-size: var(--text-xs);
 }
 .challenges .complete small {
@@ -129,7 +172,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: var(--space-4) 0 var(--space-3);
+  margin: var(--space-3) 0 var(--space-2);
 }
 .deck-options button {
   min-height: 44px;
@@ -143,7 +186,8 @@
 .deck-options button[aria-pressed="true"] {
   outline: 1px solid var(--swatch);
 }
-.help-dialog .deck-status {
+.dialog .deck-status {
+  margin: 0;
   color: var(--accent);
 }
 .noscript {
@@ -154,21 +198,47 @@
   color: var(--paper);
   font-size: var(--text-s);
 }
+@media (max-width: 640px) {
+  .help-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 520px) {
   .dialog {
     padding: var(--space-4);
   }
-  .help-dialog h2 {
+  .dialog h2 {
     font-size: var(--text-xl);
-  }
-  .control-list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
-  }
-  .control-list dt:not(:first-child) {
-    margin-top: var(--space-3);
   }
   .challenges {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Short landscape (844×390): smaller titles and gaps so help, boards and settings need no scroll. */
+@media (max-height: 500px) {
+  .dialog {
+    padding: var(--space-3) var(--space-4);
+  }
+  .dialog .eyebrow {
+    margin-bottom: var(--space-1);
+  }
+  .dialog h2 {
+    font-size: var(--text-xl);
+  }
+  .dialog h3 {
+    margin-top: var(--space-2);
+    padding-bottom: var(--space-1);
+  }
+  .dialog > .primary,
+  .dialog > .secondary {
+    min-height: 44px;
+    margin-top: var(--space-2);
+  }
+  .control-list,
+  .course-list {
+    gap: var(--space-1) var(--space-3);
+  }
+  .boards-dialog > p:not(.eyebrow) {
+    margin: var(--space-1) 0;
   }
 }

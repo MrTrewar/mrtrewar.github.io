@@ -15,8 +15,10 @@ import {
   renderAngel,
   updateAngelFlow,
 } from "./angel-flow.mjs";
+import { updateCountdown } from "./pause-flow.mjs";
 import { audio, session } from "./session.mjs";
 import { updateCrash } from "./states.mjs";
+import { updateTutorial } from "./tutorial-flow.mjs";
 
 const MAX_FRAME_SECONDS = 0.1;
 const MAX_BACKLOG_SECONDS = 0.15;
@@ -49,6 +51,8 @@ export function animate(time) {
   const dt = Math.min((time - session.lastTime) / 1000 || 0, MAX_FRAME_SECONDS);
   session.lastTime = time;
   if (session.state !== "paused") session.visualTime += dt;
+  // The 3-2-1 after a pause counts real seconds while the world stands still.
+  updateCountdown(dt);
   // Style hook for the layout (style/hud.css places the tools by state).
   if (document.body.dataset.state !== session.state)
     document.body.dataset.state = session.state;
@@ -98,6 +102,7 @@ export function animate(time) {
     session.lastBlastSound = effects.burstCount;
   }
   updateCrash();
+  updateTutorial();
   updateAngelFlow(dt);
   updatePalette(visualDt);
   if (time - session.lastHud > HUD_INTERVAL_MS) {

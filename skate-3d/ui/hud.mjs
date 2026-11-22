@@ -22,7 +22,23 @@ function write(id, value, attribute = null) {
   else $(id).textContent = value;
 }
 
+// In the tutorial the line shows the share of the whole "Erste Line" (app/tutorial-flow.mjs).
+function updateTutorialLine(tutorial) {
+  const share = tutorial.share;
+  $("stage-fill").style.transform = `scaleX(${share.toFixed(3)})`;
+  write("stage-line", String(Math.round(share * 100)), "aria-valuenow");
+  write(
+    "stage-line",
+    t("tutorial.progress", { value: Math.round(share * 100) }),
+    "aria-valuetext",
+  );
+}
+
 function updateStage(run) {
+  if (session.tutorial) {
+    updateTutorialLine(session.tutorial);
+    return;
+  }
   const into = Math.max(0, run.distance) - run.stage * TEMPO.stageLength;
   const share = Math.min(1, into / TEMPO.stageLength);
   $("stage-fill").style.transform = `scaleX(${share.toFixed(3)})`;
@@ -57,7 +73,14 @@ export function updateHud() {
   write("score", formatScore(run.score));
   updateStage(run);
   updateFlow(run);
-  write("ghost-label", session.ghostData ? t("hud.ghost") : "");
+  // Assist runs say so next to the score (own record list, spec 10).
+  const tag =
+    run.tempoScale !== 1
+      ? t("hud.assist")
+      : session.ghostData
+        ? t("hud.ghost")
+        : "";
+  write("ghost-label", tag);
 }
 
 export function resetHud() {
@@ -71,7 +94,7 @@ export function showWorldArrival() {
   document.body.dataset.level = level.id;
   $("level-banner").textContent = t("hud.world", {
     number: view.world.index + 1,
-    name: level.name,
+    name: t(`worlds.${level.id}`),
   });
   session.levelBannerUntil = session.visualTime + WORLD_LINE_SECONDS;
 }

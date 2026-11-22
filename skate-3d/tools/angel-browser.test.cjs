@@ -7,7 +7,7 @@ const base = process.env.TEST_URL || "http://127.0.0.1:4173/skate-3d/";
 const chrome =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const { virtualClock } = require("./browser/side-helpers.cjs");
+const { virtualClock, tutorialSeen } = require("./browser/side-helpers.cjs");
 
 async function open(browser, viewport, errors) {
   const page = await browser.newPage();
@@ -16,7 +16,7 @@ async function open(browser, viewport, errors) {
     if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`);
   });
   await page.setViewport(viewport);
-  await page.evaluateOnNewDocument(virtualClock);
+  await page.evaluateOnNewDocument(virtualClock);await page.evaluateOnNewDocument(tutorialSeen);
   await page.goto(base + "?seed=3892833116", { waitUntil: "networkidle0" });
   await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
   await page.evaluate(async () => {
@@ -117,6 +117,9 @@ const facts = (page) => page.evaluate(() => inspect());
     assert.equal(paused.state, "paused");
     assert.equal((await facts(page)).angel.time, paused.angel.time);
     await page.keyboard.press("p");
+    // Phase 4 part 2: the angel section also goes on after the 3-2-1 (3 × 0.6 s).
+    assert.equal((await facts(page)).state, "paused");
+    await frames(page, 110);
     assert.equal((await facts(page)).state, "angel");
     assert.ok(
       moved.renderCalls > 0 && moved.renderCalls <= 90,

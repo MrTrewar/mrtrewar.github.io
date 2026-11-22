@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const puppeteer = require(process.env.PUPPETEER_MODULE || 'puppeteer-core');
 const base = process.env.TEST_URL || 'http://127.0.0.1:4173/skate-3d/';
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs');
+const { virtualClock, tutorialSeen, guide, controller } = require('./browser/side-helpers.cjs');
 // Skate regression: since spec 16 every page runs with ?angel=off, so the crash of spec 3.7 is checked
 // unchanged; the angel section has its own test (angel-browser.test.cjs). Records moved to meta/records.mjs.
 (async () => {
@@ -13,7 +13,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     page.on('pageerror', error => errors.push(error.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
-    await page.evaluateOnNewDocument(virtualClock);
+    await page.evaluateOnNewDocument(virtualClock);await page.evaluateOnNewDocument(tutorialSeen);
     await page.goto(base + '?v=clear-guide-1&angel=off', { waitUntil: 'networkidle0' });
     await page.waitForSelector('#start:not([disabled])', { timeout: 30000 });
     await page.evaluate(async () => { window.inspect = (await import('./app/main.mjs')).inspectGame; advanceFrames(20); });
@@ -62,6 +62,9 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     assert.ok((await inspect()).bodyLift > .01); assert.equal((await inspect()).trick, 'kickflip'); assert.ok(await page.$eval('#pending',e=>Number(e.textContent.replace(/\D/g,''))>0),'live trick points instead of +0'); await shot('trick'); await page.keyboard.up('w');
     await page.keyboard.press('p'); const paused = await inspect(); await page.evaluate(() => advanceFrames(40));
     assert.equal((await inspect()).distance, paused.distance); await page.keyboard.press('p');
+    // Phase 4 part 2: P from the pause starts the 3-2-1 (3 × 0.6 s), the world waits for it.
+    assert.equal(await page.$eval('#countdown',e=>e.hidden),false); await page.evaluate(() => advanceFrames(100));
+    assert.equal((await inspect()).distance, paused.distance); await page.evaluate(() => advanceFrames(10)); assert.equal((await inspect()).state, 'playing');
     // Advance precisely into the crash, before the leaderboard can cover its effect.
     await page.evaluate(() => { for (let i=0;i<500&&inspect().state==='playing';i++)advanceFrames(1); advanceFrames(6); });
     const crash = await inspect(); assert.equal(crash.state, 'crashing'); assert.ok(crash.particles > 30);
@@ -138,7 +141,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
         const stageText=await page.$eval('#stage-line',e=>e.getAttribute('aria-valuetext'));
         await page.evaluate(()=>advanceFrames(240));assert.deepEqual((await inspect()).levelProgress,frozen.levelProgress);assert.equal((await inspect()).level,frozen.level);
         assert.equal(await page.$eval('#stage-line',e=>e.getAttribute('aria-valuetext')),stageText);
-        await page.keyboard.press('p');await shot('level-countdown');countdownChecked=true;
+        await page.keyboard.press('p');await shot('level-countdown');await page.evaluate(()=>advanceFrames(110));countdownChecked=true;
       }
       if(specials.includes(r.trick)&&r.jumpTime>.18&&r.jumpTime<.75&&!specialShots.has(r.trick)){await shot('special-'+r.trick);specialShots.add(r.trick);}
       assert.equal(r.environment.visibleWorlds,1);assert.deepEqual(r.surfaceThemes,[r.level]);
@@ -151,7 +154,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
           assert.equal(r.environment.runwayPulse.length,4);assert.ok(r.environment.runwayPulse.every(v=>v>=.45&&v<=1));
           await shot('city-runway');
           await page.keyboard.press('p');const lights=(await inspect()).environment.runwayPulse;await page.evaluate(()=>advanceFrames(36));
-          assert.deepEqual((await inspect()).environment.runwayPulse,lights);await page.keyboard.press('p');
+          assert.deepEqual((await inspect()).environment.runwayPulse,lights);await page.keyboard.press('p');await page.evaluate(()=>advanceFrames(110));
           await page.evaluate(()=>rideCourse(18));assert.notDeepEqual((await inspect()).environment.runwayPulse,lights);
           await shot('city-runway-pulse');checks.push('red runway lamps on rails and platforms','runway pulse freezes during pause');
         }
@@ -182,7 +185,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     checks.push('earned boards persist and remain selected after reload');
     for(const [width,height] of [[390,844],[844,390],[320,568]]) {
       const phone=await browser.newPage();phone.on('pageerror',e=>errors.push(e.message));
-      await phone.setViewport({width,height,deviceScaleFactor:1,isMobile:true,hasTouch:true});await phone.evaluateOnNewDocument(virtualClock);
+      await phone.setViewport({width,height,deviceScaleFactor:1,isMobile:true,hasTouch:true});await phone.evaluateOnNewDocument(virtualClock);await phone.evaluateOnNewDocument(tutorialSeen);
       await phone.goto(base+'?angel=off',{waitUntil:'networkidle0'});await phone.waitForSelector('#start:not([disabled])');await phone.evaluate(()=>advanceFrames(10));
       assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       const startBounds=await phone.$eval('#start',e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom,innerHeight];});assert.ok(startBounds[0]>=0&&startBounds[1]<startBounds[2]);
@@ -234,7 +237,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       await phone.close();
     }
     // Context loss (spec 7.9): the run pauses without an error, and after the restore it renders and plays on.
-    const lost=await browser.newPage();lost.on('pageerror',e=>errors.push(e.message));await lost.setViewport({width:1440,height:900,deviceScaleFactor:1});await lost.evaluateOnNewDocument(virtualClock);
+    const lost=await browser.newPage();lost.on('pageerror',e=>errors.push(e.message));await lost.setViewport({width:1440,height:900,deviceScaleFactor:1});await lost.evaluateOnNewDocument(virtualClock);await lost.evaluateOnNewDocument(tutorialSeen);
     await lost.goto(base+'?seed=3892833116&angel=off',{waitUntil:'networkidle0'});await lost.waitForSelector('#start:not([disabled])');await lost.click('#start');await lost.evaluate(()=>advanceFrames(60));
     const contextCheck=await lost.evaluate(async()=>{
       const game=(await import('./app/main.mjs')).inspectGame,canvas=document.querySelector('#world'),gl=canvas.getContext('webgl2'),extension=gl.getExtension('WEBGL_lose_context');
@@ -246,18 +249,19 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       return {state:during.state,distance:during.distance,still:game().distance===during.distance,errorHidden:document.querySelector('#error').hidden};
     });
     assert.deepEqual([contextCheck.state,contextCheck.still,contextCheck.errorHidden],['paused',true,true]);
+    // P starts the 3-2-1 (108 frames) before the run goes on (phase 4 part 2).
     await lost.keyboard.press('p');
     const afterRestore=await lost.evaluate(async()=>{
       // Pixels are read in the same task as the render: the drawing buffer is cleared once composited.
       // Since phase 2 the canvas has device resolution: the probe covers the middle half of the frame.
-      const game=(await import('./app/main.mjs')).inspectGame;advanceFrames(20);const run=game(),gl=document.querySelector('#world').getContext('webgl2'),size=Math.floor(Math.min(gl.drawingBufferWidth,gl.drawingBufferHeight)/2),pixels=new Uint8Array(size*size*4);
+      const game=(await import('./app/main.mjs')).inspectGame;advanceFrames(130);const run=game(),gl=document.querySelector('#world').getContext('webgl2'),size=Math.floor(Math.min(gl.drawingBufferWidth,gl.drawingBufferHeight)/2),pixels=new Uint8Array(size*size*4);
       gl.readPixels(Math.floor((gl.drawingBufferWidth-size)/2),Math.floor((gl.drawingBufferHeight-size)/2),size,size,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
       const colors=new Set();for(let i=0;i<pixels.length;i+=4)colors.add(pixels[i]<<16|pixels[i+1]<<8|pixels[i+2]);
       return {state:run.state,distance:run.distance,calls:run.renderCalls,colors:colors.size,lost:gl.isContextLost()};
     });
     assert.ok(['playing','crashing'].includes(afterRestore.state),afterRestore.state);assert.ok(afterRestore.distance>contextCheck.distance);assert.equal(afterRestore.lost,false);
     assert.ok(afterRestore.calls>0&&afterRestore.colors>3,JSON.stringify(afterRestore));await lost.close();checks.push('context loss pauses, restore renders and plays on');
-    const reduced=await browser.newPage();await reduced.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await reduced.evaluateOnNewDocument(virtualClock);
+    const reduced=await browser.newPage();await reduced.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await reduced.evaluateOnNewDocument(virtualClock);await reduced.evaluateOnNewDocument(tutorialSeen);
     await reduced.evaluateOnNewDocument(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('Storage blocked');}}));
     await reduced.goto(base+'?angel=off',{waitUntil:'networkidle0'});await reduced.waitForSelector('#start:not([disabled])');await reduced.click('#start');await reduced.evaluate(()=>advanceFrames(240));
     assert.equal(await reduced.$eval('#error',e=>e.hidden),true);

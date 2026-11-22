@@ -1,11 +1,12 @@
-// Keyboard: game actions from the rebindable table while playing, pause, start from the intro,
-// restart after a crash, focus traps of help, pause and result card. Form fields keep every key
-// (the name field only reacts when focused).
+// Keyboard: game actions from the rebindable table while playing (and during the 3-2-1, so a key
+// can be held into the run), pause, start from the intro, restart after a crash, focus traps of the
+// dialogs, pause and result card. Form fields keep every key (the name field only when focused).
 import { $ } from "../app/dom.mjs";
 import { safeStorage, session } from "../app/session.mjs";
-import { afterCrashInput, pause, resume, start } from "../app/states.mjs";
+import { counting, togglePause } from "../app/pause-flow.mjs";
+import { afterCrashInput, start } from "../app/states.mjs";
+import { handleDialogKey } from "../ui/dialogs.mjs";
 import { cycleFocus } from "../ui/focus-trap.mjs";
-import { handleHelpKey } from "../ui/menus.mjs";
 import { PAUSE_KEYS, RESTART_KEYS, SCROLL_KEYS } from "./actions.mjs";
 import { angelKey } from "./angel-input.mjs";
 import {
@@ -25,19 +26,18 @@ function onKeyDown(event) {
     event.preventDefault();
     return;
   }
-  if (session.state === "playing" && action) {
+  if ((session.state === "playing" || counting()) && action) {
     event.preventDefault();
     if (!event.repeat) holdKey(event.code, action);
     return;
   }
-  if (handleHelpKey(event)) return;
+  if (handleDialogKey(event)) return;
   // Pause and result card keep Tab inside (spec 10: dialogs work with the keyboard).
   if (session.state === "paused" && cycleFocus(event, $("pause-panel"))) return;
   if (session.state === "over" && cycleFocus(event, $("end"))) return;
   if (event.repeat) return;
   if (PAUSE_KEYS.includes(event.code)) {
-    if (["playing", "angel"].includes(session.state)) pause();
-    else resume();
+    togglePause();
     return;
   }
   if (

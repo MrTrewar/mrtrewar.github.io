@@ -1,5 +1,7 @@
 // Run lifecycle: intro → playing ⇄ paused → crashing → over, plus the error state. With the angel
-// section (spec 16): crashing → angel ⇄ paused → over, the card shows the summed score.
+// section (spec 16): crashing → angel ⇄ paused → over, the card shows the summed score. The
+// tutorial (app/tutorial-flow.mjs): playing → crashing → playing (lesson again) → finished.
+// Pause and the 3-2-1: app/pause-flow.mjs.
 import {
   completeChallenges,
   dailyCourse,
@@ -12,8 +14,8 @@ import {
   CRASH_DURATION,
   RESTART_AFTER,
 } from "../crash-sequence.mjs";
-import { clearAngelInput } from "../input/angel-input.mjs";
 import { clearHeld } from "../input/held-actions.mjs";
+import { tempoScaleOf } from "../meta/settings.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
@@ -33,6 +35,7 @@ import {
 import { afterCrashKey } from "../angel/transition.mjs";
 import { renderAngelResult } from "../ui/angel-card.mjs";
 import { resetRiderTags } from "../ui/rider-tags.mjs";
+import { showLesson, showTutorialUi } from "../ui/tutorial.mjs";
 import {
   angelEnabled,
   angelStep,
@@ -41,10 +44,20 @@ import {
   teardownAngel,
 } from "./angel-flow.mjs";
 import { $ } from "./dom.mjs";
+import { buzz } from "./haptics.mjs";
+import { dropCountdown } from "./pause-flow.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { onJuiceEvent } from "./juice.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
-import { settings } from "./settings.mjs";
+import { settings, storedSettings } from "./settings.mjs";
+import {
+  beginTutorial,
+  endTutorial,
+  onTutorialEvent,
+  retryNow,
+  tutorialPending,
+  tutorialRun,
+} from "./tutorial-flow.mjs";
 
 const RUN_PANELS = ["end", "hud", "pause-panel", "touch-controls", "rider-tags"];
 
@@ -66,15 +79,24 @@ export function resetRun() {
   resetHud();
   document.body.dataset.level = "jungle";
   updatePalette(0, true);
-  session.runDaily = session.mode === "daily" ? dailyCourse() : null;
+  // The tutorial has its own fixed course; assist runs keep away from the daily ghost.
+  const tutorial = tutorialRun();
+  const assist = storedSettings().assist;
+  session.runDaily =
+    !tutorial && session.mode === "daily" ? dailyCourse() : null;
   session.run = new Run(
-    session.runDaily?.seed ?? seedFromQuery(location.search) ?? randomRunSeed(),
+    tutorial?.seed ??
+      session.runDaily?.seed ??
+      seedFromQuery(location.search) ??
+      randomRunSeed(),
     onEvent,
+    tutorial?.options ?? { tempoScale: tempoScaleOf(storedSettings()) },
   );
   session.recorder = new ReplayRecorder(session.run);
-  session.ghostData = session.runDaily
-    ? safeStorage((storage) => readGhost(storage, session.runDaily.day))
-    : null;
+  session.ghostData =
+    session.runDaily && !assist
+      ? safeStorage((storage) => readGhost(storage, session.runDaily.day))
+      : null;
   session.ghostCursor = 0;
   session.replayFrames = [[0, 0, 0, 0]];
   session.nextReplayTime = 0.1;
@@ -105,12 +127,17 @@ export const crashAge = () =>
 export const canRestart = () =>
   session.state === "over" ||
   (session.state === "crashing" &&
+    !session.tutorial &&
     !angelEnabled() &&
     crashAge() >= RESTART_AFTER);
 
 // Space, Enter or a tap after a crash: skip the angel section, or start the next run.
 export function afterCrashInput() {
   if (session.crashAt === null) return;
+  if (session.tutorial) {
+    retryNow();
+    return;
+  }
   const step =
     session.state === "over"
       ? "card"
@@ -123,8 +150,11 @@ export function afterCrashInput() {
 }
 
 export function showIntro() {
-  if (session.state !== "paused" && !canRestart()) return;
+  const allowed = ["paused", "finished"].includes(session.state) || canRestart();
+  if (!allowed) return;
   clearHeld();
+  dropCountdown();
+  endTutorial();
   session.state = "intro";
   session.runDaily = null;
   resetRun();
@@ -136,46 +166,37 @@ export function showIntro() {
   renderProgress();
 }
 
-export function start() {
-  const allowed =
-    ["intro", "over", "paused"].includes(session.state) || canRestart();
-  if (!allowed) return;
+// A new run without the state checks of start(): the tutorial restarts its lesson from a fall.
+export function launchRun() {
   resetRun();
   session.state = "playing";
   session.crashAt = null;
+  dropCountdown();
   updateCamera(0, true);
   for (const id of ["intro", "end", "pause-panel"]) $(id).hidden = true;
   for (const id of ["hud", "touch-controls"]) $(id).hidden = false;
   $("pause").disabled = false;
   $("pause").textContent = t("toolbar.pauseRunning");
   document.body.classList.add("playing");
-  offerLandscapeHint(safeStorage((storage) => storage), session.visualTime);
+  const { tutorial } = session;
+  showTutorialUi(Boolean(tutorial));
+  if (tutorial) showLesson(tutorial.lesson, tutorial.notice);
+  // The landscape hint waits for the first real run (in the tutorial the dock shows the lesson).
+  else offerLandscapeHint(safeStorage((storage) => storage), session.visualTime);
+  // Sound switched on in an earlier visit starts with this gesture.
+  if (storedSettings().sound && !audio.enabled) audio.enable(true);
   document.activeElement?.blur();
   audio.hit("jump");
 }
 
-export function pause() {
-  if (session.state !== "playing" && session.state !== "angel") return;
-  session.pausedFrom = session.state;
-  clearHeld();
-  clearAngelInput();
-  audio.silence();
-  session.state = "paused";
-  session.accumulator = 0;
-  $("pause-panel").hidden = false;
-  $("touch-controls").hidden = true;
-  updateHud();
-  $("resume").focus({ preventScroll: true });
-}
-
-export function resume() {
-  if (session.state !== "paused") return;
-  session.state = session.pausedFrom || "playing";
-  session.lastTime = performance.now();
-  session.accumulator = 0;
-  $("pause-panel").hidden = true;
-  $("touch-controls").hidden = session.state === "angel";
-  document.activeElement?.blur();
+// From the start screen the first run of a browser is the tutorial (spec 10).
+export function start() {
+  const allowed =
+    ["intro", "over", "paused"].includes(session.state) || canRestart();
+  if (!allowed) return;
+  if (session.state === "intro" && !session.tutorial && tutorialPending())
+    beginTutorial(0);
+  launchRun();
 }
 
 // Books the skate part at the crash: progress and daily ghost (skate points); the card stays hidden.
@@ -187,7 +208,8 @@ function bookSkate() {
     saveProgress(storage, session.progress);
     return true;
   }, false);
-  const ghostSaved = session.runDaily
+  const ghostSaved =
+    session.runDaily && session.run.tempoScale === 1
     ? safeStorage(
         (storage) =>
           saveGhost(
@@ -235,7 +257,8 @@ function finishAngel(result) {
 // Crash timeline, called every frame: card slides in at 0.15 s, the run is over at 0.9 s.
 export function updateCrash() {
   const age = crashAge();
-  if (age === null || session.state !== "crashing" || angelEnabled()) return;
+  const waiting = session.state !== "crashing" || session.tutorial;
+  if (age === null || waiting || angelEnabled()) return;
   if (age >= CARD_AFTER && $("end").hidden) $("end").hidden = false;
   if (age >= CRASH_DURATION) session.state = "over";
 }
@@ -249,10 +272,13 @@ function onCrash() {
   view.effects.crash(run.y, 0);
   session.lastBlastSound = 1;
   audio.hit("crash");
+  buzz("crash");
   $("touch-controls").hidden = true;
   $("pause").disabled = true;
   // Keys go to the game, not to a focused button: Space and Enter restart from 0.4 s.
   document.activeElement?.blur();
+  // A fall in the tutorial restarts the lesson (app/tutorial-flow.mjs): no card, nothing booked.
+  if (session.tutorial) return;
   const skate = bookSkate();
   if (angelEnabled()) beginAngel(skate, finishAngel);
   else showResult(skate);
@@ -261,5 +287,7 @@ function onCrash() {
 export function onEvent(event) {
   onRunEvent(event);
   onJuiceEvent(event);
+  onTutorialEvent(event);
+  if (event.type === "land" && event.landing?.quality === "bail") buzz("bail");
   if (event.type === "crash") onCrash();
 }

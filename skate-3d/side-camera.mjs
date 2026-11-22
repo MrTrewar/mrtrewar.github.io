@@ -2,13 +2,15 @@
 // appears at 0.5 + center / width of the screen width.
 
 // Look-ahead instead of zoom: the rider sits at 30 % of the width at the base tempo and moves to
-// 22 % as the tempo rises. Tempo here is the cruise tempo (stage base × flow factor), without push,
-// brake or bail, so the frame does not twitch with every push.
+// 15 % as the tempo rises. Tempo here is the cruise tempo (stage base × flow factor), without push,
+// brake or bail, so the frame does not twitch with every push. Since gate C (2026-11-22) the range
+// follows the faster tempo: 13 m/s (first stage) to 20.9 m/s (top stage at Fire); 22 % → 15 %
+// because free jumps at Fire needed it for 0.8 s preview (tools/lab/camera-variants.mjs).
 export const ANCHOR = Object.freeze({
   slow: 0.3,
-  fast: 0.22,
-  slowTempo: 9.5,
-  fastTempo: 18,
+  fast: 0.15,
+  slowTempo: 13,
+  fastTempo: 20.9,
 });
 
 // Vertical: the camera eases to the resting height of the last landing and snaps onto it.

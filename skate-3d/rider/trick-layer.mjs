@@ -3,6 +3,7 @@
 // legs). Turns move in quarter steps, the landing bounce on the 12-step clock of the clips.
 import * as THREE from "three";
 
+import { PUSH } from "../sim/constants.mjs";
 import { quantize, squash } from "./clip-state.mjs";
 import { BOARD_CENTER, PIVOT, rig } from "./rig.mjs";
 import { NEUTRAL_POSE, airPose } from "./trick-state-pose.mjs";
@@ -65,6 +66,8 @@ export function applyTrickLayer(clips, pose, run, state) {
 // Lean in the screen plane: forward while pushing, back while braking (push 0.85..1.15).
 export function leanAngle(run, state) {
   if (!run || state === "intro" || run.rail !== null) return 0;
-  const lean = clamp01(Math.abs(run.push - 1) / 0.15);
+  // Full lean at the end of the push or brake range (since gate C ×1.45 / ×0.5).
+  const range = run.push >= 1 ? PUSH.max - 1 : 1 - PUSH.min;
+  const lean = clamp01(Math.abs(run.push - 1) / range);
   return lean * -Math.sign(run.push - 1) * 0.12;
 }

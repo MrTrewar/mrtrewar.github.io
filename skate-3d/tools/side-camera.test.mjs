@@ -10,11 +10,13 @@ import {
   riderAnchor,
   sideCameraCenter,
 } from "../side-camera.mjs";
-import { PHYSICS, PUSH, TEMPO } from "../sim/constants.mjs";
+import { PHYSICS, TEMPO } from "../sim/constants.mjs";
+import { COURSE } from "../sim/generator.mjs";
+import { pushGap } from "../sim/obstacles.mjs";
 import { airtime } from "../sim/physics.mjs";
 
 // Phase 1 replaced the speed-dependent zoom with a fixed zoom per device (spec section 5).
-// Phase 3 part 2: the rider moves from 30 to 22 percent with the tempo (look-ahead instead of
+// Phase 3 part 2: the rider moves from 30 to 22 percent (15 since gate C) with the tempo (look-ahead instead of
 // zoom); the follow band of the free offset is gone with ride-v5 (the rider is always at 0).
 const VIEW_WIDTHS = [24.375, 30, 36, 39.5, 45];
 const screenShare = (center, width) => 0.5 + center / width;
@@ -30,9 +32,10 @@ test("at the start tempo the rider sits at 30 percent of the screen width", () =
   }
 });
 
-test("at top tempo the rider sits at 22 percent of the screen width", () => {
+// Gate C (2026-11-22): 22 → 15 percent, so free jumps at Fire keep 0.8 s preview at the new tempo.
+test("at top tempo the rider sits at 15 percent of the screen width", () => {
   assert.equal(riderAnchor(TOP_TEMPO), ANCHOR.fast);
-  assert.equal(riderAnchor(ANCHOR.fastTempo), 0.22);
+  assert.equal(riderAnchor(ANCHOR.fastTempo), 0.15);
 });
 
 test("a faster tempo never moves the rider to the right", () => {
@@ -45,9 +48,12 @@ test("a faster tempo never moves the rider to the right", () => {
   }
 });
 
-test("at top tempo a full jump with pushing fits into the forward view of every landscape device", () => {
-  const jump = TOP_TEMPO * PUSH.max * airtime(0);
-  assert.ok(jump > 20, String(jump));
+// Gate C (2026-11-22): a pushed jump at Fire (×1.45) flies about 32 units and no longer fits the
+// fixed zoom of 34–46 units; what must be in view at the take-off is the near edge of the push
+// target (the longest gap of the course) plus a unit of its surface.
+test("at top tempo the near edge of the longest push gap is in view at the take-off on every landscape device", () => {
+  const gap = pushGap(TEMPO.stageMax, -COURSE.heightStep / 2) + 1;
+  assert.ok(gap > 20, String(gap));
   const screens = [
     [1440, 900, 1],
     [1440, 900, 2],
@@ -61,8 +67,8 @@ test("at top tempo a full jump with pushing fits into the forward view of every 
     const { unitsWide } = chooseGrid({ cssWidth, cssHeight, devicePixelRatio });
     const ahead = forwardView(unitsWide, TOP_TEMPO);
     assert.ok(
-      ahead >= jump,
-      `${cssWidth}×${cssHeight}@${devicePixelRatio}: ${ahead} < ${jump}`,
+      ahead >= gap,
+      `${cssWidth}×${cssHeight}@${devicePixelRatio}: ${ahead} < ${gap}`,
     );
   }
 });

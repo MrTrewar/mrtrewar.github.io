@@ -14,13 +14,7 @@ import {
   startGrind,
   tickGrind,
 } from "./run-events.mjs";
-import {
-  approach,
-  bailFactor,
-  baseTarget,
-  nextPush,
-  stageAt,
-} from "./physics.mjs";
+import { stageAt } from "./physics.mjs";
 import {
   comboValue,
   holdRing,
@@ -28,6 +22,7 @@ import {
   startRing,
   tickRing,
 } from "./scoring.mjs";
+import { holdLaunchTempo, updateTempo } from "./tempo.mjs";
 import { newAir, updateTricks } from "./tricks.mjs";
 
 const LONG_AGO = 1e9;
@@ -41,8 +36,10 @@ export class Run {
     this.time = this.distance = this.y = this.vy = 0;
     this.base = TEMPO.rampFrom;
     this.flowFactor = TEMPO.flowFactors[0];
-    this.push = this.launchPush = 1;
-    this.speed = this.launchBase = this.base;
+    this.push = this.launchBail = 1;
+    this.launchAxis = 0;
+    this.boost = 0;
+    this.speed = this.launchTempo = this.base;
     this.sinceBail = LONG_AGO;
     this.held = Object.fromEntries(ACTIONS.map((action) => [action, false]));
     this.pressed = {};
@@ -144,39 +141,12 @@ export class Run {
     return this.entities.find((entity) => entity.id === id) || null;
   }
 
-  groundBase() {
-    const grind = this.rail !== null ? TEMPO.grindFactor : 1;
-    return this.base * this.flowFactor * bailFactor(this.sinceBail) * grind;
-  }
-
   updateTempo(dt) {
-    this.base = approach(
-      this.base,
-      baseTarget(this.time, this.distance),
-      TEMPO.baseRate * dt,
-    );
-    const flowTarget = TEMPO.flowFactors[flowStage(this.flow)];
-    this.flowFactor = approach(
-      this.flowFactor,
-      flowTarget,
-      TEMPO.flowRate * dt,
-    );
-    this.sinceBail += dt;
-    this.push = nextPush(
-      this.push,
-      this.axis,
-      this.airborne,
-      this.launchPush,
-      dt,
-    );
-    const base = this.airborne ? this.launchBase : this.groundBase();
-    this.speed = base * this.push;
-    this.distance += this.speed * dt;
+    updateTempo(this, dt);
   }
 
   launch(jumpHeld) {
-    this.launchBase = this.groundBase();
-    this.launchPush = this.push;
+    holdLaunchTempo(this);
     this.air = newAir({
       jumpHeld,
       special: specialActive(this.flow),

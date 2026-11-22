@@ -86,6 +86,8 @@ function runFacts() {
     distance: run?.distance,
     speed: run?.speed,
     push: run?.push,
+    boost: run?.boost,
+    sinceBail: run?.sinceBail,
     axis: run?.axis,
     y: run?.y,
     vy: run?.vy,
@@ -111,7 +113,7 @@ function runFacts() {
     ...trickFacts(run),
     surfaces:
       run?.entities.map(
-        ({ id, type, y, at, width, length, optional, route, motif }) => ({
+        ({ id, type, y, at, width, length, optional, route, motif, demand, cue }) => ({
           id,
           type,
           y,
@@ -121,6 +123,8 @@ function runFacts() {
           optional,
           route,
           motif,
+          demand,
+          cue,
         }),
       ) || [],
   };

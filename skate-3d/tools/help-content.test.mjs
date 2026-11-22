@@ -6,6 +6,7 @@ import test from "node:test";
 
 import { STRINGS } from "../i18n/strings.de.mjs";
 import {
+  BOOST,
   COMBO,
   FLOW,
   GRIND,
@@ -27,6 +28,8 @@ test("help states the ride-v5 controls and timing", () => {
   for (const key of ["D / Pfeil rechts", "A / Pfeil links", "SPACE", "W / Pfeil hoch", "S / Pfeil runter"])
     assert.ok(help.includes(key), key);
   assert.ok(help.includes(`bis ${percent(PUSH.max)} über`));
+  assert.ok(help.includes(`bis ${percent(PUSH.min)} unter`));
+  assert.ok(help.includes(`${decimal(PUSH.airSeconds)} Sekunden nach dem Absprung`));
   assert.ok(help.includes(`${decimal(TRICK.grabPointsFrom)} Sekunden`));
   assert.ok(help.includes(`letzten ${decimal(LANDING.perfectRelease)} Sekunden`));
   assert.ok(help.includes(`${decimal(COMBO.ringSeconds.toFixed(1))} Sekunden nach einer Landung`));
@@ -35,11 +38,17 @@ test("help states the ride-v5 controls and timing", () => {
   assert.ok(help.includes(`${GRIND.entryPoints} Punkte zum Einstieg und ${GRIND.pointsPerSecond} pro Sekunde`));
   assert.ok(help.includes(`Alle ${TEMPO.stageLength} Meter`));
   assert.ok(help.includes(`von ${Math.round(TEMPO.stageBase * 3.6)} bis ${Math.round(TEMPO.stageMax * 3.6)} km/h`));
+  const flowShares = TEMPO.flowFactors.slice(1).map((factor) => Math.round((factor - 1) * 100));
+  assert.ok(help.includes(`FLOW und FIRE legen ${flowShares.join(" und ")} % drauf`));
+  const share = (value) => `${Math.round(value * 100)} %`;
+  assert.ok(help.includes(`PERFECT ${share(BOOST.perfect)}, sauber ${share(BOOST.clean)}, SKETCHY ${share(BOOST.sketchy)}, höchstens ${share(BOOST.max)}`));
+  assert.ok(help.includes(`um ${FLOW.decayPerSecond} pro Sekunde`));
   assert.ok(help.includes("R startet niemals neu"));
 });
 
-test("help explains precision targets, cosmetics and local-only progress", () => {
-  for (const text of ["Gelbe Streifen", "Kurzes Ziel", "Weiter Transfer", "innerhalb eines einzigen Runs", "Freischaltung erfolgt am Run-Ende", "rein kosmetisch", "gleiche Sprungweite", "Kein globales Leaderboard"]) {
+// Gate C (2026-11-22): "Weiter Transfer" became "Push-Lücke" (orange arrows); "Bremssteine" is new.
+test("help explains push gaps, brake stones, precision targets, cosmetics and local-only progress", () => {
+  for (const text of ["Gelbe Streifen", "Kurzes Ziel", "Push-Lücke", "Orange Pfeile", "Bremssteine", "Blaue Steine", "innerhalb eines einzigen Runs", "Freischaltung erfolgt am Run-Ende", "rein kosmetisch", "gleiche Sprungweite", "Kein globales Leaderboard"]) {
     assert.ok(help.includes(text), text);
   }
   assert.match(helpMarkup, /id="deck-status"[^>]+role="status"/);

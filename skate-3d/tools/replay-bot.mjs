@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { FIXED_STEP } from "../sim/constants.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
 import { Run } from "../sim/run.mjs";
-import { planJump } from "./course-driver.mjs";
+import { drive } from "./course-driver.mjs";
 
 export const GOLDEN = Object.freeze({
   seed: 3892833116,
@@ -16,7 +16,8 @@ export const GOLDEN = Object.freeze({
 // Grab release tick by flight: early (clean), just before touchdown (sketchy), never (bail).
 const GRAB_END = Object.freeze({ 2: 30, 6: 58, 10: 200 });
 
-// A bot that jumps by geometry, pushes now and then and holds flip, grab or spin in turns.
+// A bot that jumps by geometry, pushes and brakes where the markings ask (since gate C) and holds
+// flip, grab or spin in turns.
 export function recordBotRun(seed, ticks) {
   const run = new Run(seed);
   const recorder = new ReplayRecorder(run);
@@ -24,14 +25,13 @@ export function recordBotRun(seed, ticks) {
   let airTicks = 0;
   for (let tick = 0; tick < ticks && !run.dead; tick++) {
     const grounded = run.support !== null;
+    const driven = drive(run, flights % 3 === 0);
     recorder.setAction(
       "jump",
-      grounded
-        ? Boolean(planJump(run, flights % 3 === 0)?.jump)
-        : flights % 4 === 1 && airTicks < 40,
+      grounded ? driven.jump : flights % 4 === 1 && airTicks < 40,
     );
-    recorder.setAction("push", grounded && tick % 300 < 30);
-    recorder.setAction("brake", grounded && tick % 420 > 400);
+    recorder.setAction("push", driven.axis > 0);
+    recorder.setAction("brake", driven.axis < 0);
     if (grounded) airTicks = 0;
     else {
       if (airTicks === 0) flights++;

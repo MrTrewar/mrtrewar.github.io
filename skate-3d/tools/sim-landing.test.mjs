@@ -15,12 +15,16 @@ import {
 } from "./sim-helpers.mjs";
 
 const FLIGHT_TICKS = 63;
+// Since gate C the bar decays every tick, also below 34 (it fell only above 34 before).
+const decayed = (ticks) => (FLOW.decayPerSecond * ticks) / 60;
+const near = (actual, expected) =>
+  assert.ok(Math.abs(actual - expected) < 0.1, `${actual} ≠ ${expected}`);
 
 test("a jump without a trick is not judged", () => {
   const run = emptyRun();
   run.flow.value = 20;
   assert.equal(jumpAndLand(run), null);
-  assert.equal(run.flow.value, 20);
+  near(run.flow.value, 20 - decayed(FLIGHT_TICKS + 1));
   assert.equal(run.stats.lands, 0);
 });
 
@@ -28,7 +32,7 @@ test("CLEAN: every component safe, points count and flow +10", () => {
   const run = emptyRun();
   const landing = jumpAndLand(run, holdBetween("flip", 1, 1));
   assert.equal(landing.quality, "clean");
-  assert.equal(run.flow.value, FLOW.clean);
+  near(run.flow.value, FLOW.clean - decayed(1));
   assert.equal(run.combo.links, 1);
   assert.equal(run.pending, 100);
 });
@@ -37,7 +41,7 @@ test("PERFECT: the last trick key released in the last 0.2 s before touchdown", 
   const grab = emptyRun();
   const landing = jumpAndLand(grab, holdBetween("grab", 1, FLIGHT_TICKS - 10));
   assert.equal(landing.quality, "perfect");
-  assert.equal(grab.flow.value, FLOW.perfect);
+  near(grab.flow.value, FLOW.perfect - decayed(1));
   assert.equal(
     landing.points,
     Math.round((150 * (FLIGHT_TICKS - 10)) / 60) * 1.5,
@@ -58,7 +62,7 @@ test("SKETCHY: a grab released too late halves the points and adds no link", () 
   assert.equal(landing.quality, "sketchy");
   assert.equal(run.combo.links, 0);
   assert.ok(run.combo.base > 0);
-  assert.equal(run.flow.value, 30 + FLOW.sketchy);
+  near(run.flow.value, 30 - decayed(FLIGHT_TICKS + 1) + FLOW.sketchy);
 });
 
 test("SKETCHY and BAIL by the angle of one or two components", () => {
@@ -93,8 +97,8 @@ test("BAIL: still holding at touchdown slows the run but never kills", () => {
   assert.equal(run.dead, false);
   assert.equal(run.combo.links, 0);
   assert.equal(run.lostCombo, 100);
-  // 1.05 s of decay above the Flow mark, then the bail.
-  assert.ok(Math.abs(run.flow.value - (60 - 2.5 * 1.05 + FLOW.bail)) < 0.05);
+  // 1.05 s of decay (since gate C 5 per second over the whole bar), then the bail.
+  near(run.flow.value, 60 - decayed(FLIGHT_TICKS + 1) + FLOW.bail);
   step(run, 1);
   assert.ok(
     Math.abs(run.speed / (run.base * run.flowFactor) - TEMPO.bailFactor) < 1e-9,

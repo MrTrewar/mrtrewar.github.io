@@ -68,10 +68,10 @@ test("banking at least three links fills the flow bar by 12", () => {
   assert.equal(run.combo.links, 3);
   const before = run.flow.value;
   seconds(run, 1.1);
-  // Below the Flow mark nothing decays; after the bank (above 34) a few ticks of decay follow.
-  assert.ok(before < 34);
+  // Since gate C the bar decays everywhere (5 per second): the 1.1 s cost 5.5 next to the bonus.
   const gained = run.flow.value - before;
-  assert.ok(gained > FLOW.bankBonus - 0.5 && gained <= FLOW.bankBonus, `${gained}`);
+  const expected = FLOW.bankBonus - FLOW.decayPerSecond * 1.1;
+  assert.ok(Math.abs(gained - expected) < 0.2, `${gained} ≠ ${expected}`);
 });
 
 test("distance gives one point per metre", () => {
@@ -80,13 +80,19 @@ test("distance gives one point per metre", () => {
   assert.equal(run.score, Math.floor(run.distance));
 });
 
-test("flow decays only above 34 and has stages at 34 and 67", () => {
+// Until gate C the bar only fell to 34, so a rider stayed at Flow without tricks; now it empties.
+test("flow decays by 5 per second down to 0 and has stages at 34 and 67", () => {
   const flow = newFlow();
   addFlow(flow, 50);
   assert.equal(flowStage(flow), 1);
+  for (let index = 0; index < 60; index++) tickFlow(flow, 1 / 60);
+  assert.ok(Math.abs(flow.value - (50 - FLOW.decayPerSecond)) < 1e-9);
   for (let index = 0; index < 600; index++) tickFlow(flow, 1 / 60);
-  assert.equal(flow.value, FLOW.flowAt);
+  assert.equal(flow.value, 0);
+  assert.equal(flowStage(flow), 0);
   addFlow(flow, 40);
+  assert.equal(flowStage(flow), 1);
+  addFlow(flow, 30);
   assert.equal(flowStage(flow), 2);
   addFlow(flow, -80);
   assert.equal(flowStage(flow), 0);

@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PUSH } from "../sim/constants.mjs";
 import { addTrick } from "../sim/scoring.mjs";
 import {
   emptyRun,
@@ -68,7 +69,8 @@ test("trick input changes neither the course nor the flight path", () => {
 });
 
 // ride-v4 corrected the range in the air with A/D; ride-v5 sets it before the take-off.
-test("pushing before the take-off flies about a third further than braking", () => {
+// Gate C: push and brake span 0.5…1.45 instead of 0.85…1.15, so the ratio is about 2.9 instead of 1.35.
+test("pushing before the take-off flies almost three times as far as braking", () => {
   const range = (action) => {
     const run = emptyRun({ length: 200 });
     run.setAction(action, true);
@@ -78,5 +80,5 @@ test("pushing before the take-off flies about a third further than braking", () 
     return run.distance - takeoff;
   };
   const ratio = range("push") / range("brake");
-  assert.ok(ratio > 1.3 && ratio < 1.4, String(ratio));
+  assert.ok(Math.abs(ratio - PUSH.max / PUSH.min) < 0.02, String(ratio));
 });

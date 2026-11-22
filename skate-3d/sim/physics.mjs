@@ -1,5 +1,5 @@
 // Tempo, push/brake with inertia and the jump arc. Pure functions over plain numbers.
-import { PHYSICS, PUSH, TEMPO } from "./constants.mjs";
+import { BOOST, PHYSICS, PUSH, TEMPO } from "./constants.mjs";
 
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -39,18 +39,25 @@ export function expectedBase(distance) {
   return Math.min(stageBase(stageAt(distance)), speed);
 }
 
-// Push factor with inertia: on the ground the full range, in the air ±airRange around take-off.
-export function nextPush(push, axis, airborne, launchPush, dt) {
-  const low = airborne
-    ? Math.max(PUSH.min, launchPush - PUSH.airRange)
-    : PUSH.min;
-  const high = airborne
-    ? Math.min(PUSH.max, launchPush + PUSH.airRange)
-    : PUSH.max;
-  const rest = airborne ? launchPush : 1;
-  const target = axis > 0 ? high : axis < 0 ? low : rest;
-  return clamp(approach(push, target, PUSH.rate * dt), low, high);
+// Push factor with inertia. On the ground it follows the keys over the full range; in the air only
+// for PUSH.airSeconds after the take-off (a late push or brake still counts), then it stays.
+export function nextPush(push, axis, airTime, dt) {
+  if (airTime !== null && airTime >= PUSH.airSeconds) return push;
+  const target = axis > 0 ? PUSH.max : axis < 0 ? PUSH.min : 1;
+  return clamp(approach(push, target, PUSH.rate * dt), PUSH.min, PUSH.max);
 }
+
+// Trick boost after a tick: fades slowly, fast while braking.
+export const nextBoost = (boost, braking, dt) =>
+  approach(
+    boost,
+    0,
+    (braking ? BOOST.brakeDecayPerSecond : BOOST.decayPerSecond) * dt,
+  );
+
+// Push and bail together never slow the rider below TEMPO.minFactor of the tempo.
+export const pushAndBail = (push, bail) =>
+  Math.max(TEMPO.minFactor, push * bail);
 
 // Bail slowdown: bailFactor for bailSeconds, then a short linear recovery.
 export function bailFactor(sinceBail) {

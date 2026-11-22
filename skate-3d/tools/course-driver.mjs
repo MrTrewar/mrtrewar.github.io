@@ -1,10 +1,13 @@
-// QA only: plans the take-off from the visible geometry for ride-v5 (no push or brake input).
+// QA only: plans the take-off from the visible geometry for ride-v5 and, since gate C, the tempo
+// input the markings ask for (push gap: push, stones and brake targets: brake).
 // Works on a Run and on inspectGame() data (surfaces instead of entities).
-import { FIXED_STEP } from "../sim/constants.mjs";
+import { FIXED_STEP, PUSH, TEMPO } from "../sim/constants.mjs";
 import { airtime } from "../sim/physics.mjs";
 
 const nearEdge = (surface) => surface.at - surface.length / 2;
 const farEdge = (surface) => surface.at + surface.length / 2;
+// From a support this much higher than a push target the drop alone carries the rider.
+const PUSH_DROP = 1;
 
 export function nextTarget(run, wild = true) {
   const surfaces = run.entities || run.surfaces;
@@ -36,6 +39,39 @@ export function planJump(run, wild = true) {
     ? nearEdge(target) + Math.min(target.length * 0.2, run.speed * 0.2)
     : Math.min(target.at, nearEdge(target) + run.speed * 0.45);
   const lastChance = farEdge(support) - run.speed * FIXED_STEP * 2;
-  const jump = run.distance + travel >= aim || run.distance >= lastChance;
-  return { jump, target, airtime: flight, aim };
+  const late = run.distance >= lastChance;
+  const jump = run.distance + travel >= aim || late;
+  return { jump, late, target, airtime: flight, aim };
+}
+
+// Axis the markings ask for: +1 push, -1 brake, 0 none. In the air the axis of the take-off is
+// held while it still acts (PUSH.airSeconds), then released.
+// After a bail the rider pushes until the slowdown is gone (pushing shakes it off faster).
+export function planTempo(run, wild = true) {
+  if (run.support === null)
+    return run.air && run.air.time < PUSH.airSeconds ? run.axis : 0;
+  const plan = nextTarget(run, wild);
+  if (!plan || plan.target.optional) return 0;
+  const { support, target } = plan;
+  if (target.demand === "brake" || target.motif === "stone") return -1;
+  // Off the stones only after the brake target: the gap after it is sized for braking.
+  if (support.motif === "brake") return -1;
+  const bailing = run.sinceBail < TEMPO.bailSeconds + TEMPO.bailRecovery;
+  if (target.demand === "push" || bailing)
+    return support.y - target.y < PUSH_DROP ? 1 : 0;
+  return 0;
+}
+
+// One tick of a rider who follows the markings: the axis, and a jump only once push or brake has
+// settled (or at the last chance), so the arc is planned with the final tempo.
+export function drive(run, wild = true) {
+  const axis = planTempo(run, wild);
+  const plan = run.support === null ? null : planJump(run, wild);
+  const settled =
+    axis > 0
+      ? run.push >= PUSH.max - 1e-9
+      : axis < 0
+        ? run.push <= PUSH.min + 1e-9
+        : true;
+  return { axis, plan, jump: Boolean(plan?.jump && (settled || plan.late)) };
 }

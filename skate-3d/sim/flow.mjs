@@ -26,7 +26,8 @@ export function addFlow(flow, amount) {
   return true;
 }
 
-// Decay above the Flow mark and the SPECIAL clock. Returns true when SPECIAL just ended.
+// Decay (since gate C over the whole bar, so without tricks the rider falls back to Cruise) and
+// the SPECIAL clock. Returns true when SPECIAL just ended.
 export function tickFlow(flow, dt) {
   if (flow.special > 0) {
     flow.special = Math.max(0, flow.special - dt);
@@ -34,7 +35,6 @@ export function tickFlow(flow, dt) {
     flow.value = FLOW.afterSpecial;
     return true;
   }
-  if (flow.value > FLOW.flowAt)
-    flow.value = Math.max(FLOW.flowAt, flow.value - FLOW.decayPerSecond * dt);
+  flow.value = Math.max(0, flow.value - FLOW.decayPerSecond * dt);
   return false;
 }

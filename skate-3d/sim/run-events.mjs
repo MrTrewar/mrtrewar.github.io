@@ -11,6 +11,7 @@ import {
   isOpen,
   newCombo,
 } from "./scoring.mjs";
+import { boostLanding } from "./tempo.mjs";
 import { trickName } from "./trick-names.mjs";
 import { piecePoints, spinHalves, trickPieces } from "./tricks.mjs";
 
@@ -85,6 +86,7 @@ export function applyLanding(run, air, onRail) {
   if (switched && tricks.length) tricks.at(-1).base += TRICK.switchBonus;
   countLanding(run, quality, tricks);
   gainFlow(run, FLOW_BY_QUALITY[quality]);
+  boostLanding(run, quality);
   if (switched) run.stance ^= 1;
   if (quality === QUALITY.bail) {
     dropCombo(run);

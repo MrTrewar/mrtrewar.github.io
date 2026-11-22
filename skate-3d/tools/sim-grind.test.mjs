@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { GRIND, TEMPO } from "../sim/constants.mjs";
+import { FLOW, GRIND, TEMPO } from "../sim/constants.mjs";
 import {
   emptyRun,
   holdBetween,
@@ -62,11 +62,13 @@ test("a grind gives 100 points to enter and 70 per second, upper rails 1.5 times
   }
 });
 
-test("grinding fills the flow bar by 5 per second and adds 3 % tempo", () => {
+// Gate C: the bar now decays by 5 per second everywhere, so a grind adds 9 per second (was 5).
+test("grinding fills the flow bar faster than it decays and adds 3 % tempo", () => {
   const { run } = railRun();
   step(run, 1);
   seconds(run, 2);
-  assert.ok(Math.abs(run.flow.value - 10) < 0.2);
+  const net = (GRIND.flowPerSecond - FLOW.decayPerSecond) * 2;
+  assert.ok(Math.abs(run.flow.value - net) < 0.2, String(run.flow.value));
   assert.ok(
     Math.abs(run.speed / (run.base * run.flowFactor) - TEMPO.grindFactor) <
       1e-9,

@@ -9,11 +9,11 @@ export const HELP = {
   controls: [
     {
       term: ["D / Pfeil rechts", "Touch: →"],
-      text: "Pushen: halten beschleunigt bis 15 % über das Grundtempo, loslassen rollt zurück. In der Luft nur noch ±5 %. Auf einer Rail: Nosegrind. Mit Flip: Pop Shuvit, mit Grab: Nosegrab.",
+      text: "Pushen: halten beschleunigt in einer Viertelsekunde bis 45 % über das Grundtempo, loslassen rollt zurück. Wirkt noch 0,25 Sekunden nach dem Absprung. Auf einer Rail: Nosegrind. Mit Flip: Pop Shuvit, mit Grab: Nosegrab.",
     },
     {
       term: ["A / Pfeil links", "Touch: ←"],
-      text: "Bremsen: halten bremst bis 15 % unter das Grundtempo. Auf einer Rail: 5-0. Mit Flip: Heelflip, mit Grab: Melon.",
+      text: "Bremsen: halten bremst bis 50 % unter das Grundtempo und verbraucht den Trick-Schub. Auf einer Rail: 5-0. Mit Flip: Heelflip, mit Grab: Melon.",
     },
     {
       term: ["SPACE", "Touch: SPRUNG"],
@@ -43,12 +43,16 @@ export const HELP = {
   courseTitle: "02 / DIE STRECKE LESEN",
   course: [
     {
-      term: ["Kurzes Ziel"],
-      text: "Gelbe Streifen markieren kurze Plattformen. Früher abspringen oder vorher bremsen. Ein später Sprung kann über das Ziel hinausgehen.",
+      term: ["Push-Lücke"],
+      text: "Orange Pfeile am Ende einer Plattform: Die Lücke dahinter ist ohne Pushen zu weit. Vorher pushen halten und spät abspringen. Es gibt keinen unsichtbaren Boden.",
     },
     {
-      term: ["Weiter Transfer"],
-      text: "Später abspringen und vorher pushen. Nicht jede Lücke lässt sich mit demselben Timing springen. Es gibt keinen unsichtbaren Boden.",
+      term: ["Bremssteine"],
+      text: "Blaue Steine und ein kurzes blaues Ziel: Ungebremst fliegst du darüber. Vor dem ersten Stein bremsen halten und gebremst von Stein zu Stein springen.",
+    },
+    {
+      term: ["Kurzes Ziel"],
+      text: "Gelbe Streifen markieren kurze Plattformen ohne Pflicht-Eingabe. Früher abspringen; ein später Sprung geht über das Ziel hinaus.",
     },
     {
       term: ["Rails & Routen"],
@@ -56,11 +60,11 @@ export const HELP = {
     },
     {
       term: ["Tempo & Etappen"],
-      text: "Alle 520 Meter beginnt eine Etappe mit höherem Grundtempo, von 34 bis 58 km/h. FLOW und FIRE legen 12 und 25 % drauf. Die Lücken sind auf das mittlere Tempo gebaut.",
+      text: "Alle 520 Meter beginnt eine Etappe mit höherem Grundtempo, von 47 bis 68 km/h, und die Landeflächen werden kürzer. FLOW und FIRE legen 5 und 10 % drauf. Jeder gelandete Trick gibt Schub (PERFECT 8 %, sauber 5 %, SKETCHY 2 %, höchstens 8 %), der langsam abklingt; ohne Tricks fällst du aufs Grundtempo zurück.",
     },
     {
       term: ["Combo & Flow"],
-      text: "Jeder Trick und jeder Grind ist ein Glied, bis ×12. Wiederholte Tricks zählen weniger. 1,0 Sekunden nach einer Landung ohne neuen Trick wird die Combo gesichert. Saubere Landungen füllen die Flow-Leiste; voll gibt es 8 Sekunden SPECIAL mit Specials und doppelten Punkten.",
+      text: "Jeder Trick und jeder Grind ist ein Glied, bis ×12. Wiederholte Tricks zählen weniger. 1,0 Sekunden nach einer Landung ohne neuen Trick wird die Combo gesichert. Saubere Landungen füllen die Flow-Leiste, sie leert sich um 5 pro Sekunde; voll gibt es 8 Sekunden SPECIAL mit Specials und doppelten Punkten.",
     },
     {
       term: ["Drei Welten"],

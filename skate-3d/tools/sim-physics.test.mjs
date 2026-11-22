@@ -28,49 +28,54 @@ test("the rider has a world position and no screen offset", () => {
   near(run.distance - before, run.speed / 60, 1e-12);
 });
 
-test("a run rolls in from 7.5 to 9.5 m/s within the first 6 s", () => {
+// Gate C (2026-11-22) replaced the values: run-in 7.5 → 9.5 m/s in 6 s became 10 → 13 m/s in 2 s,
+// the stage step 1.1 became 1.5 up to 19 m/s, the flow factors 1.12/1.25 became 1.05/1.1 and
+// push/brake ±15 % at 0.9/s (air ±5 %) became 0.5…1.45 at 3.5/s, also early in the flight while
+// the key of the take-off stays held.
+test("a run rolls in from 10 to 13 m/s within the first 2 s", () => {
   const run = emptyRun();
-  near(run.speed, TEMPO.rampFrom, 0.02, "start");
-  seconds(run, 3);
-  near(run.speed, 8.5, 0.05, "halfway");
-  seconds(run, 3.1);
-  near(run.speed, 9.5, 0.01, "after the run-in");
+  near(run.speed, TEMPO.rampFrom, 0.06, "start");
+  seconds(run, 1);
+  near(run.speed, (TEMPO.rampFrom + TEMPO.stageBase) / 2, 0.06, "halfway");
+  seconds(run, 1.1);
+  near(run.speed, TEMPO.stageBase, 0.01, "after the run-in");
 });
 
-test("the base tempo grows per stage and caps at 16 m/s", () => {
+test("the base tempo grows by 1.5 m/s per stage and caps at 19 m/s", () => {
   assert.deepEqual(
-    [0, 1, 2, 5, 6, 9].map((stage) => Number(stageBase(stage).toFixed(2))),
-    [9.5, 10.6, 11.7, 15, 16, 16],
+    [0, 1, 2, 3, 4, 5, 9].map((stage) => Number(stageBase(stage).toFixed(2))),
+    [13, 14.5, 16, 17.5, 19, 19, 19],
   );
   const run = emptyRun();
-  seconds(run, 7);
-  run.distance = TEMPO.stageLength + 1;
-  seconds(run, 0.5);
-  assert.ok(run.speed > 9.5 && run.speed < 10.6, "eases instead of jumping");
   seconds(run, 3);
-  near(run.speed, 10.6, 0.01, "stage 2");
+  run.distance = TEMPO.stageLength + 1;
+  step(run, 6);
+  assert.ok(run.speed > 13 && run.speed < 14.5, "eases instead of jumping");
+  seconds(run, 2);
+  near(run.speed, 14.5, 0.01, "stage 2");
   assert.equal(run.stage, 1);
 });
 
-test("flow stages multiply the tempo up to 20 m/s at the top stage", () => {
+test("flow stages multiply the tempo by 1.05 and 1.1", () => {
   const run = emptyRun();
   run.time = 10;
-  run.base = 16;
+  run.base = TEMPO.stageMax;
   run.distance = TEMPO.stageLength * 7;
-  run.flow.value = 80;
-  seconds(run, 2);
-  near(run.speed, 20, 1e-9, "fire");
-  run.flow.value = 40;
-  seconds(run, 2);
-  near(run.speed, 16 * 1.12, 1e-9, "flow");
+  run.flow.value = 95;
+  seconds(run, 0.5);
+  near(run.speed, TEMPO.stageMax * 1.1, 1e-9, "fire");
+  run.flow.value = 60;
+  seconds(run, 0.5);
+  near(run.speed, TEMPO.stageMax * 1.05, 1e-9, "flow");
 });
 
-test("pushing and braking change the tempo with inertia, full range in 0.33 s", () => {
+test("pushing and braking span 0.5 to 1.45 of the tempo and react within 0.3 s", () => {
   const run = emptyRun();
-  seconds(run, 7);
+  seconds(run, 3);
   run.setAction("brake", true);
-  seconds(run, 0.5);
-  near(run.push, PUSH.min, 1e-9);
+  seconds(run, 0.2);
+  near(run.push, PUSH.min, 1e-9, "full brake after 0.2 s");
+  near(run.speed, run.base * PUSH.min, 1e-9);
   run.setAction("brake", false);
   run.setAction("push", true);
   let ticks = 0;
@@ -78,33 +83,61 @@ test("pushing and braking change the tempo with inertia, full range in 0.33 s", 
     step(run, 1);
     ticks++;
   }
-  near(ticks / 60, 0.33, 1.5 / 60, "brake to push");
+  near(ticks / 60, (PUSH.max - PUSH.min) / PUSH.rate, 1.5 / 60, "brake to push");
+  assert.ok(ticks / 60 <= 0.3);
   near(run.speed, run.base * PUSH.max, 1e-9);
-  step(run, 1);
-  assert.ok(run.push < PUSH.max + 1e-12);
   run.setAction("push", false);
-  seconds(run, 0.1);
+  step(run, 3);
   assert.ok(run.push > 1 && run.push < PUSH.max, "eases back, no snap");
   seconds(run, 0.2);
   near(run.push, 1, 1e-9, "back to neutral");
 });
 
-test("in the air the push factor moves only ±0.05 around the take-off value", () => {
+// Gate C: in the air only the key held through the take-off keeps acting, for 0.25 s; arrow keys
+// pressed in the air are trick modifiers (heelflip, pop shuvit, melon, nosegrab) and leave the tempo.
+test("a push held through the take-off keeps building for 0.25 s of flight, then the tempo stays", () => {
   const run = emptyRun();
-  seconds(run, 7);
+  seconds(run, 3);
   run.setAction("push", true);
-  seconds(run, 0.5);
+  step(run, 2);
   run.setAction("jump", true);
   step(run, 1);
   run.setAction("jump", false);
   assert.equal(run.support, null);
-  near(run.launchPush, PUSH.max, 1e-9);
-  run.setAction("push", false);
+  const atTakeoff = run.push;
+  assert.ok(atTakeoff < PUSH.max, String(atTakeoff));
+  seconds(run, 0.15);
+  near(run.push, PUSH.max, 1e-9, "the held push still builds");
+  seconds(run, 0.3);
+  near(run.push, PUSH.max, 1e-12);
+  near(run.speed, run.launchTempo * run.push, 1e-12);
+});
+
+test("an arrow key pressed only in the air does not change the tempo", () => {
+  for (const action of ["push", "brake"]) {
+    const run = emptyRun();
+    seconds(run, 3);
+    run.setAction("jump", true);
+    step(run, 1);
+    run.setAction("jump", false);
+    run.setAction(action, true);
+    seconds(run, 0.2);
+    near(run.push, 1, 1e-12, action);
+  }
+});
+
+test("releasing a held brake in the air keeps the braked tempo", () => {
+  const run = emptyRun();
+  seconds(run, 3);
   run.setAction("brake", true);
   seconds(run, 0.5);
-  near(run.push, PUSH.max - PUSH.airRange, 1e-9);
-  const airSpeed = run.speed;
-  near(airSpeed, run.launchBase * run.push, 1e-12);
+  run.setAction("jump", true);
+  step(run, 1);
+  run.setAction("jump", false);
+  run.setAction("brake", false);
+  const braked = run.push;
+  seconds(run, 0.2);
+  near(run.push, braked, 1e-12);
 });
 
 test("a full jump on the same height flies 1.05 s and rises 4.4 units", () => {
@@ -183,7 +216,24 @@ test("surfaces never catch a rider from underneath", () => {
 
 test("the generator expects the run-in tempo near the start", () => {
   near(expectedBase(0), TEMPO.rampFrom, 1e-9);
-  near(expectedBase(51), 9.5, 0.01);
-  near(expectedBase(600), 10.6, 1e-9);
+  near(expectedBase(23.1), 13, 0.01);
+  near(expectedBase(600), 14.5, 1e-9);
   assert.equal(new Run(5).speed, TEMPO.rampFrom);
+});
+
+test("a brake let go just before the take-off keeps its tempo through the flight", () => {
+  const run = emptyRun();
+  seconds(run, 3);
+  run.setAction("brake", true);
+  seconds(run, 0.5);
+  run.setAction("brake", false);
+  step(run, 2);
+  const braked = run.push;
+  assert.ok(braked < 1, String(braked));
+  run.setAction("jump", true);
+  step(run, 1);
+  run.setAction("jump", false);
+  const atTakeoff = run.push;
+  seconds(run, 0.3);
+  near(run.push, atTakeoff, 1e-12);
 });

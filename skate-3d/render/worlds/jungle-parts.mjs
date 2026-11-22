@@ -39,9 +39,9 @@ export const solid = (x, y, z, size, tint, extra = {}) => ({
 });
 
 // Supports from under the deck down to the river at the offsets z; `topAt(z)` gives the deck
-// height there (a slope) relative to the entity top.
-export function supportParts(entity, offsets, width, topAt = () => 0) {
-  const bottom = RIVER_Y - entity.y;
+// height there (a slope) relative to the entity top. Other worlds pass their ground and cap tint.
+export function supportParts(entity, offsets, width, topAt = () => 0, ground = RIVER_Y, cap = CAP) {
+  const bottom = ground - entity.y;
   const depth = Math.min(entity.width, 1.6) * 0.8;
   return offsets.flatMap((z) => [
     column("support", z, topAt(z) - DECK_HEIGHT, bottom, depth, width),
@@ -50,7 +50,7 @@ export function supportParts(entity, offsets, width, topAt = () => 0) {
       topAt(z) - DECK_HEIGHT - PX,
       z,
       [depth + 0.04, 2 * PX, width + 0.25],
-      CAP,
+      cap,
     ),
   ]);
 }

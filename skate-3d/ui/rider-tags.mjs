@@ -17,7 +17,8 @@ import { liveCombo } from "./live-points.mjs";
 import { RING } from "./views/hud-view.mjs";
 
 // besideHalf: half the rider's width in game pixels (front edge above, back edge beside).
-const TAGS = Object.freeze({ gap: 6, besideHalf: 26 });
+// footRoom: game pixels of the sprite below the feet (the board).
+const TAGS = Object.freeze({ gap: 6, besideHalf: 26, footRoom: 4 });
 const shown = { cue: null, combo: "", ring: -1, wide: 0 };
 
 // Cue id → the action whose key is shown (the tutorial adds hop, flip and release cues).
@@ -93,7 +94,15 @@ function place(tags) {
   const width = fitBehind(tags, behind - TAGS.gap);
   const anchor = beside ? point.x - half - width : point.x + half - width;
   const left = Math.min(Math.max(TAGS.gap, anchor), innerWidth - width - TAGS.gap);
-  const bottom = beside ? Math.max(top + height, point.y + height) : point.y;
+  // Phase 5 part 2: with no room to the left (rider near the left edge of a narrow screen, high
+  // on a rail) the clamped tags would slide over him or the course ahead; they go under his feet.
+  const squeezed = anchor < TAGS.gap;
+  const feet = riderScreenPoint(0).y + TAGS.footRoom * toCss;
+  const bottom = squeezed
+    ? Math.min(innerHeight - TAGS.gap, feet + TAGS.gap + height)
+    : beside
+      ? Math.max(top + height, point.y + height)
+      : point.y;
   tags.dataset.beside = String(beside);
   tags.style.transform = `translate(${Math.round(left)}px, ${Math.round(bottom - height)}px)`;
 }

@@ -18,6 +18,12 @@ export const FLOAT = Object.freeze({
   gap: 8,
   edge: 8,
   slots: 3,
+  // The rider sprite in game pixels above / below the feet, and the course ahead of him that no
+  // display part may cover (spec 10, tools/ui/checks.mjs): 30 % of the width, 8 % head room.
+  spriteTop: 72,
+  spriteFoot: 4,
+  frontShare: 0.3,
+  headRoom: 0.08,
 });
 
 const slots = [];
@@ -115,6 +121,32 @@ function clearOfTags(box, place, width, height, floor) {
   return null;
 }
 
+// Rider sprite plus the course ahead of him in CSS pixels, as [left, top, right, bottom] boxes.
+function riderZones() {
+  const feet = riderScreenPoint(0);
+  if (!feet) return [];
+  const toCss = view.grid.scale / (window.devicePixelRatio || 1);
+  const half = FLOAT.riderHalf * toCss;
+  const top = feet.y - FLOAT.spriteTop * toCss;
+  const bottom = feet.y + FLOAT.spriteFoot * toCss;
+  return [
+    [feet.x - half, top, feet.x + half, bottom],
+    [feet.x + half, top - innerHeight * FLOAT.headRoom, feet.x + half + innerWidth * FLOAT.frontShare, bottom],
+  ];
+}
+
+// Phase 5 part 2: high on the screen (a rail near the display band) a text held at the band could
+// sink onto the rider or the course ahead; it gives way there like next to the rider tags.
+function clearOfRider(zones, place, width, height) {
+  if (!place) return null;
+  const { left, bottom } = place;
+  const covers = zones.some(
+    ([zoneLeft, zoneTop, zoneRight, zoneBottom]) =>
+      left < zoneRight && zoneLeft < left + width && bottom - height < zoneBottom && zoneTop < bottom,
+  );
+  return covers ? null : place;
+}
+
 export function updateFloats() {
   const showing = ["playing", "paused"].includes(session.state);
   const box = showing ? tagsBox() : null;
@@ -122,6 +154,7 @@ export function updateFloats() {
   const ordered = [...slots].sort((a, b) => a.born - b.born);
   let floor = hudBand() + FLOAT.gap;
   const riderX = riderScreenPoint(FLOAT.headHeight)?.x;
+  const zones = showing ? riderZones() : [];
   for (const slot of ordered) {
     const seconds = age(slot);
     slot.element.hidden = !showing || seconds >= FLOAT.life;
@@ -134,7 +167,12 @@ export function updateFloats() {
     const anchor = edgeX(riderX ?? 0, slot.behind) - width;
     const left = Math.min(Math.max(FLOAT.edge, anchor), innerWidth - width - FLOAT.edge);
     const risen = Math.max(floor + height, slot.y - seconds * FLOAT.risePerSecond);
-    const place = clearOfTags(box, { left, bottom: risen }, width, height, floor);
+    const place = clearOfRider(
+      zones,
+      clearOfTags(box, { left, bottom: risen }, width, height, floor),
+      width,
+      height,
+    );
     slot.element.hidden = place === null;
     if (!place) continue;
     floor = place.bottom + FLOAT.gap / 2;

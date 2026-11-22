@@ -74,7 +74,8 @@ export class PixelEffects {
     this.ride = new RideParticles(this.pool, reducedMotion);
     this.railEnd = new RailEndMarker(overlay, reducedMotion);
     const atlas = burstAtlas();
-    this.bursts = crashSequence(reducedMotion).map((spec) => {
+    // All bursts are built; with reduced motion only the first fires (switchable at runtime).
+    this.bursts = crashSequence(false).map((spec) => {
       const map = atlas.clone();
       map.needsUpdate = true;
       const sprite = new THREE.Sprite(
@@ -182,6 +183,17 @@ export class PixelEffects {
     this.ride.dust(y, perfect);
   }
 
+  activeBursts() {
+    return this.bursts.slice(0, crashSequence(this.reducedMotion).length);
+  }
+
+  // Reduced motion switched in the settings (render/motion.mjs).
+  setReducedMotion(value) {
+    this.reducedMotion = value;
+    this.ride.reducedMotion = value;
+    this.railEnd.reducedMotion = value;
+  }
+
   crash(y, z) {
     this.reset();
     this.crashAge = 0;
@@ -194,7 +206,7 @@ export class PixelEffects {
   }
 
   updateBursts() {
-    for (const burst of this.bursts) {
+    for (const burst of this.activeBursts()) {
       const age = this.crashAge - burst.spec.delay;
       if (age < 0) continue;
       if (!burst.fired) this.fire(burst);

@@ -1,5 +1,7 @@
 export class SkateAudio {
-  constructor() { this.enabled = false; this.context = null; this.layers = null; }
+  constructor() { this.enabled = false; this.context = null; this.layers = null; this.master = null; this.volume = .8; }
+  // Effect volume 0..1 from the settings dialog; every sound runs through one master gain.
+  setVolume(value) { this.volume = value; if (this.master) this.master.gain.value = value; }
   async enable(value) {
     this.enabled = Boolean(value);
     if (!value) { this.silence(); return; }
@@ -7,6 +9,7 @@ export class SkateAudio {
       if (!this.context) {
         this.context = new (window.AudioContext || window.webkitAudioContext)();
         const c = this.context;
+        this.master = c.createGain(); this.master.gain.value = this.volume; this.master.connect(c.destination);
         this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
         const data = this.noise.getChannelData(0);
         for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
@@ -16,7 +19,7 @@ export class SkateAudio {
           source.buffer = this.noise; source.loop = true;
           filter.type = type; filter.frequency.value = frequency; filter.Q.value = .6;
           gain.gain.value = 0;
-          source.connect(filter); filter.connect(gain); gain.connect(c.destination); source.start();
+          source.connect(filter); filter.connect(gain); gain.connect(this.master); source.start();
           this.layers[name] = { source, filter, gain };
         }
       }
@@ -46,7 +49,7 @@ export class SkateAudio {
     filter.type = 'bandpass'; filter.frequency.value = kind === 'grind' ? 2400 : kind === 'crash' ? 340 : kind === 'aftershock' ? 250 : 650;
     gain.gain.setValueAtTime(kind === 'crash' ? .2 : kind === 'aftershock' ? .075 : .12, now);
     gain.gain.exponentialRampToValueAtTime(.001, now + length);
-    noise.connect(filter); filter.connect(gain); gain.connect(c.destination);
+    noise.connect(filter); filter.connect(gain); gain.connect(this.master);
     noise.onended = () => { noise.disconnect(); filter.disconnect(); gain.disconnect(); };
     noise.start(); noise.stop(now + length);
     if (kind === 'land') this.tone(85, .12, .065);
@@ -58,7 +61,7 @@ export class SkateAudio {
     const c = this.context, osc = c.createOscillator(), gain = c.createGain(), t = c.currentTime;
     osc.frequency.setValueAtTime(frequency, t); osc.frequency.exponentialRampToValueAtTime(frequency * .7, t + duration);
     gain.gain.setValueAtTime(volume, t); gain.gain.exponentialRampToValueAtTime(.001, t + duration);
-    osc.connect(gain); gain.connect(c.destination);
+    osc.connect(gain); gain.connect(this.master);
     osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(); osc.stop(t + duration);
   }

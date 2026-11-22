@@ -2,7 +2,7 @@
 import * as THREE from "three";
 
 const STEPS_PER_SECOND = 10;
-const SWAY_UNITS = 0.19;
+export const SWAY_UNITS = 0.19;
 
 export function steppedTime(seconds) {
   return Math.floor(seconds * STEPS_PER_SECOND) / STEPS_PER_SECOND;

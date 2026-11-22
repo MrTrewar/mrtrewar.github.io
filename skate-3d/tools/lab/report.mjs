@@ -66,7 +66,7 @@ export function runMeasurements(names, quick) {
 
 export function targetTable(metrics) {
   return markdownTable(
-    ["Kennzahl", "Ziel v5", "Laut Spezifikation", "Gemessen", "Status"],
+    ["Kennzahl", "Ziel v5", "Stand Phase 3 (Gate C)", "Gemessen", "Status"],
     TARGETS.map((target) => {
       const value = metrics[target.metric];
       const status =

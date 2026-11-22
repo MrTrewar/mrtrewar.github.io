@@ -22,8 +22,10 @@ test("a missing measurement is reported as not measured instead of failing", () 
   assert.equal(evaluateTarget(target, Number.NaN), "nicht gemessen");
 });
 
+// Gate C (2026-11-22): section 11 grew from 9 to 13 key figures (jump-only bot, input share,
+// tempo without tricks, push arrows in view).
 test("the target list covers every key figure of section 11 of the spec exactly once", () => {
-  assert.equal(TARGETS.length, 9);
+  assert.equal(TARGETS.length, 13);
   assert.equal(
     new Set(TARGETS.map((target) => target.metric)).size,
     TARGETS.length,

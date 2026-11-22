@@ -1,10 +1,15 @@
-// Take-off planning for lab bots: aim at the middle of the take-off interval of the next target.
+// Take-off planning for lab bots (since gate C): read the marking of the next target (push gap,
+// stones, brake target) for the tempo input, and aim at the middle of the exact press window at
+// the current speed. `shiftSeconds` moves the press by a timing error.
+import { PUSH } from "../../sim/constants.mjs";
+import { airtime } from "../../sim/physics.mjs";
+import { planTempo } from "../course-driver.mjs";
+import { pressDistance, pressWindow } from "./press-window.mjs";
 import {
   FIXED_STEP,
   farEdge,
   nextRequired,
   supportOf,
-  takeoffInterval,
   upperRailOf,
 } from "./run-copy.mjs";
 
@@ -18,19 +23,66 @@ export function plannedTarget(run, wild) {
   return { support, target: upper || required };
 }
 
-// Plan for the current support: where to press (distance) and the expected flight time.
-// `shiftSeconds` moves the press by a timing error; the press lands one tick later.
-export function planTakeoff(run, wild = false, shiftSeconds = 0) {
+// True when the push factor has reached what the axis asks for (the speed stays from now on).
+export function tempoSettled(run, axis) {
+  if (axis > 0) return run.push >= PUSH.max - 1e-9;
+  if (axis < 0) return run.push <= PUSH.min + 1e-9;
+  return Math.abs(run.push - 1) < 1e-9;
+}
+
+// Plan for the current support: where to press (distance) and the expected flight time. The
+// window is taken from `from` (where the rider reached the support), so its middle stays put.
+export function planTakeoff(run, wild = false, shiftSeconds = 0, from = run.distance) {
   const planned = plannedTarget(run, wild);
   if (!planned) return null;
-  const interval = takeoffInterval(run, planned.support, planned.target);
-  const aim = interval
-    ? interval.middle
-    : farEdge(planned.support) - run.speed * FIXED_STEP * 2;
+  const { support, target } = planned;
+  const window = pressWindow(from, support, target, run.speed);
+  const middle = pressDistance(from, window, run.speed);
+  const lastChance = farEdge(support) - run.speed * FIXED_STEP * 2;
   return {
     ...planned,
-    interval,
-    flight: interval?.flight ?? null,
-    pressAt: aim - run.speed * FIXED_STEP + shiftSeconds * run.speed,
+    window,
+    speed: run.speed,
+    flight: airtime(target.y - support.y),
+    pressAt:
+      middle === null ? lastChance : middle + shiftSeconds * run.speed,
   };
+}
+
+// Plans once per support and again when the speed has moved by more than `tolerance`.
+// `tempo: false` never pushes or brakes (the "only jump" bot).
+export class TakeoffPlanner {
+  constructor({ wild = false, tempo = true, tolerance = 0.01 } = {}) {
+    this.wild = wild;
+    this.tempo = tempo;
+    this.tolerance = tolerance;
+    this.plan = null;
+    this.support = null;
+  }
+
+  // Axis to hold and whether to press now; `shift(support)` gives the timing error per support.
+  next(run, shift = () => 0) {
+    const axis = this.tempo ? planTempo(run, this.wild) : 0;
+    const grounded = run.support !== null;
+    // Rolled off the edge: the window may reach into the coyote time.
+    const coyote = !grounded && !run.didJump && run.coyote > 0;
+    if (!grounded && !coyote) return { axis, press: false, plan: this.plan };
+    if (grounded && this.support !== run.support) {
+      this.support = run.support;
+      this.shift = shift(run.support);
+      this.from = run.distance;
+      this.plan = null;
+    }
+    const stale =
+      grounded &&
+      (!this.plan ||
+        Math.abs(run.speed - this.plan.speed) > this.tolerance * this.plan.speed);
+    if (stale) this.plan = planTakeoff(run, this.wild, this.shift, this.from);
+    if (!this.plan) return { axis, press: false, plan: null };
+    const late =
+      coyote ||
+      run.distance >= farEdge(this.plan.support) - run.speed * FIXED_STEP * 2;
+    const ready = tempoSettled(run, axis) || late;
+    return { axis, press: ready && run.distance >= this.plan.pressAt, plan: this.plan };
+  }
 }

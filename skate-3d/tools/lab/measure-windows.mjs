@@ -1,128 +1,91 @@
-// Jump windows per flow stage without push or brake, and how early the next target is in view
-// (spec 4.2 guarantees, section 11 "kleinstes Sprungfenster" and "Nahkante im Bild").
-import {
-  FIXED_STEP,
-  MS_PER_TICK,
-  Run,
-  VIEW_WIDTHS,
-  cloneRun,
-  cruiseTempo,
-  farEdge,
-  forceFlow,
-  forwardView,
-  nearEdge,
-  nextRequired,
-  supportOf,
-} from "./run-copy.mjs";
-import { planTakeoff } from "./plan.mjs";
-import { dispersedSeeds, formatSummary, markdownTable, quantile } from "./stats.mjs";
+// Jump windows and preview over generated courses (spec 4.2 and section 11, since gate C on
+// 2026-11-22), in closed form (course-windows.mjs, checked against the simulation in
+// tools/sim-obstacles.test.mjs): the window with the right input per flow stage, the share of jumps
+// that need push or brake, and how early the next target and the push arrows are in view at Fire.
 import { TEMPO } from "../../sim/constants.mjs";
+import { stageAt, stageBase } from "../../sim/physics.mjs";
+import {
+  courseOf,
+  inputTempo,
+  jumpsOf,
+  needsInput,
+  stageWindows,
+} from "./course-windows.mjs";
+import { VIEW_WIDTHS, farEdge, forwardView, nearEdge } from "./run-copy.mjs";
+import { dispersedSeeds, formatSummary, markdownTable, quantile } from "./stats.mjs";
 
-const FLIGHT_TICKS = 200;
 const FLOW_NAMES = ["Cruise", "Flow", "Fire"];
+const FIRE = 2;
+const KINDS = Object.freeze({ push: "Push-Lücke", brake: "Bremsstein/-ziel", free: "frei" });
+const kindOf = ({ target }) => target.demand ?? "free";
 
-function landsForward(walker, support, stage) {
-  const probe = cloneRun(walker);
-  probe.setAction("jump", true);
-  for (let tick = 0; tick < FLIGHT_TICKS && !probe.dead; tick++) {
-    forceFlow(probe, stage);
-    probe.tick(FIXED_STEP);
-    if (tick === 0) probe.setAction("jump", false);
-    if (probe.support !== null && tick > 2) {
-      const surface = supportOf(probe);
-      return nearEdge(surface) >= farEdge(support) - 0.01;
-    }
-  }
-  return false;
-}
-
-// Longest run of press ticks (no push, no brake) that carries the rider to a forward surface.
-export function jumpWindowMs(run, stage) {
-  const support = supportOf(run);
-  const walker = cloneRun(run);
-  const scanFrom = farEdge(support) - walker.speed * 1.8;
-  let longest = 0;
-  let current = 0;
-  for (let tick = 0; tick < 600 && !walker.dead; tick++) {
-    const stillThere = walker.support === support.id || (walker.support === null && walker.coyote > 0);
-    if (!stillThere) break;
-    if (walker.distance >= scanFrom) {
-      current = landsForward(walker, support, stage) ? current + 1 : 0;
-      longest = Math.max(longest, current);
-    }
-    forceFlow(walker, stage);
-    walker.tick(FIXED_STEP);
-  }
-  return longest * MS_PER_TICK;
-}
-
-// Seconds before the take-off edge at which the near and the far edge of the target come into view.
-// The forward view follows the game camera: the rider moves from 30 to 22 % with the cruise tempo.
-function preview(run, support, target, viewWidth) {
-  const ahead = forwardView(viewWidth, cruiseTempo(run));
-  const edge = farEdge(support);
+// Seconds before the take-off edge at which the near edge of the target enters the frame, and
+// (push gaps) since when the arrows at the edge are in view, both at Fire with the right input.
+function previewAt(jump, width) {
+  const base = stageBase(stageAt(farEdge(jump.support)));
+  const { best } = stageWindows(jump, FIRE);
+  const speed = inputTempo(base, FIRE, best);
+  const ahead = forwardView(width, base * TEMPO.flowFactors[FIRE]);
+  const gap = nearEdge(jump.target) - farEdge(jump.support);
   return {
-    near: (ahead - (nearEdge(target) - edge)) / run.speed,
-    far: (ahead - (farEdge(target) - edge)) / run.speed,
+    near: (ahead - gap) / speed,
+    // The arrows sit at the far edge: in view once the rider is `ahead` away from it (counted at
+    // the pushed tempo, the fastest approach).
+    cue: ahead / speed,
   };
 }
 
-function measureRun(seed, stage, stages) {
-  const run = new Run(seed);
-  const jumps = [];
-  let measured = null;
-  while (!run.dead && run.distance < TEMPO.stageLength * stages) {
-    forceFlow(run, stage);
-    const support = supportOf(run);
-    if (support && measured !== support.id && run.landingTime > 0.05) {
-      measured = support.id;
-      const target = nextRequired(run, support);
-      if (target && support.motif !== "start")
-        jumps.push({
-          stage: run.stage,
-          window: jumpWindowMs(run, stage),
-          preview: Object.fromEntries(
-            Object.entries(VIEW_WIDTHS).map(([name, width]) => [name, preview(run, support, target, width)]),
-          ),
-        });
-    }
-    const plan = support ? planTakeoff(run) : null;
-    run.setAction("jump", Boolean(plan && run.distance >= plan.pressAt));
-    run.tick(FIXED_STEP);
-  }
-  return { jumps, died: run.dead };
+function collect(seeds, stages) {
+  const jumps = dispersedSeeds(seeds).flatMap((seed) =>
+    jumpsOf(courseOf(seed, TEMPO.stageLength * stages)).filter(
+      (jump) => stageAt(farEdge(jump.support)) < stages,
+    ),
+  );
+  return { jumps, last: jumps.filter((jump) => stageAt(farEdge(jump.support)) === stages - 1) };
 }
 
 export function measureWindows({ seeds, stages = 6 }) {
-  const byStage = [0, 1, 2].map((stage) => {
-    const runs = dispersedSeeds(seeds).map((seed) => measureRun(seed, stage, stages));
-    return { stage, jumps: runs.flatMap((result) => result.jumps), deaths: runs.filter((result) => result.died).length };
+  const { jumps, last } = collect(seeds, stages);
+  const byStage = FLOW_NAMES.map((name, stage) => {
+    const windows = jumps.map((jump) => ({ kind: kindOf(jump), ...stageWindows(jump, stage) }));
+    return { name, windows };
   });
-  const windows = byStage.flatMap((entry) => entry.jumps.map((jump) => jump.window));
-  const top = byStage[2].jumps.filter((jump) => jump.stage === stages - 1);
-  const screens = Object.keys(VIEW_WIDTHS);
-  const nearP10 = Object.fromEntries(screens.map((name) => [name, quantile(top.map((jump) => jump.preview[name].near), 0.1)]));
-  const farP10 = Object.fromEntries(screens.map((name) => [name, quantile(top.map((jump) => jump.preview[name].far), 0.1)]));
-  const rows = byStage.map((entry) => [
-    FLOW_NAMES[entry.stage],
-    entry.jumps.length,
-    formatSummary(entry.jumps.map((jump) => jump.window)),
-    Math.round(Math.min(...entry.jumps.map((jump) => jump.window))),
-    entry.deaths,
+  const needing = jumps.filter(needsInput).length / jumps.length;
+  const screens = Object.entries(VIEW_WIDTHS);
+  const previews = screens.map(([screen, width]) => {
+    const values = last.map((jump) => ({ kind: kindOf(jump), ...previewAt(jump, width) }));
+    const near = (kinds) => quantile(values.filter((value) => kinds.includes(value.kind)).map((value) => value.near), 0.1);
+    const cues = values.filter((value) => value.kind === "push").map((value) => value.cue);
+    return { screen, width, free: near(["free", "brake"]), push: near(["push"]), cue: Math.min(...cues) };
+  });
+  const rows = byStage.flatMap(({ name, windows }) =>
+    Object.entries(KINDS).map(([kind, label]) => {
+      const list = windows.filter((window) => window.kind === kind).map((window) => window.ms);
+      return [name, label, list.length, formatSummary(list), Math.round(Math.min(...list))];
+    }),
+  );
+  const kindShare = Object.entries(KINDS).map(([kind, label]) => [
+    label,
+    `${Math.round((jumps.filter((jump) => kindOf(jump) === kind).length / jumps.length) * 1000) / 10} %`,
   ]);
-  const previewRows = screens.map((name) => [name, VIEW_WIDTHS[name].toFixed(1), nearP10[name].toFixed(2), farP10[name].toFixed(2)]);
   return {
     id: "windows",
     metrics: {
-      minJumpWindowMs: Math.min(...windows),
-      previewNearTopP10: Math.min(...Object.values(nearP10)),
-      previewFarTopP10: Math.min(...Object.values(farP10)),
+      minJumpWindowMs: Math.min(...byStage.flatMap(({ windows }) => windows.map((window) => window.ms))),
+      needsInputShare: needing,
+      previewNearTopP10: Math.min(...previews.map((preview) => preview.free)),
+      previewPushCueMin: Math.min(...previews.map((preview) => preview.cue)),
     },
     markdown: [
-      `### Sprungfenster ohne Pushen oder Bremsen (${seeds} Seeds, ${stages} Etappen)`,
-      markdownTable(["Flow-Stufe", "Sprünge", "Fenster ms Median (p10-p90)", "Kleinstes ms", "Stürze des Bots"], rows),
-      `### Vorschau bei Fire in Etappe ${stages} (p10, Sekunden vor der Absprungkante)`,
-      markdownTable(["Bildschirm", "Sichtbreite", "Nahkante", "Fernkante"], previewRows),
+      `### Sprungfenster mit der richtigen Eingabe (${seeds} Seeds, ${stages} Etappen, ${jumps.length} Sprünge)`,
+      markdownTable(["Flow-Stufe", "Art", "Sprünge", "Fenster ms Median (p10-p90)", "Kleinstes ms"], rows),
+      `Sprünge, die ohne Eingabe nicht zu schaffen sind: ${Math.round(needing * 1000) / 10} %.`,
+      markdownTable(["Art", "Anteil der Sprünge"], kindShare),
+      `### Vorschau bei Fire in Etappe ${stages} (Sekunden vor der Absprungkante)`,
+      markdownTable(
+        ["Bildschirm", "Sichtbreite", "Nahkante frei/Bremse p10", "Nahkante Push-Lücke p10", "Push-Pfeile im Bild, kleinster Wert"],
+        previews.map((preview) => [preview.screen, preview.width.toFixed(1), preview.free.toFixed(2), preview.push.toFixed(2), preview.cue.toFixed(2)]),
+      ),
     ].join("\n\n"),
   };
 }

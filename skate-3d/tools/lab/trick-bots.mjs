@@ -1,10 +1,12 @@
 // Lab bots for ride-v5 tricks (task item 10): every bot plans its flight time from the geometry
-// and lets go of all trick keys RELEASE_LEAD seconds before the planned touchdown.
+// and lets go of all trick keys RELEASE_LEAD seconds before the planned touchdown. Since gate C
+// (2026-11-22) all of them push and brake where the markings ask (TakeoffPlanner).
 //   hold:    holds flip for as many turns as fit, holds jump for a spin on every second flight
 //   release: taps a flip, or holds a grab and lets go in time, alternately
-//   push:    taps a flip and sets the range with push/brake before a late take-off
+//   push:    taps a flip; before gate C it chose push or brake itself for a late take-off, now the
+//            markings decide that, so it is the plain flip bot
 import { FIXED_STEP, Run, supportOf } from "./run-copy.mjs";
-import { planTakeoff } from "./plan.mjs";
+import { TakeoffPlanner } from "./plan.mjs";
 import { TRICK } from "../../sim/constants.mjs";
 
 export const RELEASE_LEAD = 0.18;
@@ -38,20 +40,10 @@ function pushBot(run, flight) {
   run.setAction("flip", time >= TRICK_START && time < TRICK_START + FIXED_STEP);
 }
 
-// Ground part of the push bot: press late at the edge and set the tempo so it lands mid-target.
-function pushApproach(run, plan) {
-  if (!plan.interval) return null;
-  const late = plan.interval.high - run.speed * 0.12;
-  const wanted = (plan.target.at - late) / plan.interval.flight;
-  run.setAction("push", wanted > run.speed * 1.01);
-  run.setAction("brake", wanted < run.speed * 0.99);
-  return late - run.speed * FIXED_STEP;
-}
-
 export const BOTS = Object.freeze({
   hold: { air: holdBot, wild: true },
   release: { air: releaseBot, wild: false },
-  push: { air: pushBot, wild: false, approach: pushApproach },
+  push: { air: pushBot, wild: false },
 });
 
 // Runs one bot; returns the run and one record per flight that carried a trick.
@@ -63,15 +55,14 @@ export function runTrickBot(name, seed, seconds) {
     flights.push({ quality: event.landing.quality, planned: current.target, surface: run.support });
   });
   const plan = { flights: 0 };
+  const planner = new TakeoffPlanner({ wild: bot.wild });
   let current = null;
-  let planned = null;
   while (!run.dead && run.time < seconds) {
-    const support = supportOf(run);
-    if (support) {
-      const takeoff = planTakeoff(run, bot.wild);
-      if (planned?.support !== support.id) planned = { support: support.id, takeoff };
-      const pressAt = bot.approach && takeoff ? bot.approach(run, takeoff) : takeoff?.pressAt;
-      const press = takeoff !== null && run.distance >= (pressAt ?? takeoff.pressAt);
+    const { axis, press, plan: takeoff } = planner.next(run);
+    // On the support, or rolled off the edge and still in coyote time.
+    if (supportOf(run) || (press && !run.didJump)) {
+      run.setAction("push", axis > 0);
+      run.setAction("brake", axis < 0);
       run.setAction("jump", press);
       if (press) current = { target: takeoff.target.id, flight: takeoff.flight ?? 1 };
       for (const action of ["flip", "grab"]) run.setAction(action, false);

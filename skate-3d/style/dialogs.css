@@ -35,7 +35,7 @@
   line-height: 1;
   color: var(--paper);
 }
-.dialog p:not(.eyebrow) {
+.dialog > p:not(.eyebrow) {
   font-size: var(--text-s);
   line-height: 1.5;
   color: var(--muted);
@@ -67,7 +67,9 @@
 .dialog-dismiss:hover {
   border-color: var(--accent);
 }
-.dialog h3 {
+/* Section titles of help and settings (the card styles its own). */
+.help-dialog h3,
+.settings-dialog h3 {
   margin: var(--space-4) 0 var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: var(--hairline) solid var(--line);
@@ -198,6 +200,15 @@
   color: var(--paper);
   font-size: var(--text-s);
 }
+/* Narrow phones: EINSTELLUNGEN gets its own row. */
+@media (max-width: 420px) {
+  .pause-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #pause-settings {
+    grid-column: 1 / -1;
+  }
+}
 @media (max-width: 640px) {
   .help-columns {
     grid-template-columns: minmax(0, 1fr);
@@ -225,7 +236,8 @@
   .dialog h2 {
     font-size: var(--text-xl);
   }
-  .dialog h3 {
+  .help-dialog h3,
+  .settings-dialog h3 {
     margin-top: var(--space-2);
     padding-bottom: var(--space-1);
   }

@@ -61,6 +61,14 @@ body[data-layout="handheld"] .tutorial-block {
   right: var(--edge-right);
   max-width: none;
 }
+/* Short handheld (320×568): the dock has no room left between tools and buttons, so the lesson
+   takes the free band at the top of the field (score and flow bar are hidden in the tutorial). */
+@media (max-height: 700px) {
+  body[data-layout="handheld"] .tutorial-block {
+    top: calc(var(--edge-top) + 11px);
+    left: var(--edge-left);
+  }
+}
 .countdown {
   position: fixed;
   z-index: 19;

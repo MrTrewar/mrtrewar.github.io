@@ -12,6 +12,9 @@
   pointer-events: none;
   will-change: transform;
 }
+.rider-tags[data-compact="true"] #cue-text {
+  display: none;
+}
 .rider-tags p {
   margin: 0;
   display: flex;

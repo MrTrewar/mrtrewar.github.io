@@ -18,7 +18,7 @@ import { RING } from "./views/hud-view.mjs";
 
 // besideHalf: half the rider's width in game pixels (front edge above, back edge beside).
 const TAGS = Object.freeze({ gap: 6, besideHalf: 26 });
-const shown = { cue: null, combo: "", ring: -1 };
+const shown = { cue: null, combo: "", ring: -1, wide: 0 };
 
 // Cue id → the action whose key is shown (the tutorial adds hop, flip and release cues).
 const CUE_ACTIONS = Object.freeze({
@@ -38,6 +38,9 @@ function showCue(cue) {
   $("cue-key").textContent = actionKey(CUE_ACTIONS[cue] ?? cue, options);
   $("cue-text").textContent = keyText(t(`cues.${cue}`), options);
   $("rider-cue").dataset.cue = cue;
+  // Full width with the words; where it does not fit behind the rider only the key shows.
+  delete $("rider-tags").dataset.compact;
+  shown.wide = $("rider-tags").offsetWidth;
 }
 
 const currentCue = (run) =>
@@ -69,16 +72,25 @@ function showCombo(run) {
   $("combo-ring").style.strokeDashoffset = String(RING.length * (1 - left));
 }
 
+// Narrow screens: the cue words drop when the tags would reach past the rider's front edge.
+function fitBehind(tags, room) {
+  const compact = String(shown.wide > room);
+  if (tags.dataset.compact !== compact) tags.dataset.compact = compact;
+  return tags.offsetWidth;
+}
+
 function place(tags) {
   const point = riderScreenPoint(RIDER_HEAD_HEIGHT);
   if (!point) return;
-  const { offsetWidth: width, offsetHeight: height } = tags;
+  const height = tags.offsetHeight;
   const top = hudBand() + TAGS.gap;
   const beside = point.y - height < top;
   const toCss = view.grid.scale / (window.devicePixelRatio || 1);
   // Above the head the tags end at the rider's front edge and reach backwards (spec 10: nothing
   // covers the course ahead); beside the head they sit behind him.
   const half = TAGS.besideHalf * toCss;
+  const behind = beside ? point.x - half : point.x + half;
+  const width = fitBehind(tags, behind - TAGS.gap);
   const anchor = beside ? point.x - half - width : point.x + half - width;
   const left = Math.min(Math.max(TAGS.gap, anchor), innerWidth - width - TAGS.gap);
   const bottom = beside ? Math.max(top + height, point.y + height) : point.y;

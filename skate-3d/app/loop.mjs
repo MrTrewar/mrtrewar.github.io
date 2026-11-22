@@ -77,7 +77,8 @@ export function animate(time) {
     world.update(
       run.distance,
       session.visualTime,
-      run.biome,
+      // The "Erste Line" stays in the jungle; its points never unlock a world.
+      session.tutorial ? 0 : run.biome,
       state === "playing",
       cameraState(),
     )

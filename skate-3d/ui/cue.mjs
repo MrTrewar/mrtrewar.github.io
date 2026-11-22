@@ -2,7 +2,15 @@
 // action is needed). Replaces the coach line at the bottom: a push gap or brake stones ahead ask for
 // push or brake from 1.3 s before the take-off edge, the end of a rail asks for the jump. The
 // markings on the surfaces stay. Pure: works on a Run (or the same shape) without the DOM.
+import { STRINGS } from "../i18n/strings.de.mjs";
+import { t } from "./i18n.mjs";
+
 export const CUE_LEAD_SECONDS = 1.3;
+
+// Words next to the key cap. On touch the cap is the button's name (SPRUNG, FLIP), so the words
+// skip it (CUES_TOUCH in i18n/hud.de.mjs; before: "FLIP FLIP HALTEN").
+export const cueWords = (cue, touch) =>
+  t(touch && STRINGS.cuesTouch[cue] ? `cuesTouch.${cue}` : `cues.${cue}`);
 
 // Tempo without push or brake: the lead must not shrink while the rider brakes, or the cue
 // switches off, he lets go, speeds up and it comes back (it flickered).

@@ -4,7 +4,7 @@
 import { ANGEL } from "./angel.de.mjs";
 import { DEATH, RESULT } from "./card.de.mjs";
 import { BOARDS, HELP } from "./help.de.mjs";
-import { CUES, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
+import { CUES, CUES_TOUCH, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
 import { SETTINGS } from "./settings.de.mjs";
 import { TRICKS } from "./tricks.de.mjs";
 import { COUNTDOWN, TUTORIAL } from "./tutorial.de.mjs";
@@ -81,6 +81,7 @@ export const STRINGS = deepFreeze({
   },
   hud: HUD,
   cues: CUES,
+  cuesTouch: CUES_TOUCH,
   keys: KEYS,
   layout: LAYOUT,
   callouts: {

@@ -29,6 +29,16 @@ export const CUES = {
   label: "Jetzt {key}: {what}",
 };
 
+// Touch shows the button name as the key cap (SPRUNG, FLIP, GRAB), so the words must not repeat
+// it ("FLIP FLIP HALTEN", "SPRUNG SPRINGEN"); cues missing here use CUES.
+export const CUES_TOUCH = {
+  hop: "JETZT",
+  "hop-push": "JETZT · {push} HALTEN",
+  "hop-brake": "JETZT · {brake} HALTEN",
+  jump: "RAIL-ENDE",
+  flip: "HALTEN",
+};
+
 export const TOUCH = {
   label: "Touch-Steuerung",
   left: "Nach links und bremsen, auch in der Luft",

@@ -8,7 +8,7 @@ import { tutorialCue } from "../meta/tutorial.mjs";
 import { riderScreenPoint } from "../render/rider.mjs";
 import { view } from "../render/scene.mjs";
 import { COMBO } from "../sim/constants.mjs";
-import { actionCue } from "./cue.mjs";
+import { actionCue, cueWords } from "./cue.mjs";
 import { keyOptions } from "./help.mjs";
 import { t } from "./i18n.mjs";
 import { actionKey, keyText } from "./key-names.mjs";
@@ -36,7 +36,7 @@ function showCue(cue) {
   if (cue === null) return;
   const options = keyOptions();
   $("cue-key").textContent = actionKey(CUE_ACTIONS[cue] ?? cue, options);
-  $("cue-text").textContent = keyText(t(`cues.${cue}`), options);
+  $("cue-text").textContent = keyText(cueWords(cue, options.touch), options);
   $("rider-cue").dataset.cue = cue;
   // Full width with the words; where it does not fit behind the rider only the key shows.
   delete $("rider-tags").dataset.compact;

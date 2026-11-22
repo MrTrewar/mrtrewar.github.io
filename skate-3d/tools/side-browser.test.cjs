@@ -170,11 +170,9 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
       if(i>=60&&levelShots.has(1)&&levelShots.has(2))break;
     }
     assert.ok(gateChecked);assert.ok(await page.evaluate(()=>gateSeen.length>=2&&gateSeen.every(g=>g.fade<1&&Math.abs(g.distance-520*g.stage)<1)),JSON.stringify(await page.evaluate(()=>gateSeen)));checks.push('pixel dissolve at every stage gate','pause holds the dissolve');
-    // Phase 5: with the airtime share at 40-50 % (longer platforms) the flow bar of this bot stays
-    // below 100 within the ride (lab: SPECIAL much rarer, open decision of the user). The special
-    // names are covered by sim-trick-names.test.mjs; here they are checked when SPECIAL comes.
-    if(specialShots.size>=1)checks.push('specials during SPECIAL from grab and flip keys');
-    else console.log('Hinweis: SPECIAL in dieser Fahrt nicht erreicht (Phase 5, Flow-Bilanz offen)');
+    // Phase 5 part 2: tricks fill the flow bar again (CLEAN/PERFECT +16/+28), so the course bot reaches
+    // SPECIAL within the ride and its grabs and heelflips turn into specials (part 1 only checked it if it came).
+    assert.ok(specialShots.size>=1,JSON.stringify(await page.evaluate(()=>inspect().stats)));checks.push('specials during SPECIAL from grab and flip keys');
     assert.ok(levelShots.has(1)&&levelShots.has(2),JSON.stringify(await page.evaluate(()=>{const r=inspect();return {score:r.score,level:r.level,time:r.time,stats:r.stats,seen};})));checks.push('stages lead into city and egypt','neon signs and pharaoh scenery','surface reskin preserves collision route');
     const later=await inspect();console.log('Run',JSON.stringify({distance:later.distance,state:later.state,stats:later.stats,calls:later.renderCalls}));
     assert.ok(later.stage>=2);

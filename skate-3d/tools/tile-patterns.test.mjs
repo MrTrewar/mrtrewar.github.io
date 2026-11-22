@@ -28,7 +28,7 @@ test("patterns are drawn, not noise: the same tile comes out every time", () => 
 });
 
 test("textured tiles have a dominant body tone so surfaces read as one material", () => {
-  for (const name of ["stone", "planks", "support", "metal"]) {
+  for (const name of ["stone", "planks", "support", "metal", "plate", "grate", "sandstone", "brick"]) {
     const counts = [0, 0, 0];
     for (const tone of tilePattern(name)) counts[tone]++;
     assert.ok(Math.max(...counts) >= 128, `${name}: ${counts}`);

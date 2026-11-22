@@ -57,6 +57,57 @@ function water(x, y) {
 
 const solid = () => LIGHT;
 
+// Neon roof plate (phase 5 part 2): 16×16 steel plates with a lit top row, seams and four rivets,
+// a short tread line in the middle.
+function plate(x, y) {
+  if (y === 15 || x === 15) return DARK;
+  if (y === 0) return LIGHT;
+  if ((x === 2 || x === 12) && (y === 3 || y === 12)) return LIGHT;
+  if (y === 8 && x > 4 && x < 11) return DARK;
+  return BODY;
+}
+
+// Neon grating for rest roofs: upright bars, a lit top row.
+function grate(x, y) {
+  if (y === 0) return LIGHT;
+  if (x % 4 === 3) return DARK;
+  if (y === 15) return DARK;
+  return BODY;
+}
+
+// Dunes sandstone: long courses, few joints, a lit top row and two grains of light sand.
+function sandstone(x, y) {
+  const row = y % 8;
+  const joint = y < 8 ? 11 : 3;
+  if (row === 7 || x === joint) return DARK;
+  if (row === 0) return LIGHT;
+  if ((x === 6 && y === 3) || (x === 13 && y === 12)) return LIGHT;
+  return BODY;
+}
+
+// Dunes mud brick for rest decks: 8×8 bricks in running bond, lit along their tops.
+function brick(x, y) {
+  const row = y % 8;
+  const column = (x + (y < 8 ? 0 : 4)) % 8;
+  if (row === 7 || column === 7) return DARK;
+  if (row === 0 && column < 6) return LIGHT;
+  return BODY;
+}
+
+// Wet street: dark body with short reflection streaks in two rows.
+function street(x, y) {
+  if ((y === 4 && x % 8 < 5) || (y === 12 && (x + 3) % 8 < 3)) return LIGHT;
+  if (y === 8 && x % 4 === 1) return DARK;
+  return BODY;
+}
+
+// Dune sand: wind ripples, long light crests offset per row.
+function sand(x, y) {
+  if ((y % 6 === 1 && (x + y) % 16 < 9) || (y % 6 === 4 && (x + y + 8) % 16 < 5)) return LIGHT;
+  if (y % 6 === 2 && (x + y) % 16 < 9) return DARK;
+  return BODY;
+}
+
 export const TILE_PATTERNS = Object.freeze({
   stone,
   planks,
@@ -65,6 +116,12 @@ export const TILE_PATTERNS = Object.freeze({
   falls,
   water,
   solid,
+  plate,
+  grate,
+  sandstone,
+  brick,
+  street,
+  sand,
 });
 
 export function tilePattern(name) {

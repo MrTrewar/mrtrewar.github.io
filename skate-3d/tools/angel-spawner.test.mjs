@@ -73,22 +73,22 @@ test("more enemies arrive per second later in the section", () => {
   assert.ok(late > early * 1.8, `${early} → ${late}`);
 });
 
-test("quick kills build a chain up to ×5, an escaped enemy breaks it", () => {
-  assert.deepEqual([1, 3, 4, 8, 12, 40].map(chainMultiplier), [
-    1,
-    1,
-    2,
-    3,
-    4,
-    CHAIN.max,
-  ]);
+test("quick kills build a chain up to ×4, an escaped enemy breaks it", () => {
+  assert.deepEqual(
+    [1, 4, 5, 10, 15, 40].map(chainMultiplier),
+    [1, 1, 2, 3, 4, CHAIN.max],
+  );
   const run = new AngelRun({ seed: 2, width: 20, height: 30, spawning: false });
   for (let index = 0; index < 4; index++)
     run.spawnEnemy("knot", 0.6, run.y + 6 + index * 3, { still: true });
   for (let tick = 0; tick < 60; tick++) run.tick();
   assert.equal(run.kills, 4);
   assert.equal(run.chain, 4);
-  assert.equal(run.score, ENEMIES.knot.points * 3 + ENEMIES.knot.points * 2);
+  const chained = [1, 2, 3, 4].map((chain) => chainMultiplier(chain));
+  assert.equal(
+    run.score,
+    chained.reduce((sum, factor) => sum + ENEMIES.knot.points * factor, 0),
+  );
   run.spawnEnemy("knot", -8, -2.6, { still: true, vy: -6 });
   for (let tick = 0; tick < 10; tick++) run.tick();
   assert.equal(run.chain, 0);

@@ -53,7 +53,7 @@ export const ENEMIES = Object.freeze({
     hp: 1,
     shape: "circle",
     radius: 0.75,
-    points: 40,
+    points: 10,
     speed: 6,
     weave: 2.4,
     period: 2.4,
@@ -63,7 +63,7 @@ export const ENEMIES = Object.freeze({
     shape: "box",
     halfWidth: 1.25,
     halfHeight: 1,
-    points: 120,
+    points: 30,
     speed: 5,
   }),
   idol: Object.freeze({
@@ -71,7 +71,7 @@ export const ENEMIES = Object.freeze({
     shape: "box",
     halfWidth: 1.1,
     halfHeight: 1.2,
-    points: 150,
+    points: 40,
     speed: 6,
     // Hover line as a share of the field height, chosen per idol between the two values.
     hover: Object.freeze([0.62, 0.8]),
@@ -85,7 +85,7 @@ export const ENEMIES = Object.freeze({
     hp: 2,
     shape: "circle",
     radius: 0.7,
-    points: 80,
+    points: 20,
     speed: 5.5,
     steer: 2.2,
     // Ghosts follow the angel only while they are this far above it.
@@ -110,7 +110,7 @@ export const SPAWN = Object.freeze({
   exit: 2,
 });
 
-export const CHAIN = Object.freeze({ window: 1.2, step: 4, max: 5 });
+export const CHAIN = Object.freeze({ window: 1.2, step: 5, max: 4 });
 
 // Flight height shown in metres: climb speed at pace 1.
 export const CLIMB = 6;

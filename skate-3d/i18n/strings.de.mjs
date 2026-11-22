@@ -1,6 +1,7 @@
 // All user-facing German text of Jungle Ride. Placeholders: {name}.
 // Pure symbols (arrows, ×, II) stay in the markup. Title, meta description and
 // the <noscript> notice stay in index.html because they must work without JavaScript.
+import { ANGEL } from "./angel.de.mjs";
 import { HELP } from "./help.de.mjs";
 import { TRICKS } from "./tricks.de.mjs";
 
@@ -211,4 +212,5 @@ export const STRINGS = deepFreeze({
   },
   help: HELP,
   tricks: TRICKS,
+  angel: ANGEL,
 });

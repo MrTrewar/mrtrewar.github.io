@@ -1,5 +1,5 @@
 // Shared, mutable state of the running page. One object so modules see the same values.
-import { readRecords } from "../sim/records.mjs";
+import { readTotalRecords } from "../meta/records.mjs";
 import { SkateAudio } from "../skate-audio.mjs";
 import { dailyCourse, readProgress } from "../progress.mjs";
 
@@ -15,6 +15,8 @@ export const audio = new SkateAudio();
 
 export const session = {
   state: "loading",
+  // State to return to after a pause: "playing" or, since spec 16, "angel".
+  pausedFrom: "playing",
   run: null,
   recorder: null,
   finalResult: null,
@@ -45,7 +47,7 @@ export const scope = () =>
 
 export function readLocalRecords() {
   try {
-    return readRecords(localStorage, scope());
+    return readTotalRecords(localStorage, scope());
   } catch {
     return [];
   }

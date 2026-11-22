@@ -12,6 +12,13 @@ import {
   updateHud,
 } from "../ui/hud.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
+import { angelView } from "../render/angel-scene.mjs";
+import {
+  drawRisingAngel,
+  flight,
+  renderAngel,
+  updateAngelFlow,
+} from "./angel-flow.mjs";
 import { audio, session } from "./session.mjs";
 import { updateCrash } from "./states.mjs";
 
@@ -46,6 +53,13 @@ export function animate(time) {
   const dt = Math.min((time - session.lastTime) / 1000 || 0, MAX_FRAME_SECONDS);
   session.lastTime = time;
   if (session.state !== "paused") session.visualTime += dt;
+  // Angel section (spec 16): own scenes and grid once the skate frame has dissolved.
+  if (angelView.active) {
+    updateAngelFlow(dt);
+    renderAngel(dt);
+    requestAnimationFrame(animate);
+    return;
+  }
   // Hit-stop (PERFECT): the simulation and the animations hold; the camera kick plays on.
   const frozen = session.hitStop > 0 && session.state === "playing";
   if (frozen) session.hitStop = Math.max(0, session.hitStop - dt - 1e-6);
@@ -70,7 +84,7 @@ export function animate(time) {
   }
   updateCallouts();
   updateEntities();
-  animateSkater(visualDt, isIntro);
+  if (!flight.posed) animateSkater(visualDt, isIntro);
   updateGhost();
   audio.update(run, session.state === "playing");
   effects.update(
@@ -85,6 +99,7 @@ export function animate(time) {
     session.lastBlastSound = effects.burstCount;
   }
   updateCrash();
+  updateAngelFlow(dt);
   updatePalette(visualDt);
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();
@@ -93,6 +108,7 @@ export function animate(time) {
   }
   fadeCallouts();
   updateFloats();
-  renderFrame(renderRider);
+  if (angelView.active) renderAngel(dt);
+  else renderFrame((renderer) => drawRisingAngel(renderer) ?? renderRider(renderer));
   requestAnimationFrame(animate);
 }

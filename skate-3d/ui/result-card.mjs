@@ -1,7 +1,7 @@
 // End-of-run card and the local leaderboard entry form.
 import { $, isMobile } from "../app/dom.mjs";
 import { readLocalRecords, scope, session } from "../app/session.mjs";
-import { writeRecord } from "../sim/records.mjs";
+import { writeTotalRecord } from "../meta/records.mjs";
 import { t } from "./i18n.mjs";
 import { renderRecords } from "./menus.mjs";
 
@@ -68,7 +68,7 @@ export function submitEntry(event) {
     return;
   }
   try {
-    const records = writeRecord(
+    const records = writeTotalRecord(
       localStorage,
       name,
       session.finalResult,

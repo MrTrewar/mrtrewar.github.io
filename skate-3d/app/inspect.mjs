@@ -9,6 +9,7 @@ import { view } from "../render/scene.mjs";
 import { LEVELS as BIOMES } from "../levels.mjs";
 import { trickName } from "../sim/trick-names.mjs";
 import { trickPieces } from "../sim/tricks.mjs";
+import { angelFacts } from "./inspect-angel.mjs";
 import { scope, session } from "./session.mjs";
 
 function cameraFacts() {
@@ -164,6 +165,8 @@ export function inspectGame({ measure = false } = {}) {
     ...worldFacts(),
     ...runFacts(),
     ...riderFacts(measure),
+    ...angelFacts(),
+    finalResult: session.finalResult,
     state: session.state,
     mode: session.mode,
     scope: scope(),

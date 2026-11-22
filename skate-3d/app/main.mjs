@@ -1,9 +1,16 @@
 // Entry point: fills the text, builds the scene, loads the rider and wires all inputs.
 import { wireKeyboard } from "../input/keyboard.mjs";
 import { wireTouch } from "../input/touch.mjs";
+import { buildAngelFigure, showAngelParts } from "../render/angel-figure.mjs";
+import {
+  angelView,
+  buildAngelScene,
+  resizeAngelScene,
+} from "../render/angel-scene.mjs";
 import { buildGhost } from "../render/ghost.mjs";
 import { applyDeck, loadRider, riderScenes } from "../render/rider.mjs";
 import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs";
+import { buildAngelHud } from "../ui/angel-hud.mjs";
 import { renderHelpLists, renderQuickHelp } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
 import {
@@ -68,15 +75,28 @@ function wireWindow() {
     if (document.hidden) pause();
   });
   window.addEventListener("blur", pause);
-  window.addEventListener("resize", resizeScene);
+  window.addEventListener("resize", () =>
+    angelView.active ? resizeAngelScene() : resizeScene(),
+  );
   // A lost GPU context pauses the run; three.js rebuilds its state once the context is back.
   $("world").addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     pause();
   });
-  $("world").addEventListener("webglcontextrestored", () =>
-    precompileShaders(riderScenes()),
-  );
+  $("world").addEventListener("webglcontextrestored", precompileAll);
+}
+
+// Rider and angel scenes link with the skate scenes before the first run (spec 7.8).
+function precompileAll() {
+  const { backdrop, play, overlay, camera } = angelView;
+  showAngelParts(true);
+  precompileShaders([
+    ...riderScenes(),
+    [backdrop, camera],
+    [play, camera],
+    [overlay, camera],
+  ]);
+  showAngelParts(false);
 }
 
 async function init() {
@@ -85,11 +105,14 @@ async function init() {
   renderQuickHelp();
   try {
     buildScene();
+    buildAngelScene();
+    buildAngelHud();
     await loadRider();
+    buildAngelFigure();
     buildGhost();
     applyDeck();
     resetRun();
-    precompileShaders(riderScenes());
+    precompileAll();
     wireButtons();
     wireKeyboard();
     wireTouch();

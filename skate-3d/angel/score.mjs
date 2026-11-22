@@ -1,5 +1,5 @@
 // Points of the angel section and the summed result of a run (spec 16.7). A chain counts kills
-// at most 1.2 s apart; every fourth kill of a chain raises the factor by one, up to ×5.
+// at most 1.2 s apart; every fifth kill of a chain raises the factor by one, up to ×4.
 import { CHAIN } from "./constants.mjs";
 
 export const chainMultiplier = (chain) =>
@@ -18,5 +18,6 @@ export function totalResult(skate, angel) {
     flightTime: angel?.time ?? 0,
     bestChain: angel?.bestChain ?? 0,
     altitude: angel?.altitude ?? 0,
+    cause: angel?.cause ?? null,
   });
 }

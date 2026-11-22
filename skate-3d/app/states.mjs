@@ -1,4 +1,5 @@
-// Run lifecycle: intro → playing ⇄ paused → crashing → over, plus the error state.
+// Run lifecycle: intro → playing ⇄ paused → crashing → over, plus the error state. With the angel
+// section (spec 16): crashing → angel ⇄ paused → over, the card shows the summed score.
 import {
   completeChallenges,
   dailyCourse,
@@ -11,6 +12,7 @@ import {
   CRASH_DURATION,
   RESTART_AFTER,
 } from "../crash-sequence.mjs";
+import { clearAngelInput } from "../input/angel-input.mjs";
 import { clearHeld } from "../input/held-actions.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, updatePalette, view } from "../render/scene.mjs";
@@ -26,6 +28,15 @@ import {
   renderResult,
   renderRunReport,
 } from "../ui/result-card.mjs";
+import { afterCrashKey } from "../angel/transition.mjs";
+import { renderAngelResult } from "../ui/angel-card.mjs";
+import {
+  angelEnabled,
+  angelStep,
+  beginAngel,
+  skipAngel,
+  teardownAngel,
+} from "./angel-flow.mjs";
 import { $ } from "./dom.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { onJuiceEvent } from "./juice.mjs";
@@ -51,6 +62,7 @@ export function showError(message) {
 }
 
 export function resetRun() {
+  teardownAngel();
   releaseAllEntities();
   view.effects.reset();
   session.lastBlastSound = 0;
@@ -100,7 +112,23 @@ export const crashAge = () =>
 
 export const canRestart = () =>
   session.state === "over" ||
-  (session.state === "crashing" && crashAge() >= RESTART_AFTER);
+  (session.state === "crashing" &&
+    !angelEnabled() &&
+    crashAge() >= RESTART_AFTER);
+
+// Space, Enter or a tap after a crash: skip the angel section, or start the next run.
+export function afterCrashInput() {
+  if (session.crashAt === null) return;
+  const step =
+    session.state === "over"
+      ? "card"
+      : angelStep() === "transition"
+        ? "transition"
+        : "shooter";
+  const action = afterCrashKey({ age: crashAge(), step, angel: angelEnabled() });
+  if (action === "skip") skipAngel();
+  if (action === "restart") start();
+}
 
 export function showIntro() {
   if (session.state !== "paused" && !canRestart()) return;
@@ -135,8 +163,10 @@ export function start() {
 }
 
 export function pause() {
-  if (session.state !== "playing") return;
+  if (session.state !== "playing" && session.state !== "angel") return;
+  session.pausedFrom = session.state;
   clearHeld();
+  clearAngelInput();
   audio.silence();
   session.state = "paused";
   session.accumulator = 0;
@@ -149,25 +179,17 @@ export function pause() {
 
 export function resume() {
   if (session.state !== "paused") return;
-  session.state = "playing";
+  session.state = session.pausedFrom || "playing";
   session.lastTime = performance.now();
   session.accumulator = 0;
   $("pause-panel").hidden = true;
-  $("touch-controls").hidden = false;
+  $("touch-controls").hidden = session.state === "angel";
   document.activeElement?.blur();
 }
 
-// Books the finished run at the crash: result, progress, daily ghost. The card stays hidden.
-function settleRun() {
+// Books the skate part at the crash: progress and daily ghost (skate points); the card stays hidden.
+function bookSkate() {
   const { run } = session;
-  const result = Object.freeze({
-    score: run.score,
-    distance: Math.floor(run.distance),
-    combo: run.bestCombo,
-    bestLine: run.bestLine,
-  });
-  session.finalResult = result;
-  renderResult({ result, run, isBest: result.score > best() });
   const previousUnlocks = session.progress.unlocked.length;
   session.progress = completeChallenges(session.progress, run.stats);
   const progressSaved = safeStorage((storage) => {
@@ -192,15 +214,37 @@ function settleRun() {
     progressSaved,
   });
   renderProgress();
+  return Object.freeze({
+    score: run.score,
+    distance: Math.floor(run.distance),
+    combo: run.bestCombo,
+    bestLine: run.bestLine,
+  });
+}
+
+// The result for the card and the records: the skate result, or since spec 16 skate + angel.
+function showResult(result) {
+  const { run } = session;
+  session.finalResult = result;
+  renderResult({ result, run, isBest: result.score > best() });
+  renderAngelResult(result);
   renderRecords();
   // The name field appears only for a place in the local top 5 (spec 3.7), and only on request.
   $("open-entry").hidden = !qualifiesForBoard(result.score);
 }
 
+// End of the angel section or its skip: the summed card, the next key restarts at once.
+function finishAngel(result) {
+  showResult(result);
+  session.state = "over";
+  $("end").hidden = false;
+  document.activeElement?.blur();
+}
+
 // Crash timeline, called every frame: card slides in at 0.15 s, the run is over at 0.9 s.
 export function updateCrash() {
   const age = crashAge();
-  if (age === null || session.state !== "crashing") return;
+  if (age === null || session.state !== "crashing" || angelEnabled()) return;
   if (age >= CARD_AFTER && $("end").hidden) $("end").hidden = false;
   if (age >= CRASH_DURATION) session.state = "over";
 }
@@ -221,7 +265,9 @@ function onCrash() {
   $("quality").textContent = "";
   // Keys go to the game, not to a focused button: Space and Enter restart from 0.4 s.
   document.activeElement?.blur();
-  settleRun();
+  const skate = bookSkate();
+  if (angelEnabled()) beginAngel(skate, finishAngel);
+  else showResult(skate);
 }
 
 export function onEvent(event) {

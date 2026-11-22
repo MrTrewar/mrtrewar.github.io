@@ -26,6 +26,11 @@ uniform vec2 riderOrigin;
 uniform float riderSize;
 uniform vec4 shadowRect;
 uniform float shadowAlpha;
+// Dissolve from a frozen frame (angel transition, spec 16.2): below 1, a 4×4 ordered pattern on
+// game pixels shows the frozen frame where its threshold is not reached yet.
+uniform highp sampler2D tFade;
+uniform float fadeAmount;
+uniform vec2 fadeSize;
 
 vec4 layer(sampler2D map, vec2 texel) {
   return texture2D(map, (texel + 0.5) / gameSize);
@@ -49,6 +54,19 @@ vec3 toSRGB(vec3 linear) {
   vec3 low = linear * 12.92;
   vec3 high = 1.055 * pow(linear, vec3(1.0 / 2.4)) - 0.055;
   return mix(high, low, step(linear, vec3(0.0031308)));
+}
+
+float bayer4(vec2 texel) {
+  vec2 cell = mod(texel, 4.0);
+  float index = cell.x + cell.y * 4.0;
+  float order[16];
+  order[0] = 0.0; order[1] = 8.0; order[2] = 2.0; order[3] = 10.0;
+  order[4] = 12.0; order[5] = 4.0; order[6] = 14.0; order[7] = 6.0;
+  order[8] = 3.0; order[9] = 11.0; order[10] = 1.0; order[11] = 9.0;
+  order[12] = 15.0; order[13] = 7.0; order[14] = 13.0; order[15] = 5.0;
+  float value = 0.0;
+  for (int i = 0; i < 16; i++) if (float(i) == index) value = order[i];
+  return (value + 0.5) / 16.0;
 }
 
 void main() {
@@ -86,4 +104,6 @@ void main() {
   color = over.rgb + color * (1.0 - over.a);
   if (acesToneMapping) color = acesFilm(color);
   gl_FragColor = vec4(toSRGB(clamp(color, 0.0, 1.0)), 1.0);
+  if (fadeAmount < 1.0 && bayer4(texel) >= fadeAmount)
+    gl_FragColor = vec4(texture2D(tFade, gl_FragCoord.xy / fadeSize).rgb, 1.0);
 }`;

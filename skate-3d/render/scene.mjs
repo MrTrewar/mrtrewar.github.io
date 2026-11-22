@@ -52,6 +52,8 @@ export const view = {
   // The rider's offset from his resting point as drawn (sim/frame.mjs, side-camera.mjs).
   drift: 0,
   cameraY: 0,
+  // Height the camera follows the rising angel after a crash (spec 16.2).
+  rise: 0,
   lights: [],
   lookTarget: new THREE.Vector3(),
 };
@@ -132,7 +134,8 @@ export function updateCamera(dt, snap = false) {
   );
   view.cameraY = followHeight(view.cameraY, restingY, dt, snap || intro);
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
-  const centerY = Math.max(view.cameraY, riderTop - viewHeight / 2);
+  const centerY =
+    Math.max(view.cameraY, riderTop - viewHeight / 2) + view.rise;
   const shake =
     session.kick > 0 && !settings.reducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick

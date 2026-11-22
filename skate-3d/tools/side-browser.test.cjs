@@ -3,6 +3,8 @@ const puppeteer = require(process.env.PUPPETEER_MODULE || 'puppeteer-core');
 const base = process.env.TEST_URL || 'http://127.0.0.1:4173/skate-3d/';
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs');
+// Skate regression: since spec 16 every page runs with ?angel=off, so the crash of spec 3.7 is checked
+// unchanged; the angel section has its own test (angel-browser.test.cjs). Records moved to meta/records.mjs.
 (async () => {
   const browser = await puppeteer.launch({ headless: true, executablePath: chrome, args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
   const errors = [], checks = [];
@@ -12,7 +14,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
     await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 1 });
     await page.evaluateOnNewDocument(virtualClock);
-    await page.goto(base + '?v=clear-guide-1', { waitUntil: 'networkidle0' });
+    await page.goto(base + '?v=clear-guide-1&angel=off', { waitUntil: 'networkidle0' });
     await page.waitForSelector('#start:not([disabled])', { timeout: 30000 });
     await page.evaluate(async () => { window.inspect = (await import('./app/main.mjs')).inspectGame; advanceFrames(20); });
     const shot = name => page.screenshot({ path: `/tmp/jungle-side-${name}.jpg`, type: 'jpeg', quality: 78 });
@@ -77,7 +79,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.click('#open-entry'); await page.type('#name', 'River'); await page.keyboard.press('r');
     assert.equal((await inspect()).state, 'over'); assert.equal((await inspect()).distance, frozen.distance);
     await page.keyboard.press('Enter');
-    const recorded = await page.evaluate(async () => (await import('./sim/records.mjs')).readRecords(localStorage)[0]);
+    const recorded = await page.evaluate(async () => (await import('./meta/records.mjs')).readTotalRecords(localStorage)[0]);
     assert.equal(recorded.name, 'Riverr'); assert.equal(recorded.score, await page.$eval('#final-score', e => Number(e.textContent)));
     await shot('leaderboard');
     // Crash to next run with Space pressed every frame from the crash on: at most 1.5 s (spec 2.5).
@@ -178,7 +180,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     for(const [width,height] of [[390,844],[844,390],[320,568]]) {
       const phone=await browser.newPage();phone.on('pageerror',e=>errors.push(e.message));
       await phone.setViewport({width,height,deviceScaleFactor:1,isMobile:true,hasTouch:true});await phone.evaluateOnNewDocument(virtualClock);
-      await phone.goto(base,{waitUntil:'networkidle0'});await phone.waitForSelector('#start:not([disabled])');await phone.evaluate(()=>advanceFrames(10));
+      await phone.goto(base+'?angel=off',{waitUntil:'networkidle0'});await phone.waitForSelector('#start:not([disabled])');await phone.evaluate(()=>advanceFrames(10));
       assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       const startBounds=await phone.$eval('#start',e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom,innerHeight];});assert.ok(startBounds[0]>=0&&startBounds[1]<startBounds[2]);
       await phone.screenshot({path:`/tmp/jungle-side-mobile-${width}-intro.jpg`,type:'jpeg',quality:78});
@@ -225,7 +227,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     }
     // Context loss (spec 7.9): the run pauses without an error, and after the restore it renders and plays on.
     const lost=await browser.newPage();lost.on('pageerror',e=>errors.push(e.message));await lost.setViewport({width:1440,height:900,deviceScaleFactor:1});await lost.evaluateOnNewDocument(virtualClock);
-    await lost.goto(base+'?seed=3892833116',{waitUntil:'networkidle0'});await lost.waitForSelector('#start:not([disabled])');await lost.click('#start');await lost.evaluate(()=>advanceFrames(60));
+    await lost.goto(base+'?seed=3892833116&angel=off',{waitUntil:'networkidle0'});await lost.waitForSelector('#start:not([disabled])');await lost.click('#start');await lost.evaluate(()=>advanceFrames(60));
     const contextCheck=await lost.evaluate(async()=>{
       const game=(await import('./app/main.mjs')).inspectGame,canvas=document.querySelector('#world'),gl=canvas.getContext('webgl2'),extension=gl.getExtension('WEBGL_lose_context');
       const event=name=>new Promise(resolve=>canvas.addEventListener(name,resolve,{once:true}));
@@ -249,7 +251,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     assert.ok(afterRestore.calls>0&&afterRestore.colors>3,JSON.stringify(afterRestore));await lost.close();checks.push('context loss pauses, restore renders and plays on');
     const reduced=await browser.newPage();await reduced.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await reduced.evaluateOnNewDocument(virtualClock);
     await reduced.evaluateOnNewDocument(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('Storage blocked');}}));
-    await reduced.goto(base,{waitUntil:'networkidle0'});await reduced.waitForSelector('#start:not([disabled])');await reduced.click('#start');await reduced.evaluate(()=>advanceFrames(240));
+    await reduced.goto(base+'?angel=off',{waitUntil:'networkidle0'});await reduced.waitForSelector('#start:not([disabled])');await reduced.click('#start');await reduced.evaluate(()=>advanceFrames(240));
     assert.equal(await reduced.$eval('#error',e=>e.hidden),true);
     await reduced.evaluate(()=>advanceFrames(120));
     const calm=await reduced.evaluate(async()=> (await import('./app/main.mjs')).inspectGame());

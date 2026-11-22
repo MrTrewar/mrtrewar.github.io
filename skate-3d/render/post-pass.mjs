@@ -50,6 +50,9 @@ export class PostPass {
         riderSize: { value: 96 },
         shadowRect: { value: new THREE.Vector4(...NO_SHADOW) },
         shadowAlpha: { value: 0.55 },
+        tFade: { value: null },
+        fadeAmount: { value: 1 },
+        fadeSize: { value: new THREE.Vector2(1, 1) },
       },
       depthTest: false,
       depthWrite: false,
@@ -81,9 +84,23 @@ export class PostPass {
     uniforms.shadowRect.value.set(...(shadow || NO_SHADOW));
   }
 
+  // Freezes the next frame into a texture at device resolution (angel transition, spec 16.2);
+  // later frames dissolve from it while setFade(share) is below 1.
+  freeze(renderer, layers, width, height) {
+    this.frozen ??= new THREE.WebGLRenderTarget(width, height, { generateMipmaps: false });
+    this.frozen.setSize(width, height);
+    this.render(renderer, layers, this.frozen);
+    this.material.uniforms.tFade.value = this.frozen.texture;
+    this.material.uniforms.fadeSize.value.set(width, height);
+  }
+
+  setFade(share) {
+    this.material.uniforms.fadeAmount.value = this.frozen ? share : 1;
+  }
+
   // The backdrop clears with its own background; play layer and overlay start transparent, so the
   // composite can lay them over the backdrop with premultiplied alpha.
-  render(renderer, { backdrop, play, overlay, camera }) {
+  render(renderer, { backdrop, play, overlay, camera }, output = null) {
     const autoClear = renderer.autoClear;
     renderer.autoClear = true;
     renderer.setRenderTarget(this.back);
@@ -98,8 +115,9 @@ export class PostPass {
       renderer.clear(true, true, true);
       renderer.render(scene, camera);
     }
-    renderer.setRenderTarget(null);
+    renderer.setRenderTarget(output);
     renderer.render(this.scene, this.camera);
+    renderer.setRenderTarget(null);
     renderer.autoClear = autoClear;
   }
 }

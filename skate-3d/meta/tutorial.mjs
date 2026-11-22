@@ -1,7 +1,8 @@
-// "Erste Line" (spec 10): the guided first run, about a minute on a fixed motif order of the
-// provisional generator (sim/generator.mjs scripted run; the chunk library follows in phase 5).
+// "Erste Line" (spec 10): the guided first run, about a minute on a fixed chunk order (since
+// phase 5 the lesson chunks of the library, sim/chunks/lessons.mjs, laid as a scripted run).
 // Every lesson opens with a long platform (time to read), then repeats its action. A fall restarts
 // the lesson; the flip lesson also asks for one clean landing with a trick. Pure: works on a Run.
+import { LESSON_CHUNKS } from "../sim/chunks/lessons.mjs";
 import { airReach } from "../sim/obstacles.mjs";
 import { PUSH } from "../sim/constants.mjs";
 import { airtime } from "../sim/physics.mjs";
@@ -11,25 +12,17 @@ export const TUTORIAL_SEED = 2026;
 export const TUTORIAL_DONE_KEY = "jungle-ride:ride-v5:tutorial";
 
 // trick: the lesson guides a held flip in the air; clean: it needs a clean trick landing.
+const TRICK_LESSONS = Object.freeze({ flip: { trick: true, clean: true } });
 export const LESSONS = Object.freeze(
-  [
-    { id: "jump", motifs: ["rest", "rest", "rest"] },
-    { id: "push", motifs: ["rest", "push", "push"] },
-    { id: "brake", motifs: ["rest", "brake2", "rest", "brake"] },
-    { id: "grind", motifs: ["rest", "rail", "rest", "rail", "rest"] },
-    {
-      id: "flip",
-      motifs: ["rest", "rest", "rest", "rest"],
-      trick: true,
-      clean: true,
-    },
-    {
-      id: "line",
-      motifs: ["rest", "push", "rest", "brake", "rest", "rail", "rest", "rest"],
-    },
-  ].map((lesson) =>
-    Object.freeze({ ...lesson, motifs: Object.freeze(lesson.motifs) }),
-  ),
+  LESSON_CHUNKS.map((chunk) => {
+    const id = chunk.id.replace("lesson-", "");
+    return Object.freeze({
+      id,
+      chunk: chunk.id,
+      motifs: chunk.pieces,
+      ...TRICK_LESSONS[id],
+    });
+  }),
 );
 
 // The jump key shows once a jump now would land this many seconds of tempo past the target's near

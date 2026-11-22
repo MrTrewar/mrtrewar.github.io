@@ -5,6 +5,8 @@
 // help, boards, settings, pause, countdown, the run (start, run, flight, push, grind), angel, card
 // and the "Erste Line" (tutorial, tutorial-push, tutorial-flip, tutorial-done).
 // node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>] [--shots <dir>]
+//   [--world neon|dunes] (phase 5 part 2: the run states in front of that world's backdrop; the
+//   "Erste Line" always rides in the jungle and is left out then)
 // --shots writes one PNG per size and state. Exit code 1 when a rule fails. Deterministic like
 // tools/capture/phase4.mjs.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -97,16 +99,19 @@ async function measure(page, state, size) {
   };
 }
 
-async function auditSize(browser, size) {
+async function auditSize(browser, size, world) {
   const { context, page, errors } = await newGamePage(browser, SIZES[size], [
     [deterministicPage, 7],
   ]);
-  await page.goto(`${GAME_URL}?seed=${RUN_SEED}`, { waitUntil: "networkidle" });
+  const start = world ? `&world=${world}` : "";
+  await page.goto(`${GAME_URL}?seed=${RUN_SEED}${start}`, { waitUntil: "networkidle" });
   await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
   await page.evaluate(installPhase4Bot);
   await page.evaluate(installAuditProbe);
   await page.evaluate(() => window.advanceFrames(10));
-  const states = [await measure(page, "intro", size)];
+  // Players see the intro only in front of the jungle (showIntro resets the run to stage 0);
+  // with ?world= it would stand in front of a world it never shows there.
+  const states = world ? [] : [await measure(page, "intro", size)];
   const hook = (state) => async () =>
     states.push(await measure(page, state, size));
   const keyboard = await keyboardChecks(page, {
@@ -134,6 +139,7 @@ async function auditSize(browser, size) {
   states.push(await measure(page, "card", size));
   keyboard.push(...(await keyboardChecks(page, {}, "card")));
   await context.close();
+  if (world) return { size, states, keyboard, errors };
   const tutorial = await auditTutorial(browser, SIZES[size], (tutorialPage, state) =>
     measure(tutorialPage, state, size),
   );
@@ -171,6 +177,7 @@ const { values } = parseArgs({
     size: { type: "string", default: "desk,land,phone,small" },
     out: { type: "string" },
     shots: { type: "string" },
+    world: { type: "string" },
   },
 });
 if (values.shots) {
@@ -182,7 +189,7 @@ const browser = await launchBrowser();
 const reports = [];
 try {
   for (const size of values.size.split(",").map((entry) => entry.trim()))
-    reports.push(await auditSize(browser, size));
+    reports.push(await auditSize(browser, size, values.world));
 } finally {
   await browser.close();
 }

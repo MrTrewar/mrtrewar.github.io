@@ -11,6 +11,7 @@ import {
   updateCoach,
   updateHud,
 } from "../ui/hud.mjs";
+import { updateFloats } from "../ui/float-points.mjs";
 import { audio, session } from "./session.mjs";
 import { updateCrash } from "./states.mjs";
 
@@ -45,13 +46,16 @@ export function animate(time) {
   const dt = Math.min((time - session.lastTime) / 1000 || 0, MAX_FRAME_SECONDS);
   session.lastTime = time;
   if (session.state !== "paused") session.visualTime += dt;
-  if (session.state === "playing") stepSimulation(dt);
+  // Hit-stop (PERFECT): the simulation and the animations hold; the camera kick plays on.
+  const frozen = session.hitStop > 0 && session.state === "playing";
+  if (frozen) session.hitStop = Math.max(0, session.hitStop - dt - 1e-6);
+  if (session.state === "playing" && !frozen) stepSimulation(dt);
   const { run, state } = session;
   const isIntro = state === "intro";
-  const visualDt = state === "paused" ? 0 : dt;
+  const visualDt = state === "paused" || frozen ? 0 : dt;
   const { world, effects } = view;
   // Camera first: backdrop layers place themselves relative to this frame's view.
-  updateCamera(visualDt);
+  updateCamera(state === "paused" ? 0 : dt);
   if (
     world.update(
       run.distance,
@@ -74,6 +78,7 @@ export function animate(time) {
     run,
     session.state === "playing",
     session.state === "paused",
+    cameraState(),
   );
   if (effects.burstCount > session.lastBlastSound) {
     audio.hit("aftershock");
@@ -87,6 +92,7 @@ export function animate(time) {
     session.lastHud = time;
   }
   fadeCallouts();
+  updateFloats();
   renderFrame(renderRider);
   requestAnimationFrame(animate);
 }

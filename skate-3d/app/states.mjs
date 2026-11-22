@@ -17,6 +17,7 @@ import { updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
 import { Run } from "../sim/run.mjs";
 import { updateHud } from "../ui/hud.mjs";
+import { clearFloats } from "../ui/float-points.mjs";
 import { onRunEvent } from "../ui/run-callouts.mjs";
 import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
@@ -27,6 +28,7 @@ import {
 } from "../ui/result-card.mjs";
 import { $ } from "./dom.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
+import { onJuiceEvent } from "./juice.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 import { settings } from "./settings.mjs";
 
@@ -77,9 +79,11 @@ export function resetRun() {
     saved: false,
     accumulator: 0,
     kick: 0,
+    hitStop: 0,
     lastHud: 0,
     crashAt: null,
   });
+  clearFloats();
   updateHud();
   $("entry").hidden = true;
   $("entry").reset();
@@ -222,5 +226,6 @@ function onCrash() {
 
 export function onEvent(event) {
   onRunEvent(event);
+  onJuiceEvent(event);
   if (event.type === "crash") onCrash();
 }

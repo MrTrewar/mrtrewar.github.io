@@ -2,6 +2,7 @@
 import { CRASH_DURATION } from "../pixel-effects.mjs";
 import { surfaceRecords } from "../render/entities.mjs";
 import { ghostView } from "../render/ghost.mjs";
+import { floatCount } from "../ui/float-points.mjs";
 import { rig, riderView } from "../render/rider.mjs";
 import { PIVOT } from "../rider/rig.mjs";
 import { view } from "../render/scene.mjs";
@@ -47,6 +48,9 @@ function worldFacts() {
     score: run?.score,
     explosionBursts: effects?.burstCount,
     visibleBursts: effects?.visibleBursts,
+    railEndMarker: effects?.railEnd.visible,
+    hitStop: session.hitStop,
+    floats: floatCount(),
     crashDuration: CRASH_DURATION,
     particles: effects?.activeCount,
     explosionAge: effects?.crashAge,
@@ -91,6 +95,7 @@ function runFacts() {
     time: run?.time,
     ticks: run?.ticks,
     jumpTime: run?.jumpTime,
+    landingTime: run?.landingTime,
     stage: run?.stage,
     flow: run?.flow.value,
     flowStage: run?.flowStage,

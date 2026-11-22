@@ -78,6 +78,16 @@ export function toGamePixel(z, y) {
   ];
 }
 
+// CSS pixel (from the top left) of a point `height` units above the rider's feet.
+export function riderScreenPoint(height = 0) {
+  const { grid } = view;
+  if (!grid) return null;
+  const { anchor } = riderView;
+  const [x, y] = toGamePixel(anchor.position.z, anchor.position.y + height);
+  const factor = grid.scale / (window.devicePixelRatio || 1);
+  return { x: x * factor, y: (grid.gameHeight - y) * factor };
+}
+
 // Draws the sprite and returns what the composite pass needs for this frame.
 export function renderRider(renderer) {
   const { sprite, anchor, shadow, visible } = riderView;

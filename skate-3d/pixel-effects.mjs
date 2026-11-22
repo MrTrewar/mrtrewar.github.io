@@ -1,5 +1,6 @@
-// Grind sparks, crash explosion (bursts, shockwave ring, particles) and the local light pulse.
-// Particles and sprites live in the overlay scene; the light lights the play scene.
+// Grind sparks, crash explosion (bursts, shockwave ring, particles) and the local light pulse;
+// since phase 3 also dust, speed lines, board trail (render/ride-particles.mjs) and the blinking
+// rail end (render/rail-end-marker.mjs). Particles and sprites live in the overlay scene.
 import * as THREE from "three";
 
 import {
@@ -9,6 +10,8 @@ import {
   explosionFrame,
 } from "./crash-sequence.mjs";
 import { ParticlePool } from "./render/particle-pool.mjs";
+import { RailEndMarker } from "./render/rail-end-marker.mjs";
+import { RideParticles } from "./render/ride-particles.mjs";
 
 export { CRASH_DURATION, explosionFrame } from "./crash-sequence.mjs";
 
@@ -68,6 +71,8 @@ export class PixelEffects {
     this.origin = new THREE.Vector3();
     this.emitter = new THREE.Vector3();
     this.pool = new ParticlePool(overlay, POOL_SIZE);
+    this.ride = new RideParticles(this.pool, reducedMotion);
+    this.railEnd = new RailEndMarker(overlay, reducedMotion);
     const atlas = burstAtlas();
     this.bursts = crashSequence(reducedMotion).map((spec) => {
       const map = atlas.clone();
@@ -109,6 +114,8 @@ export class PixelEffects {
 
   reset() {
     this.pool.reset();
+    this.ride.reset();
+    this.railEnd.hide();
     for (const burst of this.bursts) {
       burst.fired = false;
       burst.sprite.visible = false;
@@ -122,7 +129,7 @@ export class PixelEffects {
   }
 
   emit(origin, explosion = false, index = 0) {
-    const item = this.pool.free();
+    const item = this.pool.spawn();
     if (!item) return;
     item.smoke = explosion && index % 4 === 0;
     // Explosion particles fade within the 0.9 s crash (spec 3.7).
@@ -170,6 +177,11 @@ export class PixelEffects {
     sprite.visible = true;
   }
 
+  // Landing dust at the feet (platforms only; rails have their sparks).
+  landing(y, perfect = false) {
+    this.ride.dust(y, perfect);
+  }
+
   crash(y, z) {
     this.reset();
     this.crashAge = 0;
@@ -203,8 +215,11 @@ export class PixelEffects {
     this.ring.material.opacity = Math.max(0, 0.36 * (1 - this.crashAge / 0.85));
   }
 
-  update(dt, run, playing, paused = false) {
+  // camera: { z, y, width, height } of this frame (speed lines cover the view).
+  update(dt, run, playing, paused = false, camera = null) {
     if (paused) return;
+    if (camera) this.ride.update(dt, run, camera, playing);
+    this.railEnd.update(run, this.clock, playing);
     if (this.crashAge !== null) {
       this.crashAge = Math.min(CRASH_DURATION, this.crashAge + dt);
       this.updateBursts();
@@ -224,7 +239,8 @@ export class PixelEffects {
     }
     this.clock += dt;
     const stretch = this.crashAge === null;
-    for (const item of this.pool.items) item.stretch = !item.smoke && stretch;
+    for (const item of this.pool.items)
+      item.stretch = !item.smoke && !item.tint && stretch;
     this.pool.update(
       dt,
       playing ? run.speed : 0,

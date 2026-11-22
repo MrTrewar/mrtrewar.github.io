@@ -4,6 +4,7 @@ import { formatScore, session } from "../app/session.mjs";
 import { view } from "../render/scene.mjs";
 import { LEVELS as BIOMES } from "../levels.mjs";
 import { COMBO } from "../sim/constants.mjs";
+import { livePending } from "./live-points.mjs";
 import { flowStageLabel } from "./trick-label.mjs";
 import { t } from "./i18n.mjs";
 
@@ -73,8 +74,9 @@ export function updateHud() {
   $("distance").textContent = Math.floor(run.distance);
   $("speed").textContent = Math.round(run.speed * 3.6);
   $("combo").textContent = t("hud.multiplier", { value: run.combo.links });
+  // Live: what a clean landing would bank now, so a running trick no longer shows "+0".
   $("pending").textContent = t("hud.pending", {
-    value: Math.floor(run.pending),
+    value: Math.floor(livePending(run)),
   });
   $("combo-label").textContent = comboLabel(run);
   $("combo-fill").style.transform = "scaleX(" + ringShare(run) + ")";

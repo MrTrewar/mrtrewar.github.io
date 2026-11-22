@@ -104,6 +104,9 @@ export const STRINGS = deepFreeze({
     speed: "TEMPO {speed} KM/H",
     banked: "GESICHERT +{points}",
     stage: "ETAPPE {stage} +{points}",
+    float: "+{points}",
+    floatPerfect: "PERFECT +{points}",
+    floatBank: "GESICHERT +{points}",
   },
   coach: {
     initial: "Auf Plattformen fahren. Lücken überspringen. Rails grinden.",

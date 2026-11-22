@@ -45,7 +45,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     assert.ok((await inspect()).push > 1.05); await page.evaluate(() => advanceFrames(25));
     await shot('playing');
     await page.keyboard.press('Space'); await page.evaluate(() => advanceFrames(2)); await page.keyboard.down('w'); await page.evaluate(() => advanceFrames(18));
-    assert.ok((await inspect()).bodyLift > .01); assert.equal((await inspect()).trick, 'kickflip'); await shot('trick'); await page.keyboard.up('w');
+    assert.ok((await inspect()).bodyLift > .01); assert.equal((await inspect()).trick, 'kickflip'); assert.ok(await page.$eval('#pending',e=>Number(e.textContent.replace(/\D/g,''))>0),'live trick points instead of +0'); await shot('trick'); await page.keyboard.up('w');
     await page.keyboard.press('p'); const paused = await inspect(); await page.evaluate(() => advanceFrames(40));
     assert.equal((await inspect()).distance, paused.distance); await page.keyboard.press('p');
     // Advance precisely into the crash, before the leaderboard can cover its effect.
@@ -103,9 +103,9 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     // A grind: sparks, the 50-50 without direction, and the rail-end signal in the last 0.6 s.
     await page.evaluate(()=>{for(let i=0;i<2400&&inspect().state==='playing';i++){if(inspect().rail&&inspect().particles>0)break;rideCourse(1);}});
     const grinding=await inspect();assert.ok(grinding.rail);assert.ok(grinding.particles>0);assert.ok(grinding.grind.type,JSON.stringify(grinding.grind));await shot('grind');
-    const ending=await page.evaluate(()=>{for(let i=0;i<400&&inspect().rail;i++){const r=inspect();if(r.grind.ending)return {ending:true,coach:document.querySelector('#coach').textContent};advanceFrames(1);}return {ending:false};});
-    assert.equal(ending.ending,true);await page.evaluate(()=>advanceFrames(6));const coachText=await page.$eval('#coach',e=>e.hidden?'':e.textContent);assert.ok(coachText.includes('RAIL-ENDE'),coachText);await shot('rail-end');
-    checks.push('grind type and sparks','rail-end signal before the end');
+    const ending=await page.evaluate(()=>{for(let i=0;i<400&&inspect().rail;i++){const r=inspect();if(r.grind.ending){let marker=false;for(let j=0;j<6;j++){marker||=inspect().railEndMarker;advanceFrames(1);}return {ending:true,marker,coach:document.querySelector('#coach').textContent};}advanceFrames(1);}return {ending:false};});
+    assert.equal(ending.ending,true);assert.equal(ending.marker,true,'the rail end blinks at the rail');await page.evaluate(()=>advanceFrames(6));const coachText=await page.$eval('#coach',e=>e.hidden?'':e.textContent);assert.ok(coachText.includes('RAIL-ENDE'),coachText);await shot('rail-end');
+    checks.push('grind type and sparks','rail-end signal before the end','blinking marker at the rail end');
     await controller(page);
     const levelSeen=new Map(),levelShots=new Set(),specialShots=new Set();let countdownChecked=false,precisionShot=false;
     const specials=['spin900','spin1080','mctwist','backflip','doublebackflip','superman','christair','rocketair','rodeo900','triplevarial'];

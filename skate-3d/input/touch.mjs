@@ -17,8 +17,13 @@ function wireButton(button) {
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     if (session.state !== "playing") return;
-    button.setPointerCapture(event.pointerId);
     holdPointer(event.pointerId, action);
+    // The pointer can already be gone (quick tap, synthetic events); holding still works.
+    try {
+      button.setPointerCapture(event.pointerId);
+    } catch {
+      // without capture the release comes from pointerup on the button
+    }
   });
   for (const eventName of [
     "pointerup",

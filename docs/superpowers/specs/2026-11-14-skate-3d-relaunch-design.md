@@ -73,11 +73,13 @@ Referenzbilder: `…/research/2026-11-14-skate-3d-relaunch/bilder/ist-*.jpg`.
 
 > **Geändert nach Gate C am 2026-11-22.** Grund: Der Nutzer gab Gate C nicht frei („Langweilig, zu langsam und man muss ja eigentlich nur Leertaste drücken. Man muss sich gar nicht mehr bewegen.“). Beschlossen: schneller, Push und Bremse werden nötig, Tricks geben Tempo, schwerer. Alte Werte stehen jeweils in Klammern.
 
+> **Geändert nach Gate C, 2. Vorlage, 2026-11-22.** Grund: Der Nutzer gab Gate C wieder nicht frei („Der Spieler ist nicht frei beweglich, sondern das stoppt so merkwürdig. Also wenn ich A drücke, dann habe ich eigentlich gar keine Bewegung. Und D. Und bei D ist dieses Anpuschen ist auch relativ unbeweglich.“). Ursache: Die Kamera fuhr mit dem Bodentempo samt Push mit, die Figur stand fest bei ihrem Ankerpunkt; Push und Bremse sah man nur am Hintergrund. Beschlossen: Die Figur bewegt sich mit A/D sichtbar im Bild, in der Luft gibt es eine schwächere Luftsteuerung.
+
 ### 3.1 Steuerung
 
 | Aktion                                                       | Tastatur             | Touch                    | Gamepad                |
 | ------------------------------------------------------------ | -------------------- | ------------------------ | ---------------------- |
-| Pushen / Bremsen (am Boden), Vor- und Rücklage (in der Luft) | D oder → / A oder ←  | zwei Tasten links        | Stick oder Steuerkreuz |
+| Im Bild nach vorn / zurück: am Boden Pushen / Bremsen, in der Luft Luftsteuerung | D oder → / A oder ←  | zwei Tasten links        | Stick oder Steuerkreuz |
 | Springen (Ollie). In der Luft halten: Spin                   | Leertaste            | große Taste rechts unten | A                      |
 | Flip (in der Luft halten)                                    | W oder ↑             | Taste rechts, darüber    | X                      |
 | Grab (in der Luft halten)                                    | S oder ↓             | Taste rechts, daneben    | B                      |
@@ -92,7 +94,9 @@ Es gibt keine PRO-Taste und keine LAND-Taste mehr. Alle Eingaben laufen über ei
 - **Grundtempo je Etappe**, nicht je Sekunde: `min(19, 13 + 1,5 × Etappe)` m/s (vorher `min(16, 9,5 + 1,1 × Etappe)`). Die ersten 2 s eines Laufs rollen von 10 auf 13 an (vorher 6 s von 7,5 auf 9,5).
 - **Flow-Stufe** multipliziert: Cruise ×1,00, Flow ×1,05, Fire ×1,10 (vorher ×1,12 / ×1,25), weil gelandete Tricks jetzt eigenes Tempo geben.
 - **Trick-Schub:** Jede gelandete Trick-Landung legt einen Schub auf das Tempo: PERFECT +8 %, CLEAN +5 %, SKETCHY +2 %, zusammen höchstens +8 %. Er klingt mit 3 % pro Sekunde ab, Bremsen verbraucht ihn (60 % pro Sekunde), ein BAIL löscht ihn. **Untergrenze:** Ohne Tricks fällt das Tempo auf das Etappen-Grundtempo zurück, nie darunter (außer durch Bremsen oder Bail). Höchsttempo damit 19 × 1,10 × 1,08 ≈ 22,6 m/s (vorher 20 m/s); mit Push bis ≈ 32 m/s.
-- **Pushen und Bremsen** ersetzt den freien Seitenversatz: Faktor 0,5 bis 1,45 (vorher 0,85 bis 1,15), am Boden mit 3,5 pro Sekunde änderbar (volle Wirkung nach 0,13 s, vorher 0,33 s). In der Luft wirkt die beim Absprung gehaltene Taste noch 0,25 s weiter, danach bleibt der Faktor; in der Luft neu gedrückte Pfeile sind nur Trick-Varianten und ändern das Tempo nicht (vorher ±0,05 um den Absprungwert). Push × Bail fällt nie unter 0,5. Pushen löst einen Bail dreimal so schnell. Die Figur hat eine echte Weltposition, die Kamera folgt ihr. `run.x` entfällt.
+- **Pushen und Bremsen** ersetzt den freien Seitenversatz: Faktor 0,5 bis 1,45 (vorher 0,85 bis 1,15), am Boden mit 5 pro Sekunde änderbar (volle Wirkung nach 0,09 s bei D und 0,10 s bei A; nach Gate C, 2. Vorlage, vorher 3,5 pro Sekunde und 0,13 s, Grund: „relativ unbeweglich“). Push × Bail fällt nie unter 0,5 (eine Luftsteuerung mit A darf allein darunter). Pushen löst einen Bail dreimal so schnell. Die Figur hat eine echte Weltposition, die Kamera folgt ihr. `run.x` entfällt.
+- **Bodentempo = Fahrtempo + Eigentempo** (seit Gate C, 2. Vorlage): Das Fahrtempo ist Etappe × Flow × Trick-Schub × Grind (in der Luft das Absprungtempo), damit fährt die Kamera. Push, Bremse, Luftsteuerung und Bail sind das Eigentempo der Figur; die Differenz bewegt sie im Bild (Abschnitt 5). Push-Lücken und Bremssteine brauchen weiter ihre Eingabe, die Markierungen bleiben.
+- **Luftsteuerung** (seit Gate C, 2. Vorlage; vorher wirkte nur die beim Absprung gehaltene Taste noch 0,25 s, in der Luft gedrückte Pfeile waren nur Trick-Varianten): Nach einem Sprung verschiebt A/D den Faktor um höchstens ±0,15 um den Absprungwert, mit 1 pro Sekunde (volle Wirkung nach 0,15 s); ohne Taste kehrt er dorthin zurück. Ein Sprung wird so um bis zu rund 15 % länger oder kürzer. Beim Abrollen von einer Kante bleibt der Faktor (keine Luftsteuerung ohne Sprung), damit die Coyote-Weite der Push-Lücken stimmt. Die Pfeile bleiben zugleich Trick-Varianten (mit Flip: Pop Shuvit / Heelflip, mit Grab: Nosegrab / Melon). Luftsteuerung allein schafft keine Push-Lücke und keinen Bremsstein (Abschnitt 4.2).
 - Warum 0,5/1,45 statt der beschlossenen „etwa 0,65 bis 1,4“: Das Fenster einer Push-Lücke ist etwa (Flugzeit + Coyote) × (1 − 1/Push); erst mit 1,45 bleibt es bei Fire über 300 ms. Bremssteine brauchen 0,5, damit der gebremste Sprung vom Stein mindestens 300 ms Fenster hat. Die Sprungphysik bleibt aus demselben Grund (kürzere Flüge verkleinern das Push-Fenster).
 - Coyote-Zeit 0,12 s und Sprungpuffer 0,15 s bleiben.
 
@@ -176,8 +180,8 @@ Schrägen brauchen in der Simulation Flächen mit Start- und Endhöhe. Die Figur
 > **Geändert nach Gate C am 2026-11-22.** Grund: Der Nutzer gab Gate C nicht frei („Langweilig, zu langsam und man muss ja eigentlich nur Leertaste drücken. Man muss sich gar nicht mehr bewegen.“). Beschlossen: schneller, Push und Bremse werden nötig, Tricks geben Tempo, schwerer. Alte Werte stehen jeweils in Klammern.
 
 - **Lücken-Regel (freie Sprünge):** Die Lücke wird so bemessen, dass ein Absprung an der Kante bei mittlerer Flow-Stufe in der Mitte der Zielfläche landet: `Lücke = Flugweite(v_mittel) − Länge/2 − 0,5`. Nach einem Bremsziel gilt das gebremste Tempo (×0,5), weil man dort noch bremst. Zielflächen sind mindestens `0,32 s × v_max` lang (Präzision) beziehungsweise `0,5 s × v_max` (normal); normale Ziele und Erholungsflächen werden je Etappe um 10 % kürzer, bis auf diese Untergrenze (vorher fest 0,6 s).
-- **Push-Lücke:** länger als jede Landung ohne Eingabe (Abrollen und Sprung in der letzten Coyote-Zeit eingerechnet) plus 0,03 s Reserve. Die Absprungfläche trägt am Ende vier orange Pfeile und eine orange Kante, die Coach-Zeile sagt „PUSH-LÜCKE“. Push-Ziele und Push-Absprünge sind so lang wie Erholungsflächen und werden nicht kürzer.
-- **Bremssteine:** ein kurzer Stein (0,3 s Cruise-Tempo) oder zwei, dann ein kurzes Bremsziel (0,46–0,50 s). Steine und Ziel stehen so dicht, dass schon der früheste ungebremste Sprung vom Stein über das Ziel fliegt. Blaue Kante und blaue Endbalken, Coach-Zeile „BREMSSTEINE“. Vor Steinen liegt immer eine lange Fläche oder eine Rail (Zeit, um von ×1,45 auf ×0,5 zu bremsen).
+- **Push-Lücke:** länger als jede Landung ohne Eingabe (Abrollen und Sprung in der letzten Coyote-Zeit eingerechnet) plus 0,03 s Reserve. Seit Gate C, 2. Vorlage, kommt die volle Luftsteuerung dazu (`airReach` in `sim/obstacles.mjs`): Wer nur in der Luft D drückt, landet trotzdem in der Lücke; wer am Boden pusht und D in der Luft hält, gewinnt dieselbe Weite dazu, sein Fenster bleibt. Die Absprungfläche trägt am Ende vier orange Pfeile und eine orange Kante, die Coach-Zeile sagt „PUSH-LÜCKE“. Push-Ziele und Push-Absprünge sind so lang wie Erholungsflächen und werden nicht kürzer.
+- **Bremssteine:** ein kurzer Stein (0,3 s Cruise-Tempo) oder zwei, dann ein kurzes Bremsziel (0,46–0,50 s). Steine und Ziel stehen so dicht, dass schon der früheste ungebremste Sprung vom Stein über das Ziel fliegt, seit Gate C, 2. Vorlage, auch mit A nur in der Luft (Abstand Deck–Stein und Stein–Ziel um `airReach` kürzer). Blaue Kante und blaue Endbalken, Coach-Zeile „BREMSSTEINE“. Vor Steinen liegt immer eine lange Fläche oder eine Rail (Zeit, um von ×1,45 auf ×0,5 zu bremsen).
 - **Abfolge:** 170 m Einrollen ohne Pflicht-Eingabe, danach Zyklen, die jeweils mit einer Push-Lücke beginnen; ab Etappe 3 kommen dichtere Zyklen mit mehr Push-Lücken dazu. Anteil der Sprünge, die Push oder Bremse brauchen: 40 bis 60 % (gemessen 44,6 %).
 - **Garantien, als Test und im Labor geprüft** (200 Seeds, sechs Etappen): Jeder Pflichtsprung hat in jeder Flow-Stufe ein Zeitfenster von mindestens 300 ms **mit der richtigen Eingabe** (vorher: ohne Pushen oder Bremsen). Die Nahkante des Ziels ist bei Fire für freie Sprünge und Bremssteine mindestens 0,8 s vor Erreichen der Absprungkante im Bild; bei Push-Lücken sind es die Pfeile (die Lücke ist länger als der Bildausschnitt erlaubt, siehe Abschnitt 11). Keine Pflichtfläche ist unerreichbar.
 - Der Kurs hängt nur vom Seed und von der Distanz ab, nie vom Verhalten des Spielers. Tagesline und Ghost bleiben damit vergleichbar.
@@ -194,6 +198,10 @@ Schrägen brauchen in der Simulation Flächen mit Start- und Endhöhe. Die Figur
 
 - **Fester Zoom je Gerät**, kein Herauszoomen mit dem Tempo. Die Sichtbreite liegt bei 34 bis 46 Welteinheiten (Hochformat rund 30).
 - **Vorhalt statt Zoom:** Die Figur steht bei 30 % der Bildbreite, mit steigendem Tempo wandert sie auf 15 % (geändert nach Gate C am 2026-11-22, vorher 22 %, Tempo-Spanne jetzt 13 bis 20,9 m/s; Grund: freie Sprünge bei Fire behalten so 0,8 s Vorschau, `tools/lab/camera-variants.mjs`).
+- **Freie Bewegung im Bild** (geändert nach Gate C, 2. Vorlage, 2026-11-22; Grund und Zitat in Abschnitt 3; vorher stand die Figur fest am Ankerpunkt, die Kamera fuhr mit dem Bodentempo): Die Kamera fährt mit dem Fahrtempo, die Figur mit dem Bodentempo. Ihr Vorsprung `run.offset` (Welteinheiten, Teil des Run-Zustands, tick-genau und im Replay) wächst mit dem Eigentempo. Eine Kamerafeder zieht ihn zurück: 0,8 pro Sekunde bei 13 m/s bis 2,4 pro Sekunde bei 20,9 m/s, so bleibt der Ankerpunkt tempoabhängig und die Vorschau bei Fire erhalten. Weiche Wände bei 10 % und 65 % der Bezugsbreite (34 Einheiten), in den letzten 30 % davor bremst eine Randkraft (6 pro Sekunde), an der Wand ist hart Schluss. Am schmalen Hochformat klemmt die Zeichnung zusätzlich auf 8 bis 70 % des Bildes.
+  - Gemessen (`tools/lab/measure-movement.mjs`): ein Spiel-Pixel pro Bild nach 67 ms (Start) bzw. 50 ms (Fire), vier Spiel-Pixel nach 83 ms; 1 s D bei 13 m/s: 11 % der Bildbreite, nach 3 s 18 %; A bei Fire höchstens 4,7 % (10-%-Wand).
+  - **Loslassen: zurückrollen, nicht stehen bleiben.** Gründe: Das Bodentempo ist nach 0,1 s wieder das Fahrtempo, die Sprungweiten freier Sprünge stimmen also unabhängig von der Stelle im Bild; die Vorschau kommt zurück; die Kamera wechselt ihr Tempo stetig (ruhig). Die halbe Strecke ist nach 0,93 s (Start) bzw. 0,33 s (Fire) zurück, ohne Überschwingen.
+  - Gegen Zucken: Die Kamera dämpft nur den Ankerteil; der Versatz kommt tick-genau aus der Simulation, der Blickpunkt rastet auf das Spielraster, der Rest-Ausgleich der Spielebene rechnet mit Kamera + Versatz. Kamerafeste Hintergrundebenen (Vordergrund, Fernebene, Fluss) scrollen mit Distanz − Kamera.
 - **Vertikal:** Die Kamera folgt der Standhöhe weich und rastet bei der Landung ein.
 - **Figurhöhe am Bildschirm:** 48 bis 64 Spiel-Pixel auf allen Geräten, im Hochformat mindestens 36.
 - Kamerawackeln nur kurz und nur ohne `prefers-reduced-motion`.
@@ -311,26 +319,30 @@ Ausweichweg, falls drei Runden nicht zur Ähnlichkeit führen: Der Nutzer erzeug
 
 Das Labor wird Teil des Repos (`skate-3d/tools/lab/`) und Teil der Abnahme. Vorarbeit: `…/lab-prototypen/balance/`.
 
-Geändert nach Gate C am 2026-11-22 (Grund siehe Abschnitt 3): „Heute“ ist der Stand von Phase 3 (Gate C, `…/gate-c/labor-phase-3.md`), „Gemessen“ der Stand nach der Überarbeitung (`…/gate-c/labor-gate-c-2.md`).
+Geändert nach Gate C am 2026-11-22 (Grund siehe Abschnitt 3): „Heute“ ist der Stand von Phase 3 (Gate C, `…/gate-c/labor-phase-3.md`), „2. Vorlage“ der Stand nach der ersten Überarbeitung (`…/gate-c/labor-gate-c-2.md`). Geändert nach Gate C, 2. Vorlage, 2026-11-22 (Grund und Zitat in Abschnitt 3): „Gemessen“ ist der Stand mit freier Bewegung und Luftsteuerung (`…/gate-c/labor-gate-c-3.md`), dazu drei neue Zeilen zur Bewegung im Bild.
 
-| Kennzahl | Heute (Phase 3) | Ziel v5 | Gemessen |
-| --- | --- | --- | --- |
-| Überleben, Bot mit σ 80 ms (Median) | 300 s | 60 bis 150 s | 212 s (verfehlt, siehe unten) |
-| Überleben, Bot mit σ 120 ms | 130 s | 30 bis 80 s | 35 s |
-| Überleben, Bot mit σ 160 ms | 38 s | 10 bis 40 s | 16 s |
-| Erste Etappe geschafft, Bot mit σ 120 ms | 83 % | 40 bis 70 % | 45 % |
-| Überleben, Bot der nur springt (Median) | kam überall durch | unter 20 s | 16,8 s |
-| Anteil Sprünge, die Push oder Bremse brauchen | 0 % | 40 bis 60 % | 44,6 % |
-| Kleinstes Sprungfenster mit der richtigen Eingabe | 317 ms (ohne Eingabe) | mindestens 300 ms in jeder Flow-Stufe | 317 ms |
-| Tempo ohne Tricks gegenüber Trick-Bot | gleich | messbar langsamer (höchstens 95 %) | 82 % |
-| Nahkante im Bild vor der Absprungkante (Fire), freie Sprünge und Bremssteine | 0,87 s | mindestens 0,8 s | 0,89 s |
-| Push-Pfeile im Bild vor der Absprungkante (Fire) | entfällt | mindestens 0,8 s | 0,93 s |
-| Vom Spieler unverschuldete Trick-Abbrüche | 0 % | 0 | 0 % |
-| Anteil Flugzeit (nur dokumentiert) | 54,8 % | 40 bis 50 % | 61,8 % |
-| Längster Grind (nur dokumentiert) | 2,3 s | 2 bis 4 s | 4,5 s |
+| Kennzahl | Heute (Phase 3) | Ziel v5 | 2. Vorlage | Gemessen |
+| --- | --- | --- | --- | --- |
+| Überleben, Bot mit σ 80 ms (Median) | 300 s | 60 bis 150 s | 212 s | 267 s (verfehlt, siehe unten) |
+| Überleben, Bot mit σ 120 ms | 130 s | 30 bis 80 s | 35 s | 33 s |
+| Überleben, Bot mit σ 160 ms | 38 s | 10 bis 40 s | 16 s | 16 s |
+| Erste Etappe geschafft, Bot mit σ 120 ms | 83 % | 40 bis 70 % | 45 % | 42,5 % |
+| Überleben, Bot der nur springt (Median) | kam überall durch | unter 20 s | 16,8 s | 16,8 s |
+| Anteil Sprünge, die Push oder Bremse brauchen | 0 % | 40 bis 60 % | 44,6 % | 44,6 % |
+| Kleinstes Sprungfenster mit der richtigen Eingabe | 317 ms (ohne Eingabe) | mindestens 300 ms in jeder Flow-Stufe | 317 ms | 300 ms |
+| Tempo ohne Tricks gegenüber Trick-Bot | gleich | messbar langsamer (höchstens 95 %) | 82 % | 81 % |
+| Nahkante im Bild vor der Absprungkante (Fire), freie Sprünge und Bremssteine | 0,87 s | mindestens 0,8 s | 0,89 s | 0,89 s |
+| Push-Pfeile im Bild vor der Absprungkante (Fire) | entfällt | mindestens 0,8 s | 0,93 s | 0,93 s |
+| Vom Spieler unverschuldete Trick-Abbrüche | 0 % | 0 | 0 % | 0 % |
+| Reaktion: Tastendruck bis 1 Spiel-Pixel pro Bild (A/D am Boden) | Figur stand fest | höchstens 200 ms | entfällt | 67 ms |
+| Weg im Bild nach 1 s D bei 13 m/s (nur dokumentiert) | 0 % | – | 0 % | 11 % |
+| Vorschau-Verlust durch den Versatz bei Fire, Bot σ 80 ms (p90, nur dokumentiert) | entfällt | – | entfällt | 0,00 s (3,3 % der Sprünge später, höchstens 0,71 s) |
+| Anteil Flugzeit (nur dokumentiert) | 54,8 % | 40 bis 50 % | 61,8 % | 61,3 % |
+| Längster Grind (nur dokumentiert) | 2,3 s | 2 bis 4 s | 4,5 s | 4,6 s |
 
+- **Nach der 2. Vorlage:** Die Strecke ist eine andere (Push-Lücken länger, Steine und Bremsziele dichter um die Luftsteuerung), deshalb verschieben sich alle Laufwerte leicht. Das kleinste Fenster von 300 ms ist ein einzelner freier Präzisionssprung bei Fire (Seed 887559774), nicht die Luftsteuerung; Push-Lücken haben weiter mindestens 317 ms. σ 80 stieg von 212 auf 267 s, weil die Luftsteuerung mit dem Fahrtempo wächst und gute Spieler bei Flow und Fire mehr Spielraum gewinnt; eine schnellere Luftsteuerung (3,5 pro Sekunde) änderte daran nichts (268,8 s).
 - **σ 80 ms verfehlt:** Mit Fenstern ≥ 300 ms ist das Sturzrisiko je Sprung bei σ 80 klein (Gauß-Rand); es höher zu machen, ohne σ 120 unter 30 s und die erste Etappe unter 40 % zu drücken, gelingt mit keiner gemessenen Variante (kürzere Steine 0,24/0,40: σ 80 124 s, aber σ 120 25 s und erste Etappe 30 %). Entscheidung beim Nutzer (Gate C).
-- **Nahkante bei Push-Lücken:** Bei Fire mit Push fliegt man mit ≈ 32 m/s, die Lücke ist ≈ 23 Einheiten lang; 0,8 s Vorschau bräuchte ≈ 47 Einheiten vor der Figur, mehr als der feste Zoom (34 bis 46) zeigt. Gemessen 0,22 s (Desk) und 0,31 s (844×390). Ersatz: Die Pfeile auf der Absprungfläche sind mindestens 0,93 s vorher im Bild, die Push-Lücke ist damit ohne das Ziel lesbar.
+- **Nahkante bei Push-Lücken:** Bei Fire mit Push fliegt man mit ≈ 32 m/s, die Lücke ist ≈ 23 Einheiten lang; 0,8 s Vorschau bräuchte ≈ 47 Einheiten vor der Figur, mehr als der feste Zoom (34 bis 46) zeigt. Gemessen 0,22 s (Desk) und 0,31 s (844×390), seit der Luftsteuerung (längere Push-Lücken) 0,13 s und 0,22 s. Ersatz: Die Pfeile auf der Absprungfläche sind mindestens 0,93 s vorher im Bild, die Push-Lücke ist damit ohne das Ziel lesbar.
 
 Die Bots müssen für v5 neue Eingaben lernen (Halten, Loslassen, Pushen). Ein „Trick-Bot" hält Flip für n Drehungen und lässt mit Streuung los. Seit Gate C lesen alle Bots die Markierung (Push-Lücke, Steine, Bremsziel), springen erst, wenn das Tempo steht, und zielen mit Gauß-Streuung σ auf die Mitte des Druckfensters.
 

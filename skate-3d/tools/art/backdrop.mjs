@@ -3,7 +3,11 @@
 // close tones of the world palette and cross-fade the ends into a seamless tile.
 // The first version mirrored the image; the mirror seam made symmetric "faces" out of ferns
 // and vines, and the full detail competed with the silhouettes. Needs ImageMagick 7 (`magick`).
-// node skate-3d/tools/art/backdrop.mjs [--world jungle]
+// Phase 5 part 2: Neon District from level2_bg.jpg. Only the dense lower city is used (the sky of the
+// image would cover the palette sky); the moon and every garbled sign are painted over in the
+// building tone before the downscale (the moon is its own sprite, readable signs stand in front,
+// render/worlds/neon-backdrop.mjs), and a fourth tone keeps the lit windows.
+// node skate-3d/tools/art/backdrop.mjs [--world jungle|neon]
 import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -30,7 +34,45 @@ const WORLDS = Object.freeze({
     // Columns cross-faded from the right end into the left end.
     seam: 48,
   },
+  neon: {
+    source: "assets/images/backgrounds/level2_bg.jpg",
+    // From under the skyline tops to above the ground strip and the watermark.
+    crop: { width: 1024, height: 445, x: 0, y: 480 },
+    // Garbled signs, in crop coordinates: the big sign, vertical signs, small boards.
+    paint: {
+      tone: "#2a3560",
+      rects: [
+        [488, 0, 618, 75],
+        [745, 110, 780, 240],
+        [336, 110, 360, 280],
+        [402, 120, 437, 260],
+        [95, 232, 130, 322],
+        [643, 275, 662, 352],
+        [735, 275, 760, 352],
+        [780, 300, 852, 332],
+        [0, 198, 54, 240],
+        [965, 198, 1024, 240],
+        [430, 180, 476, 260],
+      ],
+    },
+    height: 135,
+    blur: 1.2,
+    thresholds: [0.2, 0.36, 0.58],
+    // Lighter than the silhouettes (#11183a, #1a2450, #263566): violet haze; the light tone is
+    // the lit windows.
+    tones: ["#26285e", "#303270", "#403d84", "#9a80c8"],
+    seam: 24,
+  },
 });
+
+// Brightness → tone index / (tones − 1): "u<a?0:(u<b?0.5:1)" for three tones.
+function toneExpression(thresholds) {
+  const last = thresholds.length;
+  return thresholds.reduceRight(
+    (inner, threshold, index) => `(u<${threshold}?${index / last}:${inner})`,
+    "1",
+  );
+}
 
 async function size(file) {
   const { stdout } = await run("magick", [
@@ -52,11 +94,19 @@ async function buildBackdrop(name) {
   try {
     await mkdir(outDir, { recursive: true });
     const { width, height, x, y } = world.crop;
+    const paint = world.paint
+      ? [
+          "-fill",
+          world.paint.tone,
+          ...world.paint.rects.flatMap((rect) => ["-draw", `rectangle ${rect.join(",")}`]),
+        ]
+      : [];
     await run("magick", [
       path.join(root, world.source),
       "-crop",
       `${width}x${height}+${x}+${y}`,
       "+repage",
+      ...paint,
       "-blur",
       `0x${world.blur}`,
       "-filter",
@@ -98,13 +148,12 @@ async function buildBackdrop(name) {
       "-composite",
       file("blend"),
     ]);
-    const [low, high] = world.thresholds;
     await run("magick", [
       file("blend"),
       file("middle"),
       "+append",
       "-fx",
-      `u<${low}?0:(u<${high}?0.5:1)`,
+      toneExpression(world.thresholds),
       "(",
       ...world.tones.map((tone) => `xc:${tone}`),
       "+append",

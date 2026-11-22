@@ -4,7 +4,7 @@ import { wireTouch } from "../input/touch.mjs";
 import { buildGhost } from "../render/ghost.mjs";
 import { applyDeck, loadRider, riderScenes } from "../render/rider.mjs";
 import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs";
-import { renderHelpLists } from "../ui/help.mjs";
+import { renderHelpLists, renderQuickHelp } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
 import {
   closeHelp,
@@ -82,6 +82,7 @@ function wireWindow() {
 async function init() {
   applyStrings();
   renderHelpLists();
+  renderQuickHelp();
   try {
     buildScene();
     await loadRider();

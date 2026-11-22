@@ -21,7 +21,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await shot('intro');
     await guide(page,'desktop');
     assert.equal(await page.$$eval('#deck-options button',e=>e.length),1);
-    checks.push('current help and board requirements','scroll starts at top','dialog keyboard focus trap','board selection keeps focus','help never shifts canvas');
+    assert.deepEqual(await page.$eval('#quick-help',e=>{const r=e.getBoundingClientRect();return [e.children.length,e.querySelectorAll('.keycap').length>=3,r.height>0&&r.bottom<=innerHeight];}),[3,true,true],'three-line quick help on the start screen');checks.push('three-line quick help','current help and board requirements','scroll starts at top','dialog keyboard focus trap','board selection keeps focus','help never shifts canvas');
     await page.click('#start');
     await page.evaluate(()=>advanceFrames(1));
     // Phase 3: fixed zoom from the pixel grid, 34 to 46 units in landscape (1440x900 at ratio 1: 45); rider at 30 percent at the start tempo.

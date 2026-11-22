@@ -10,13 +10,7 @@
 #start-label{font-size:11px;line-height:1.4}
 .best-intro{font-size:8px;letter-spacing:1.5px;color:#d6dcca}
 .best-intro strong{font-family:var(--display);font-size:27px;font-weight:normal;display:block;margin-top:4px;letter-spacing:1px}
-.howto{display:flex;gap:32px;border-top:1px solid var(--line);max-width:405px}
-.howto>div{min-height:52px}
-.howto p{font-size:9px;margin:10px 0 0;color:#d6dcca}
 .keycap{display:inline-grid;place-items:center;min-width:24px;height:24px;border:1px solid var(--line);border-bottom-width:3px;font-size:10px;margin-right:5px}
-.wide{padding:0 10px}
-.rail-icon{font-size:21px;line-height:24px}
-.mobile-hint{display:none}
 .load-status{font-size:9px;opacity:.7;line-height:1.5;max-width:380px;min-height:14px}
 .modal-layer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(9,30,24,.6);backdrop-filter:blur(7px);z-index:20;padding:18px;overflow:auto}
 .dialog{width:min(490px,100%);max-height:calc(100dvh - 36px);overflow-y:auto;background:var(--ink);padding:28px 32px}
@@ -46,17 +40,12 @@
 .leaderboard li:not(.empty)::before{counter-increment:rank;content:'0' counter(rank);font-size:9px;color:#a0b791;min-width:17px}
 .leaderboard .empty{font-size:10px;color:#b5c7ae}
 .save-status:empty{display:none}
-@media (hover:none),(pointer:coarse){
-.mobile-hint{display:block;font-size:10px;line-height:1.7;opacity:.7}
-.howto{display:none}
-}
 @media (max-width:760px){
 .intro{left:7vw;width:86vw;top:auto}
 .intro-copy{font-size:11px;max-width:360px}
 .eyebrow{font-size:8px;letter-spacing:1.8px;margin-bottom:15px}
 .intro-actions{gap:18px}
 .primary{min-height:49px;padding:13px 17px}
-.howto{gap:25px;margin-top:23px;padding-top:17px}
 .dialog{padding:25px 22px}
 .load-status{font-size:8px}
 }
@@ -64,7 +53,6 @@
 .intro{top:90px;transform:none;width:500px}
 .intro h1{font-size:79px}
 .intro-copy{margin:15px 0;font-size:11px}
-.howto{margin-top:20px;padding-top:14px}
 .eyebrow{margin-bottom:12px}
 .load-status{margin-top:8px}
 }
@@ -83,7 +71,6 @@
 .mode-info{font-size:9px;line-height:1.6;min-height:30px;max-width:405px;color:#d8e1c9;margin:10px 0 14px}
 .intro-copy{margin-bottom:15px}
 .intro{transform:translateY(-45%)}
-.howto{margin-top:20px;padding-top:15px}
 .extras{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:12px}
 .extras a{text-decoration:none}
 .text-button{background:none;border:0;border-bottom:1px solid var(--line);padding:8px 0;color:var(--cream);font-size:9px;letter-spacing:1px}
@@ -98,13 +85,11 @@
 .mode-info{font-size:8px;margin-bottom:12px}
 .intro-copy{margin:15px 0}
 .intro .load-status{display:none}
-.intro .mobile-hint{font-size:9px;margin-bottom:0}
 }
 @media (max-height:760px) and (min-height:501px){
 .intro{top:90px;bottom:auto;transform:none}
 .intro h1{font-size:76px}
 .intro-copy{font-size:10px;line-height:1.6;margin:12px 0}
-.howto{display:none}
 .mode-picker{margin-top:10px}
 .eyebrow{margin-bottom:10px}
 .load-status{display:none}
@@ -117,7 +102,10 @@
 .intro .mode-info{position:absolute;left:55%;right:0;top:49px;font-size:8px;min-height:30px;margin:4px 0}
 .intro .intro-actions{position:absolute;left:55%;right:0;top:106px}
 .intro .extras{position:absolute;left:55%;right:0;top:166px;margin:0}
-.howto,.mobile-hint,.load-status{display:none!important}
+.intro-copy,.load-status{display:none!important}
+.intro .quick-help{max-width:46%;margin-top:12px;padding-top:9px;gap:3px}
+.intro .quick-help li{font-size:9px;line-height:1.5}
+.intro .quick-help .keycap{min-width:16px;height:16px;font-size:8px}
 .intro .best-intro{font-size:7px}
 .intro .primary{min-height:42px}
 }
@@ -167,3 +155,8 @@
 @keyframes end-fade{from{opacity:0}to{opacity:1}}
 @keyframes card-in{from{transform:translateY(48px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){#end:not([hidden]) .dialog{animation:end-fade .2s ease-out both}}
+.quick-help{list-style:none;margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--line);max-width:470px;display:grid;gap:6px}
+.quick-help li{font-size:10px;line-height:1.7;color:#d6dcca}
+.quick-help .keycap{min-width:20px;height:20px;padding:0 5px;font-size:9px;margin:0 3px;vertical-align:middle;color:var(--cream)}
+@media (max-width:760px){.quick-help{margin-top:14px;padding-top:10px;gap:4px}.quick-help li{font-size:9px;line-height:1.6}}
+@media (max-width:760px) and (max-height:700px){.intro-copy{display:none}.quick-help{margin-top:12px;padding-top:8px}}

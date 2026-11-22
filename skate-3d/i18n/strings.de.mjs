@@ -50,14 +50,18 @@ export const STRINGS = deepFreeze({
     loading: "STRECKE WIRD GELADEN",
     ready: "RUN STARTEN",
     bestSegments: ["DEIN REKORD", ""],
-    keyLeft: "A",
-    keyRight: "D",
-    keyJump: "SPACE",
-    howtoMove: "Pushen / bremsen",
-    howtoTricks: "W Flip · S Grab · SPACE halten = Spin",
-    howtoRails: "Auf Rails landen",
-    mobileHint:
-      "→ pusht, ← bremst. FLIP, GRAB und SPRUNG halten, vor dem Aufsetzen loslassen.",
+    // Start-screen quick help (three lines per device); [key] is drawn as a key cap.
+    quickLabel: "Kurzanleitung",
+    quickKeys: [
+      "[D] pusht · [A] bremst: so passt die Weite",
+      "[SPACE] springt · halten = Spin · auf Rail landen = Grind",
+      "Luft: [W] Flip / [S] Grab halten, vor dem Landen loslassen",
+    ],
+    quickTouch: [
+      "[→] pusht · [←] bremst: so passt die Weite",
+      "[SPRUNG] springt · halten = Spin · Rail = Grind",
+      "Luft: [FLIP] / [GRAB] halten, vor dem Landen loslassen",
+    ],
     extrasLabel: "Spielhilfe und weitere Projekte",
     helpToggle: "STEUERUNG & BOARDS",
     classic: "2D-KLASSIKER",

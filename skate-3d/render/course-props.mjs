@@ -1,9 +1,10 @@
 // Course props of phase 5 (spec 4.1) in every world, as boxes of one instanced pool: beats
 // (diamonds on the ideal arc), the cassette, track posts with a sign of what comes next, low
-// obstacles and the stage gate. The jungle tones are final; Neon and Dunes get their colours
-// here as placeholders until part 2 of phase 5 draws their own forms.
+// obstacles and the stage gate. Neon and Dunes draw posts, obstacles and the gate in their own
+// forms (render/prop-forms.mjs, phase 5 part 2); beats and the cassette keep their shape.
 import { TiledPool } from "./tiled-pool.mjs";
 import { JUNGLE } from "./palettes.mjs";
+import { PROP_FORMS, box } from "./prop-forms.mjs";
 
 const PX = 1 / 16;
 const CAPACITY = 360;
@@ -21,41 +22,34 @@ const TONES = Object.freeze([
     icon: "#33291c",
     glow: "#b9a2ff",
   }),
+  // Neon District: steel, cyan top lines, pink tape, gold icons on dark plates.
   Object.freeze({
-    stone: "#34465b",
-    moss: "#6fece8",
-    beat: "#6fece8",
-    tape: "#ff749d",
+    stone: "#3a4a78",
+    moss: "#58e8ee",
+    beat: "#58e8ee",
+    tape: "#ff4d7a",
     label: "#ffc767",
-    dark: "#080e20",
-    wood: "#2b3a4b",
-    sign: "#101626",
+    dark: "#0b0f26",
+    wood: "#5b6f8c",
+    sign: "#0b0f26",
     icon: "#ffc767",
-    glow: "#ff749d",
+    glow: "#ff4d7a",
   }),
+  // Pharaoh Dunes: sandstone, turquoise lines; beats turquoise so they stand out from the warm sky.
   Object.freeze({
-    stone: "#b58b59",
-    moss: "#347f81",
-    beat: "#ffda87",
-    tape: "#3fb6a8",
-    label: "#ffe196",
-    dark: "#3d3935",
-    wood: "#a77c49",
-    sign: "#e3bd68",
-    icon: "#246978",
-    glow: "#ffda87",
+    stone: "#c98a52",
+    moss: "#2fc4b2",
+    beat: "#3fe0cc",
+    tape: "#2fc4b2",
+    label: "#ffe2a6",
+    dark: "#2a1530",
+    wood: "#8f5638",
+    sign: "#ffe2a6",
+    icon: "#2a1530",
+    glow: "#ffd76a",
   }),
 ]);
 
-const box = (x, y, z, size, color, tilt = 0) => ({
-  x,
-  y,
-  z,
-  size,
-  color,
-  tilt,
-  origin: [0, 0],
-});
 
 function beatParts(tones) {
   return [
@@ -135,12 +129,16 @@ function gateParts(tones) {
 
 const PICKUPS = new Set(["beat", "cassette"]);
 
-function partsOf(prop, tones) {
+function partsOf(prop, tones, world) {
+  const forms = PROP_FORMS[world];
   if (prop.type === "beat") return beatParts(tones);
   if (prop.type === "cassette") return cassetteParts(tones);
-  if (prop.type === "post") return postParts(tones, prop.sign);
-  if (prop.type === "block") return blockParts(tones, prop);
-  if (prop.type === "gate") return gateParts(tones);
+  if (prop.type === "post")
+    return forms
+      ? [...forms.post(tones), ...(ICONS[prop.sign]?.(tones) ?? [])]
+      : postParts(tones, prop.sign);
+  if (prop.type === "block") return (forms?.block ?? blockParts)(tones, prop);
+  if (prop.type === "gate") return (forms?.gate ?? gateParts)(tones);
   return [];
 }
 
@@ -161,7 +159,7 @@ export class CourseProps {
       if (PICKUPS.has(prop.type) && prop.taken) continue;
       const key = `${world}:${prop.type}:${prop.at}`;
       live.add(key);
-      if (!this.cache.has(key)) this.cache.set(key, partsOf(prop, tones));
+      if (!this.cache.has(key)) this.cache.set(key, partsOf(prop, tones, world));
       const bob = PICKUPS.has(prop.type)
         ? Math.round((Math.sin(time * BOB.rate + prop.at) * BOB.height) / PX) * PX
         : 0;

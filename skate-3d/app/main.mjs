@@ -28,6 +28,8 @@ import {
 
 export { inspectGame } from "./inspect.mjs";
 
+const CARD_CONTROLS = "button,a,input,label,form,.leaderboard";
+
 function wireButtons() {
   for (const id of ["start", "retry", "pause-restart"])
     $(id).addEventListener("click", start);
@@ -47,6 +49,11 @@ function wireButtons() {
     });
   }
   $("back-menu").addEventListener("click", showIntro);
+  // A tap on the result card outside its controls starts the next run (spec 3.7).
+  $("end").addEventListener("click", (event) => {
+    if (event.target.closest(CARD_CONTROLS)) return;
+    start();
+  });
   $("pause-menu").addEventListener("click", showIntro);
   $("help-toggle").addEventListener("click", openHelp);
   $("help-close").addEventListener("click", closeHelp);

@@ -49,22 +49,40 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.keyboard.press('p'); const paused = await inspect(); await page.evaluate(() => advanceFrames(40));
     assert.equal((await inspect()).distance, paused.distance); await page.keyboard.press('p');
     // Advance precisely into the crash, before the leaderboard can cover its effect.
-    await page.evaluate(() => { for (let i=0;i<500&&inspect().state==='playing';i++)advanceFrames(1); advanceFrames(10); });
+    await page.evaluate(() => { for (let i=0;i<500&&inspect().state==='playing';i++)advanceFrames(1); advanceFrames(6); });
     const crash = await inspect(); assert.equal(crash.state, 'crashing'); assert.ok(crash.particles > 30);
     assert.equal(crash.riderVisible, false); assert.equal(await page.$eval('#end', e => e.hidden), true);
     await shot('explosion');
-    const frozenCrash=await inspect();await page.evaluate(()=>advanceFrames(46));
-    const chain=await inspect();assert.equal(chain.state,'crashing');assert.ok(chain.explosionBursts>=5);assert.ok(chain.visibleBursts>=3);assert.ok(chain.particles<=260);
-    assert.equal(chain.distance,frozenCrash.distance);assert.equal(chain.score,frozenCrash.score);assert.equal(await page.$eval('#end',e=>e.hidden),true);
-    await shot('chain-explosion');await page.evaluate(()=>advanceFrames(110));assert.equal((await inspect()).explosionBursts,7);
-    checks.push('seven timed explosions','score frozen throughout crash sequence');
+    // Phase 3 (spec 3.7) replaced the seven-blast chain of 2.4 s: one large and two small bursts in
+    // 0.9 s, the result card slides in from 0.15 s, Space/Enter/tap restart from 0.4 s.
+    const frozenCrash=await inspect();await page.evaluate(()=>advanceFrames(12));
+    const burst=await inspect();assert.equal(burst.state,'crashing');assert.equal(burst.explosionBursts,3);assert.ok(burst.particles<=260);
+    assert.equal(burst.distance,frozenCrash.distance);assert.equal(burst.score,frozenCrash.score);assert.equal(await page.$eval('#end',e=>e.hidden),false);
+    await page.keyboard.press('Space');assert.equal((await inspect()).state,'crashing','no restart before 0.4 s');
+    await shot('crash-card');await page.evaluate(()=>advanceFrames(40));assert.equal((await inspect()).particles,0);
+    checks.push('one large and two small bursts in 0.9 s','result card slides in during the crash','no restart before 0.4 s','score frozen throughout crash sequence');
     assert.equal((await inspect()).state, 'over'); const frozen = await inspect();
     await page.click('#open-entry'); await page.type('#name', 'River'); await page.keyboard.press('r');
     assert.equal((await inspect()).state, 'over'); assert.equal((await inspect()).distance, frozen.distance);
     await page.keyboard.press('Enter');
     const recorded = await page.evaluate(async () => (await import('./sim/records.mjs')).readRecords(localStorage)[0]);
     assert.equal(recorded.name, 'Riverr'); assert.equal(recorded.score, await page.$eval('#final-score', e => Number(e.textContent)));
-    await shot('leaderboard'); checks.push('side camera', '13-bone avatar', 'position controls', 'body/board animation', 'pause', 'visible explosion before leaderboard', 'R safe during name entry', 'exact score');
+    await shot('leaderboard');
+    // Crash to next run with Space pressed every frame from the crash on: at most 1.5 s (spec 2.5).
+    await page.click('#retry');
+    const restart=await page.evaluate(()=>{
+      const tap=()=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true}));};
+      let left=null,crashed=null;
+      for(let i=0;i<1200;i++){const r=inspect();
+        if(left===null&&r.state==='playing'&&r.support===null)left=i;
+        if(crashed===null&&r.state==='crashing')crashed=i;
+        if(crashed!==null&&r.state==='playing')return {fromGround:(i-left)/60,fromCrash:(i-crashed)/60};
+        if(crashed!==null)tap();advanceFrames(1);}
+      return null;});
+    assert.ok(restart&&restart.fromCrash>=.4&&restart.fromCrash<=1.5,JSON.stringify(restart));console.log('Restart',JSON.stringify(restart));
+    checks.push('crash to next run within 1.5 s by Space');
+    await page.evaluate(()=>{for(let i=0;i<1200&&inspect().state!=='over';i++)advanceFrames(1);});assert.equal((await inspect()).state,'over');
+    checks.push('side camera', '13-bone avatar', 'position controls', 'body/board animation', 'pause', 'visible explosion before leaderboard', 'R safe during name entry', 'exact score');
     await page.click('#back-menu'); await page.click('[data-mode="daily"]'); await page.click('#start');
     // ride-v4 checked that edge-only jumps overshoot short targets. ride-v5 sizes every gap for an
     // edge jump at the middle flow stage (spec 4.2): an edge-only jumper clears the warm-up.
@@ -171,6 +189,13 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       assert.equal(await phone.$eval('#touch-controls',e=>getComputedStyle(e).display),'flex');
       const bounds=await phone.$eval('#touch-controls',e=>{const a=e.querySelector('.steer-controls').getBoundingClientRect(),b=e.querySelector('.trick-controls').getBoundingClientRect();return [a.right,b.left,b.right,innerWidth];});assert.ok(bounds[0]<=bounds[1]&&bounds[2]<=bounds[3]);
       await phone.screenshot({path:`/tmp/jungle-side-mobile-${width}.jpg`,type:'jpeg',quality:78});
+      if(width===844){
+        // Tap restart: a tap on the card (not on its buttons) starts the next run from 0.4 s.
+        await phone.evaluate(async()=>{const game=(await import('./app/main.mjs')).inspectGame;for(let i=0;i<1200&&game().state==='playing';i++)advanceFrames(1);advanceFrames(12);});
+        await phone.tap('#end-title');assert.equal(await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'crashing');
+        await phone.evaluate(()=>advanceFrames(15));await phone.tap('#end-title');
+        assert.equal(await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().state),'playing');checks.push('tap on the result card restarts from 0.4 s');
+      }
       if(width===390){
         await phone.evaluate(async()=>{window.inspect=(await import('./app/main.mjs')).inspectGame;});await controller(phone);
         await phone.evaluate(()=>{for(let i=0;i<120&&inspect().level!==1&&inspect().state==='playing';i++)rideCourse(30);});
@@ -211,7 +236,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     assert.equal(await reduced.$eval('#error',e=>e.hidden),true);
     await reduced.evaluate(()=>advanceFrames(120));
     const calm=await reduced.evaluate(async()=> (await import('./app/main.mjs')).inspectGame());
-    assert.equal(calm.explosionBursts,3);assert.equal(calm.shockwaveVisible,false);
+    assert.equal(calm.explosionBursts,1);assert.equal(calm.shockwaveVisible,false);
     const effectLifecycle=await reduced.evaluate(async()=>{
       const THREE=await import('three'),{PixelEffects}=await import('./pixel-effects.mjs');
       const fx=new PixelEffects(new THREE.Scene(),new THREE.Scene());fx.crash(0,0);fx.update(.7,{speed:0},false);

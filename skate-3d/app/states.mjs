@@ -6,6 +6,11 @@ import {
   saveGhost,
   saveProgress,
 } from "../progress.mjs";
+import {
+  CARD_AFTER,
+  CRASH_DURATION,
+  RESTART_AFTER,
+} from "../crash-sequence.mjs";
 import { clearHeld } from "../input/held-actions.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, updatePalette, view } from "../render/scene.mjs";
@@ -15,7 +20,11 @@ import { updateHud } from "../ui/hud.mjs";
 import { onRunEvent } from "../ui/run-callouts.mjs";
 import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
-import { renderResult, renderRunReport } from "../ui/result-card.mjs";
+import {
+  qualifiesForBoard,
+  renderResult,
+  renderRunReport,
+} from "../ui/result-card.mjs";
 import { $ } from "./dom.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
@@ -69,6 +78,7 @@ export function resetRun() {
     accumulator: 0,
     kick: 0,
     lastHud: 0,
+    crashAt: null,
   });
   updateHud();
   $("entry").hidden = true;
@@ -80,8 +90,16 @@ export function resetRun() {
   session.trickUntil = 0;
 }
 
+// Seconds since the crash (null outside a crash or the result card).
+export const crashAge = () =>
+  session.crashAt === null ? null : session.visualTime - session.crashAt;
+
+export const canRestart = () =>
+  session.state === "over" ||
+  (session.state === "crashing" && crashAge() >= RESTART_AFTER);
+
 export function showIntro() {
-  if (!["over", "paused"].includes(session.state)) return;
+  if (session.state !== "paused" && !canRestart()) return;
   clearHeld();
   session.state = "intro";
   session.runDaily = null;
@@ -95,9 +113,12 @@ export function showIntro() {
 }
 
 export function start() {
-  if (!["intro", "over", "paused"].includes(session.state)) return;
+  const allowed =
+    ["intro", "over", "paused"].includes(session.state) || canRestart();
+  if (!allowed) return;
   resetRun();
   session.state = "playing";
+  session.crashAt = null;
   updateCamera(0, true);
   for (const id of ["intro", "end", "pause-panel"]) $(id).hidden = true;
   for (const id of ["hud", "touch-controls", "coach"]) $(id).hidden = false;
@@ -132,10 +153,9 @@ export function resume() {
   document.activeElement?.blur();
 }
 
-export function finish() {
-  if (session.state !== "crashing") return;
+// Books the finished run at the crash: result, progress, daily ghost. The card stays hidden.
+function settleRun() {
   const { run } = session;
-  session.state = "over";
   const result = Object.freeze({
     score: run.score,
     distance: Math.floor(run.distance),
@@ -168,18 +188,24 @@ export function finish() {
     progressSaved,
   });
   renderProgress();
-  $("end").hidden = false;
-  $("touch-controls").hidden = true;
-  $("coach").hidden = true;
-  $("pause").disabled = true;
   renderRecords();
-  $("open-entry").focus({ preventScroll: true });
+  // The name field appears only for a place in the local top 5 (spec 3.7), and only on request.
+  $("open-entry").hidden = !qualifiesForBoard(result.score);
+}
+
+// Crash timeline, called every frame: card slides in at 0.15 s, the run is over at 0.9 s.
+export function updateCrash() {
+  const age = crashAge();
+  if (age === null || session.state !== "crashing") return;
+  if (age >= CARD_AFTER && $("end").hidden) $("end").hidden = false;
+  if (age >= CRASH_DURATION) session.state = "over";
 }
 
 function onCrash() {
   const { run } = session;
   clearHeld();
   session.state = "crashing";
+  session.crashAt = session.visualTime;
   session.kick = settings.reducedMotion ? 0 : 0.3;
   view.effects.crash(run.y, 0);
   session.lastBlastSound = 1;
@@ -189,6 +215,9 @@ function onCrash() {
   $("pause").disabled = true;
   $("trick").classList.remove("visible");
   $("quality").textContent = "";
+  // Keys go to the game, not to a focused button: Space and Enter restart from 0.4 s.
+  document.activeElement?.blur();
+  settleRun();
 }
 
 export function onEvent(event) {

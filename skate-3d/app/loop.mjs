@@ -1,5 +1,4 @@
 // Frame loop: fixed-step simulation, then scene, effects, camera and HUD.
-import { CRASH_DURATION } from "../pixel-effects.mjs";
 import { updateEntities } from "../render/entities.mjs";
 import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater, renderRider } from "../render/rider.mjs";
@@ -13,7 +12,7 @@ import {
   updateHud,
 } from "../ui/hud.mjs";
 import { audio, session } from "./session.mjs";
-import { finish } from "./states.mjs";
+import { updateCrash } from "./states.mjs";
 
 const MAX_FRAME_SECONDS = 0.1;
 const MAX_BACKLOG_SECONDS = 0.15;
@@ -80,8 +79,7 @@ export function animate(time) {
     audio.hit("aftershock");
     session.lastBlastSound = effects.burstCount;
   }
-  if (session.state === "crashing" && effects.crashAge >= CRASH_DURATION)
-    finish();
+  updateCrash();
   updatePalette(visualDt);
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();

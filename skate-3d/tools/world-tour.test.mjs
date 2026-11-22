@@ -7,7 +7,7 @@ import { bankCombo, dropCombo } from '../sim/run-events.mjs';
 import { extendCourse } from '../sim/generator.mjs';
 import { addTrick } from '../sim/scoring.mjs';
 import { LEVELS, levelForScore } from '../levels.mjs';
-import { CRASH_DURATION, BURST_LIFETIME, CRASH_SEQUENCE, crashSequence, explosionFrame } from '../crash-sequence.mjs';
+import { CARD_AFTER, CRASH_DURATION, BURST_LIFETIME, CRASH_SEQUENCE, RESTART_AFTER, crashSequence, explosionFrame } from '../crash-sequence.mjs';
 
 test('world unlocks use exact score thresholds, never distance cycling', () => {
   assert.deepEqual([0,2999,3000,9999,10000,1000000].map(levelForScore),[0,0,1,1,2,2]);
@@ -26,18 +26,21 @@ test('world score does not change course collision geometry', () => {
   a.distance=b.distance=2000;extendCourse(a);extendCourse(b);
   assert.equal(a.biome,2);assert.equal(b.biome,0);assert.deepEqual(a.entities,b.entities);
 });
-test('chain explosion has one large blast and six timed satellite blasts before the endscreen', () => {
-  assert.equal(CRASH_SEQUENCE.length,7);assert.ok(CRASH_SEQUENCE[0].size>8);
+// Spec 3.7 (phase 3): the seven-blast chain of 2.4 s became one large and two small bursts in 0.9 s.
+test('crash has one large and two small bursts, all over within 0.9 s', () => {
+  assert.equal(CRASH_DURATION,.9);assert.equal(CRASH_SEQUENCE.length,3);assert.ok(CRASH_SEQUENCE[0].size>8);
   assert.equal(CRASH_SEQUENCE[0].delay,0);
   CRASH_SEQUENCE.forEach((s,i)=>{
-    assert.ok(s.delay+BURST_LIFETIME<CRASH_DURATION);
-    if(i){assert.ok(s.delay>CRASH_SEQUENCE[i-1].delay);assert.ok(s.size<CRASH_SEQUENCE[0].size);}
+    assert.ok(s.delay+BURST_LIFETIME<=CRASH_DURATION);
+    if(i){assert.ok(s.delay>CRASH_SEQUENCE[i-1].delay);assert.ok(s.size<CRASH_SEQUENCE[0].size/2);}
   });
-  assert.ok(new Set(CRASH_SEQUENCE.map(s=>s.y+':'+s.z)).size===7);
+  assert.ok(new Set(CRASH_SEQUENCE.map(s=>s.y+':'+s.z)).size===3);
   assert.equal(explosionFrame(-1),0);assert.equal(explosionFrame(100),7);
 });
-test('reduced motion uses fewer, widely spaced bursts', () => {
-  const sequence=crashSequence(true);assert.equal(sequence.length,3);
-  for(let i=1;i<sequence.length;i++)assert.ok(sequence[i].delay-sequence[i-1].delay>=.6);
+test('the next run can start from 0.4 s, after the result card has begun to slide in', () => {
+  assert.equal(RESTART_AFTER,.4);assert.ok(CARD_AFTER<RESTART_AFTER&&RESTART_AFTER<CRASH_DURATION);
+});
+test('reduced motion keeps only the large burst', () => {
+  assert.deepEqual(crashSequence(true),[CRASH_SEQUENCE[0]]);
   assert.equal(crashSequence(false),CRASH_SEQUENCE);
 });

@@ -129,6 +129,8 @@ export const STRINGS = deepFreeze({
   },
   result: {
     eyebrow: "EIN RUN MEHR. EIN BISSCHEN WEITER.",
+    restartKeys: "LEERTASTE ODER ENTER: NOCH EINE LINE",
+    restartTouch: "TIPPEN: NOCH EINE LINE",
     titleNice: "NICE RIDE.",
     titleBest: "NEW BEST.",
     reasonInitial: "Die nächste Line gehört dir.",

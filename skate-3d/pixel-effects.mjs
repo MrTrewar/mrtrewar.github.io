@@ -125,8 +125,9 @@ export class PixelEffects {
     const item = this.pool.free();
     if (!item) return;
     item.smoke = explosion && index % 4 === 0;
+    // Explosion particles fade within the 0.9 s crash (spec 3.7).
     item.total = item.life = explosion
-      ? 0.65 + Math.random() * 0.8
+      ? 0.35 + Math.random() * 0.45
       : 0.13 + Math.random() * 0.24;
     item.size = explosion
       ? (item.smoke ? 0.25 : 0.14) + Math.random() * 0.2

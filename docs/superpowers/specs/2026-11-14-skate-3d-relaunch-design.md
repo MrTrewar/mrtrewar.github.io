@@ -455,10 +455,12 @@ Vier Arten aus der Jungle-Ride-Welt, je klare Silhouette mit dunkler Kontur aus 
 
 | Art | Bild (Palette 6.2) | Treffer | Bewegung | Angriff | Punkte | ab |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ranken-Knoten | grüne Dornenkugel `#2c5a4e`/`#b6e36a`, Reihen von 3–5 | 1 | sinkt und pendelt (Dreieckswelle, geglättet) | nur Kontakt | 40 | 0 s |
-| Ruinenbrocken | Sandsteinblock `#c9a868`/`#7d6a45` mit Fugen | 5 | fällt gerade | nur Kontakt | 120 | 0 s |
-| Steingötze | Steinkopf `#7d6a45` mit leuchtenden Augen `#b6e36a` | 8 | sinkt auf eine Schwebelinie, hält 4 s, verlässt das Feld nach unten | gezielter Schuss, ab 40 s Fächer aus drei | 150 | 10 s |
-| Dunkler Geist | Schleier `#1a1024`/`#7a5cd6` | 2 | folgt der Figur, solange er über ihr ist, dann geradeaus | nur Kontakt | 80 | 22 s |
+| Ranken-Knoten | grüne Dornenkugel `#2c5a4e`/`#b6e36a`, Reihen von 3–5 | 1 | sinkt und pendelt (Dreieckswelle, geglättet) | nur Kontakt | 10 | 0 s |
+| Ruinenbrocken | Sandsteinblock `#c9a868`/`#7d6a45` mit Fugen | 5 | fällt gerade | nur Kontakt | 30 | 0 s |
+| Steingötze | Steinkopf `#7d6a45` mit leuchtenden Augen `#b6e36a` | 8 | sinkt auf eine Schwebelinie, hält 4 s, verlässt das Feld nach unten | gezielter Schuss, ab 40 s Fächer aus drei | 40 | 10 s |
+| Dunkler Geist | Schleier `#1a1024`/`#7a5cd6` | 2 | folgt der Figur, solange er über ihr ist, dann geradeaus | nur Kontakt | 20 | 22 s |
+
+Punkte nach dem Labor gesenkt (vorher 40/120/150/80): sonst brachte eine Minute Flug rund 56 000 Punkte, das Vielfache eines guten Skate-Laufs.
 
 **Gegnerische Geschosse:** runde Kugeln, magenta `#ff4d7a` mit hellem Kern `#fff3ac` und dunkler Kontur; sie kommen nie aus weniger als 6 Einheiten Abstand zur Figur.
 
@@ -469,7 +471,8 @@ Zeit `t` in Sekunden seit dem Start des Shooters:
 - Wellen-Abstand `max(0,38; 1,25 − 0,012·t)` s.
 - Tempo der Gegner × `1 + min(0,8; t/100)`, Schusstakt der Götzen `max(0,8; 1,8 − t/60)` s, Geschosse × `1 + min(0,5; t/120)`.
 - Feldgröße gleicht sich aus: Sinkgeschwindigkeit und Geschosse wachsen mit Feldhöhe / 30, damit ein Gegner überall etwa gleich lange im Bild ist.
-- Laborziele: „steht still“ stirbt in 5–25 s, Ausweich-Bot mit grober Reaktion (Reaktionszeit 0,25 s) überlebt im Median 40–120 s, feiner Bot (0,1 s) länger als 90 s; mittlere Abschnittslänge eines Menschen damit rund eine Minute.
+- Laborziele: „steht still“ stirbt in 5–25 s, Ausweich-Bot mit grober Reaktion (Reaktionszeit 0,25 s) überlebt im Median 40–120 s, feiner Bot (0,1 s) länger als der grobe; mittlere Abschnittslänge eines Menschen damit rund eine Minute.
+- Labor 2026-11-22 (30 Seeds, `tools/lab/angel-report.mjs`, Ergebnis in `research/…/gate-e/labor-engel.txt`): still 16,5 / 17,7 / 17,5 s (desk / land / phone), grob 68 / 68 / 93 s, fein 81 / 80 / 259 s. Im schmalen Hochformat-Feld (18,25 Einheiten breit, 39,6 hoch) sieht der Bot die Gegner länger kommen, deshalb überlebt er dort viel länger; ob das so bleibt, ist eine Frage für Gate E.
 
 ### 16.6 Darstellung
 
@@ -481,7 +484,7 @@ Zeit `t` in Sekunden seit dem Start des Shooters:
 
 ### 16.7 Wertung und Rekorde
 
-- Engel-Punkte = Summe der Abschusswerte × Kettenfaktor. Kette: Abschüsse mit höchstens 1,2 s Abstand; Faktor `1 + ⌊Kette / 4⌋`, höchstens ×5. Ein Gegner, der unten entwischt, bricht die Kette.
+- Engel-Punkte = Summe der Abschusswerte × Kettenfaktor. Kette: Abschüsse mit höchstens 1,2 s Abstand; Faktor `1 + ⌊Kette / 5⌋`, höchstens ×4 (nach dem Labor; vorher `⌊Kette / 4⌋`, ×5). Ein Gegner, der unten entwischt, bricht die Kette.
 - **Gesamt = Skate-Punkte + Engel-Punkte.** Die Ergebniskarte zeigt die Summe groß, darunter Skate und Engel getrennt (Engel mit Abschüssen, Flugzeit und bester Kette, oder „übersprungen“).
 - Rekorde: neuer Schlüssel `jungle-ride-3d-ride-v5-angel-v1` (je Bereich wie bisher). Beim ersten Lesen werden die Einträge aus `jungle-ride-3d-ride-v5` einmal übernommen (Skate = Summe, Engel 0), der alte Schlüssel bleibt unberührt. Bestwert und Namensfeld richten sich nach der Summe. Der Tagesline-Geist bleibt ein Skate-Geist (Skate-Punkte).
 

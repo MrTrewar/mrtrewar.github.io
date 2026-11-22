@@ -1,0 +1,10 @@
+Angel-Labor: 30 Seeds, Grenze 300 s
+{"field":"desk","bot":"still","medianSeconds":16.5,"p10Seconds":13.3,"medianScore":250,"medianKills":18,"causes":"{\"shot\":30}"}
+{"field":"desk","bot":"dodge 0.25 s","medianSeconds":68,"p10Seconds":56.2,"medianScore":11050,"medianKills":229,"causes":"{\"shot\":30}"}
+{"field":"desk","bot":"dodge 0.1 s","medianSeconds":80.9,"p10Seconds":56.9,"medianScore":12850,"medianKills":254,"causes":"{\"shot\":27,\"ghost\":3}"}
+{"field":"land","bot":"still","medianSeconds":17.7,"p10Seconds":13.4,"medianScore":310,"medianKills":22,"causes":"{\"shot\":30}"}
+{"field":"land","bot":"dodge 0.25 s","medianSeconds":67.9,"p10Seconds":50.4,"medianScore":10980,"medianKills":210,"causes":"{\"shot\":26,\"knot\":3,\"ghost\":1}"}
+{"field":"land","bot":"dodge 0.1 s","medianSeconds":80.3,"p10Seconds":60.6,"medianScore":15950,"medianKills":299,"causes":"{\"shot\":27,\"ghost\":3}"}
+{"field":"phone","bot":"still","medianSeconds":17.5,"p10Seconds":13.2,"medianScore":330,"medianKills":24,"causes":"{\"shot\":30}"}
+{"field":"phone","bot":"dodge 0.25 s","medianSeconds":93.3,"p10Seconds":54.2,"medianScore":22630,"medianKills":404,"causes":"{\"ghost\":1,\"shot\":29}"}
+{"field":"phone","bot":"dodge 0.1 s","medianSeconds":258.7,"p10Seconds":90.6,"medianScore":91860,"medianKills":1506,"causes":"{\"alive\":12,\"shot\":18}"}

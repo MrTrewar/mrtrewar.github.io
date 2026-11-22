@@ -22,7 +22,7 @@
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | fertig, Gate C freigegeben 2026-11-22 (3. Vorlage) | **Gate C: Spielgefühl**      |
-| 3b    | Engel-Modus (nach dem Sturz, Spezifikation 16)          | Entwurf fertig, Bau läuft | **Gate E: Engel-Modus**      |
+| 3b    | Engel-Modus (nach dem Sturz, Spezifikation 16)          | erste Fassung fertig, wartet auf Gate E | **Gate E: Engel-Modus** |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
@@ -252,20 +252,22 @@
 
 **Ziel:** Abschnitt 16 der Spezifikation (beschlossen 2026-11-22). Nach dem Sturz wird die Figur zum Engel und spielt einen senkrechten Shooter, bis sie getroffen wird; Skate- und Engel-Punkte zählen zusammen. Der Skate-Teil ändert sich nicht.
 
-- [ ] Simulation `angel/` mit Tests zuerst: Bewegung und Grenzen (Tastatur, Touch-Ziel), Dauerfeuer-Takt und Feuerstufen, Treffer eigener Geschosse an Gegnern, Treffer an der Figur (Geschoss, Kontakt), Unverwundbarkeit am Anfang, Spawner-Steigerung, Ende bei Treffer, Kette und Punkte-Summe, Determinismus (gleicher Seed und gleiche Eingaben ergeben denselben Zustand), nur Grundrechenarten und `Math.sqrt`.
-- [ ] Übergang `angel/transition.mjs` mit Tests: Phasen nach Zeit, Überspringen erst ab 0,4 s und nur bis zum Shooter, nach dem Überspringen sofortiger Neustart.
-- [ ] Ablauf in `app/`: Sturz → Übergang → Engel → Treffer → Karte; Überspringen; Pause; `?angel=off` behält die alte Abfolge.
-- [ ] Darstellung: eigene Szenen in der Pixel-Pipeline, Himmel nach Höhe, Wolken, Baumkronen, vier Gegnerarten, Geschosse, Ausbrüche aus dem Partikel-Pool, Pixel-Auflösung im Übergang; Figur mit Flügelschlag, Federflügeln und Heiligenschein über `rider-sprite`.
-- [ ] Eingabe: WASD/Pfeile, Finger ziehen relativ; Hinweis zum Überspringen in `i18n/`.
-- [ ] Wertung: Ergebniskarte mit Summe und getrennten Engel-Punkten; Rekorde unter neuem Schlüssel mit einmaliger Übernahme (Test).
-- [ ] Engel-Labor (`tools/lab/angel-report.mjs`): Überleben für „steht still“ und Ausweich-Bots, Ziele aus 16.5.
-- [ ] Browser-Test `tools/angel-browser.test.cjs`: Sturz → Übergang → Engel → Treffer → Karte mit Summe; Sturz → Überspringen → nächster Lauf ≤ 1,5 s; Touch-Überspringen und Touch-Ziehen. `side-browser.test.cjs` läuft mit `?angel=off` unverändert weiter.
-- [ ] Perf-Budget (Abschnitt 7) auch im Engel-Abschnitt (`tools/perf/run.mjs --scene angel`).
-- [ ] Bildfolgen des Übergangs und Shooter-Bilder bei 1440×900, 844×390, 390×844 ansehen; Belege für Gate E.
+- [x] Simulation `angel/` mit Tests zuerst: Bewegung und Grenzen (Tastatur, Touch-Ziel), Dauerfeuer-Takt und Feuerstufen, Treffer eigener Geschosse an Gegnern, Treffer an der Figur (Geschoss, Kontakt), Unverwundbarkeit am Anfang, Spawner-Steigerung, Ende bei Treffer, Kette und Punkte-Summe, Determinismus (gleicher Seed und gleiche Eingaben ergeben denselben Zustand), nur Grundrechenarten und `Math.sqrt`.
+- [x] Übergang `angel/transition.mjs` mit Tests: Phasen nach Zeit, Überspringen erst ab 0,4 s und nur bis zum Shooter, nach dem Überspringen sofortiger Neustart.
+- [x] Ablauf in `app/`: Sturz → Übergang → Engel → Treffer → Karte; Überspringen; Pause; `?angel=off` behält die alte Abfolge.
+- [x] Darstellung: eigene Szenen in der Pixel-Pipeline, Himmel nach Höhe, Wolken, Baumkronen, vier Gegnerarten, Geschosse, Ausbrüche aus dem Partikel-Pool, Pixel-Auflösung im Übergang; Figur mit Flügelschlag, Federflügeln und Heiligenschein über `rider-sprite`.
+- [x] Eingabe: WASD/Pfeile, Finger ziehen relativ; Hinweis zum Überspringen in `i18n/`.
+- [x] Wertung: Ergebniskarte mit Summe und getrennten Engel-Punkten; Rekorde unter neuem Schlüssel mit einmaliger Übernahme (Test).
+- [x] Engel-Labor (`tools/lab/angel-report.mjs`): Überleben für „steht still“ und Ausweich-Bots, Ziele aus 16.5.
+- [x] Browser-Test `tools/angel-browser.test.cjs`: Sturz → Übergang → Engel → Treffer → Karte mit Summe; Sturz → Überspringen → nächster Lauf ≤ 1,5 s; Touch-Überspringen und Touch-Ziehen. `side-browser.test.cjs` läuft mit `?angel=off` unverändert weiter.
+- [x] Perf-Budget (Abschnitt 7) auch im Engel-Abschnitt (`tools/perf/run.mjs --scene angel`).
+- [x] Bildfolgen des Übergangs und Shooter-Bilder bei 1440×900, 844×390, 390×844 ansehen; Belege für Gate E.
 
 **Abnahme:** Node-Tests grün, `sim-golden` unverändert grün; beide alten Browser-Tests und der neue laufen durch; Budget eingehalten; keine Datei ≥ 300 Zeilen (außer `index.html`), kein `console.log` im Produktivcode, alle Texte in `i18n/`.
 
 **Gate E (Engel-Modus):** Der Nutzer spielt mehrere Läufe am Rechner und am Handy. Fragen: Liest sich der Übergang (Figur wird Engel, Bild geht in die Senkrechte)? Fühlen sich Fliegen und Dauerfeuer gut an? Sind die Gegner lesbar und passend zur Welt? Stimmt die Schwierigkeit, und wie lang soll ein Engel-Abschnitt dauern? Ist das Überspringen schnell genug?
+
+**Engel-Modus: wartet auf Gate E (2026-11-22).** Commits 302130b (Simulation `angel/` mit Tests), 0a9c6cd (Ablauf, Darstellung, Eingabe, Wertung), a61158b (keine Shader-Links beim Wechsel, P pausiert den Shooter), 9220994 (Browser-Test, Labor, Perf, Aufnahmen). Werte nach dem Labor: Punkte 10/30/40/20 statt 40/120/150/80 und Kette `1 + ⌊Kette/5⌋` bis ×4 statt `⌊Kette/4⌋` bis ×5, weil eine Minute Flug sonst rund 56 000 Punkte brachte (jetzt etwa 11 000); Spezifikation 16.4, 16.5 und 16.7 mit Vermerk. Labor (30 Seeds): still 16,5–17,7 s, grob (0,25 s) 68 / 68 / 93 s, fein (0,1 s) 81 / 80 / 259 s für desk / land / phone. Das Hochformat-Feld ist 39,6 Einheiten hoch, deshalb ist es dort leichter; das ist eine Frage für Gate E. Tests: 239 Node-Tests, `sim-golden` unverändert grün; side-browser (mit `?angel=off`), homepage-browser und `angel-browser.test.cjs` laufen durch, nächster Lauf nach Überspringen 0,43 s nach dem Sturz. Perf (`gate-e/perf-engel.md`): höchstens 30 Draw-Calls, CPU p95 ≤ 0,9 ms bei ×4, 0 Shader-Links, Speicher +0,3 MB/min. Abweichungen vom Entwurf: Die Skate-Anzeigen werden mit dem Wechsel ausgeblendet; der Perf-Lauf der Fahrt (ohne `--scene`) läuft seitdem mit Engel und misst ≤ 31 Draw-Calls. Offen: eigene Engel-Töne, Feinschliff der Figur (`FACE_TURN`, Flügelgröße), die Engel-Anzeige liegt hochkant dicht am Logo, Phase 4 (neues HUD) muss die Engel-Anzeige mitnehmen. Anleitung: `research/2026-11-14-skate-3d-relaunch/gate-e/anleitung.md`.
 
 ---
 

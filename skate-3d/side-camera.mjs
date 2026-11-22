@@ -1,17 +1,21 @@
 // Fixed-zoom side camera (spec section 5). Screen x grows towards -z, so the rider at z = 0
 // appears at 0.5 + center / width of the screen width.
 
-// Look-ahead instead of zoom: the rider sits at 30 % of the width at the base tempo and moves to
-// 15 % as the tempo rises. Tempo here is the cruise tempo (stage base × flow factor), without push,
-// brake or bail, so the frame does not twitch with every push. Since gate C (2026-11-22) the range
-// follows the faster tempo: 13 m/s (first stage) to 20.9 m/s (top stage at Fire); 22 % → 15 %
-// because free jumps at Fire needed it for 0.8 s preview (tools/lab/camera-variants.mjs).
-export const ANCHOR = Object.freeze({
-  slow: 0.3,
-  fast: 0.15,
-  slowTempo: 13,
-  fastTempo: 20.9,
-});
+// Look-ahead instead of zoom: the rider rests at 30 % of the width at the start tempo and at 15 %
+// at top tempo (sim/frame.mjs riderAnchor, values in sim/constants.mjs FRAME.anchor; the range
+// 13 → 20.9 m/s and 22 → 15 % since gate C for 0.8 s preview at Fire, tools/lab/camera-variants.mjs).
+// Since the second showing of gate C (2026-11-22) the rider moves away from that resting point
+// with his own speed (run.offset, A/D and air control); the camera only follows him with a spring,
+// so it stays calm and does not answer every key press.
+import { FRAME } from "./sim/constants.mjs";
+import { cruiseTempo, riderAnchor } from "./sim/frame.mjs";
+
+export { cruiseTempo, riderAnchor };
+export const ANCHOR = FRAME.anchor;
+
+// The walls of sim/frame.mjs are measured on the narrowest landscape view (34 units); on narrower
+// views (portrait, 24.4 units until phase 4) the drawing keeps the rider inside this share.
+export const SCREEN = Object.freeze({ min: 0.08, max: 0.7 });
 
 // Vertical: the camera eases to the resting height of the last landing and snaps onto it.
 export const VERTICAL = Object.freeze({
@@ -21,23 +25,20 @@ export const VERTICAL = Object.freeze({
   surfaceShare: 0.45,
 });
 
-export function riderAnchor(tempo) {
-  const share =
-    (tempo - ANCHOR.slowTempo) / (ANCHOR.fastTempo - ANCHOR.slowTempo);
-  const clamped = Math.min(1, Math.max(0, share));
-  return ANCHOR.slow + (ANCHOR.fast - ANCHOR.slow) * clamped;
-}
+// Camera centre on the z axis for a rider at z = 0 who is `offset` units ahead of his resting
+// point at `anchor` (share of the width).
+export const sideCameraCenter = (width, anchor = ANCHOR.slow, offset = 0) =>
+  (anchor - 0.5) * width + offset;
 
-// Camera centre on the z axis for a rider at z = 0.
-export const sideCameraCenter = (width, anchor = ANCHOR.slow) =>
-  (anchor - 0.5) * width;
+// The offset as drawn on a view `width` units wide.
+export const displayOffset = (offset, width, anchor) =>
+  Math.min(
+    (SCREEN.max - anchor) * width,
+    Math.max((SCREEN.min - anchor) * width, offset),
+  );
 
-// World units visible ahead of the rider.
+// World units visible ahead of the rider at rest.
 export const forwardView = (width, tempo) => (1 - riderAnchor(tempo)) * width;
-
-// Tempo the anchor follows: stage base × flow factor of a Run.
-export const cruiseTempo = (run) =>
-  run ? run.base * run.flowFactor : ANCHOR.slowTempo;
 
 export const restingHeight = (surfaceY, drop = 0) =>
   VERTICAL.base + surfaceY * VERTICAL.surfaceShare + drop;

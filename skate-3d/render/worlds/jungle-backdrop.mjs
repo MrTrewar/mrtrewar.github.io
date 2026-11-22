@@ -211,8 +211,10 @@ export class JungleBackdrop {
       ),
       camera.z,
     );
+    // Glued to the camera: scrolls with the camera (distance − camera.z), not with the rider.
     this.farTexture.offset.x =
-      Math.round(distance * FAR_PLANE.speed * 16) / FAR_PLANE.texels[0];
+      Math.round((distance - camera.z) * FAR_PLANE.speed * 16) /
+      FAR_PLANE.texels[0];
   }
 
   // camera: { z, y, width } of the current view; all offsets land on the pixel grid.
@@ -234,7 +236,9 @@ export class JungleBackdrop {
     );
     this.river.position.z = camera.z;
     this.riverTexture.offset.x =
-      Math.round(distance * 16 + (this.reducedMotion ? 0 : step * 8)) / 16;
+      Math.round(
+        (distance - camera.z) * 16 + (this.reducedMotion ? 0 : step * 8),
+      ) / 16;
     this.fallsTexture.offset.y = this.reducedMotion
       ? 0
       : Math.round(step * 30) / 16;

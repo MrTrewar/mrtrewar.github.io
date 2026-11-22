@@ -4,7 +4,9 @@ import assert from "node:assert/strict";
 import { chooseGrid } from "../render/pixel-grid.mjs";
 import {
   ANCHOR,
+  SCREEN,
   VERTICAL,
+  displayOffset,
   followHeight,
   forwardView,
   riderAnchor,
@@ -13,11 +15,13 @@ import {
 import { PHYSICS, TEMPO } from "../sim/constants.mjs";
 import { COURSE } from "../sim/generator.mjs";
 import { pushGap } from "../sim/obstacles.mjs";
+import { frameWalls } from "../sim/frame.mjs";
 import { airtime } from "../sim/physics.mjs";
 
 // Phase 1 replaced the speed-dependent zoom with a fixed zoom per device (spec section 5).
 // Phase 3 part 2: the rider moves from 30 to 22 percent (15 since gate C) with the tempo (look-ahead instead of
-// zoom); the follow band of the free offset is gone with ride-v5 (the rider is always at 0).
+// zoom). Since the second showing of gate C (2026-11-22) he moves away from that resting point with
+// his own speed (run.offset, sim/frame.mjs, tests in sim-frame.test.mjs); here: how it is drawn.
 const VIEW_WIDTHS = [24.375, 30, 36, 39.5, 45];
 const screenShare = (center, width) => 0.5 + center / width;
 const TOP_TEMPO = TEMPO.stageMax * TEMPO.flowFactors.at(-1);
@@ -71,6 +75,37 @@ test("at top tempo the near edge of the longest push gap is in view at the take-
       `${cssWidth}×${cssHeight}@${devicePixelRatio}: ${ahead} < ${gap}`,
     );
   }
+});
+
+test("the rider is drawn at his resting point plus his offset", () => {
+  for (const width of VIEW_WIDTHS)
+    for (const offset of [-3, 0, 4.5]) {
+      const share = screenShare(sideCameraCenter(width, 0.3, offset), width);
+      assert.ok(Math.abs(share - (0.3 + offset / width)) < 1e-12, `${width} ${offset}`);
+    }
+});
+
+test("on every landscape view the walls of the frame lie within 10 to 65 percent", () => {
+  for (const width of [34, 36, 39.5, 40, 45, 46])
+    for (let tempo = 10; tempo <= 25; tempo += 0.5) {
+      const anchor = riderAnchor(tempo);
+      const { behind, ahead } = frameWalls(anchor);
+      assert.ok(anchor - behind / width >= 0.1 - 1e-12, `${width} ${tempo}`);
+      assert.ok(anchor + ahead / width <= 0.65 + 1e-12, `${width} ${tempo}`);
+      // Landscape views draw the offset as it is.
+      assert.equal(displayOffset(ahead, width, anchor), ahead);
+      assert.equal(displayOffset(-behind, width, anchor), -behind);
+    }
+});
+
+test("on the narrow portrait view the drawn offset keeps the rider inside the screen", () => {
+  const width = 24.375;
+  const anchor = riderAnchor(13);
+  const { behind, ahead } = frameWalls(anchor);
+  const front = screenShare(sideCameraCenter(width, anchor, displayOffset(ahead, width, anchor)), width);
+  const back = screenShare(sideCameraCenter(width, anchor, displayOffset(-behind, width, anchor)), width);
+  assert.ok(Math.abs(front - SCREEN.max) < 1e-12, String(front));
+  assert.ok(Math.abs(back - SCREEN.min) < 1e-12, String(back));
 });
 
 test("the camera stays at the resting height while nothing changes", () => {

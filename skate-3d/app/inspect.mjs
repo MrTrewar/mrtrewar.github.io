@@ -17,6 +17,10 @@ function cameraFacts() {
     riderScreenX: camera
       ? (riderView.anchor.position.clone().project(camera).x + 1) / 2
       : null,
+    // Feet of the rider from the top of the screen (share of the height).
+    riderScreenY: camera
+      ? (1 - riderView.anchor.position.clone().project(camera).y) / 2
+      : null,
     lookAhead: camera
       ? viewWidth / 2 - lookTarget.z
       : null,
@@ -86,6 +90,8 @@ function runFacts() {
     distance: run?.distance,
     speed: run?.speed,
     push: run?.push,
+    launchPush: run?.launchPush,
+    offset: run?.offset,
     boost: run?.boost,
     sinceBail: run?.sinceBail,
     axis: run?.axis,

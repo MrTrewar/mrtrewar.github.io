@@ -8,6 +8,7 @@ import { settings } from "../app/settings.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
 import {
   cruiseTempo,
+  displayOffset,
   followHeight,
   restingHeight,
   riderAnchor,
@@ -48,6 +49,8 @@ export const view = {
   viewWidth: 40,
   viewHeight: 24,
   cameraZ: 0,
+  // The rider's offset from his resting point as drawn (sim/frame.mjs, side-camera.mjs).
+  drift: 0,
   cameraY: 0,
   lights: [],
   lookTarget: new THREE.Vector3(),
@@ -99,7 +102,7 @@ export function resizeScene() {
   updatePalette(0, true);
 }
 
-// Horizontal: look-ahead by tempo (side-camera.mjs). Vertical: eases to the resting height of the
+// Horizontal: look-ahead by tempo plus the rider's offset in the frame (side-camera.mjs). Vertical: eases to the resting height of the
 // last landing and snaps onto it; only a rider about to leave the top edge pulls it up directly.
 export function updateCamera(dt, snap = false) {
   const { camera, lookTarget, viewWidth, viewHeight } = view;
@@ -108,12 +111,16 @@ export function updateCamera(dt, snap = false) {
   camera.top = viewHeight / 2;
   camera.bottom = -viewHeight / 2;
   const intro = session.state === "intro";
-  const targetZ = intro
-    ? viewWidth * 0.18
-    : sideCameraCenter(viewWidth, riderAnchor(cruiseTempo(session.run)));
+  const anchor = riderAnchor(cruiseTempo(session.run));
+  const targetZ = intro ? viewWidth * 0.18 : sideCameraCenter(viewWidth, anchor);
+  // Only the resting point is eased; the offset is the rider's own movement and is drawn as the
+  // simulation has it (easing it would delay every A/D press).
   view.cameraZ = snap
     ? targetZ
     : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);
+  view.drift = intro
+    ? 0
+    : displayOffset(session.run?.offset ?? 0, viewWidth, anchor);
   const shortViewDrop = THREE.MathUtils.clamp(
     (SHORT_VIEW - viewHeight) * SHORT_VIEW_DROP,
     0,
@@ -131,7 +138,11 @@ export function updateCamera(dt, snap = false) {
       ? Math.sin(session.visualTime * 65) * session.kick
       : 0;
   session.kick = Math.max(0, session.kick - dt * 0.55);
-  lookTarget.set(0, snapToGrid(centerY + shake), snapToGrid(view.cameraZ));
+  lookTarget.set(
+    0,
+    snapToGrid(centerY + shake),
+    snapToGrid(view.cameraZ + view.drift),
+  );
   camera.position.set(CAMERA_DISTANCE, lookTarget.y, lookTarget.z);
   camera.lookAt(lookTarget);
   camera.updateProjectionMatrix();
@@ -204,7 +215,11 @@ export function updatePalette(dt, snap = false) {
 export function renderFrame(drawRider = () => ({})) {
   view.renderer.info.reset();
   view.post.setFrame({
-    shift: scrollRemainder(session.run?.distance),
+    // Surfaces sit at the snapped scroll, the camera at the snapped centre; the play layer moves
+    // by what both roundings left out, so the world glides while the rider moves in the frame.
+    shift:
+      scrollRemainder(session.run?.distance) -
+      scrollRemainder(view.cameraZ + view.drift),
     ...drawRider(view.renderer),
   });
   view.post.render(view.renderer, {

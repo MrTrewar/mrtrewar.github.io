@@ -92,7 +92,10 @@ export class JungleForeground {
   update(distance, time, camera) {
     const step = steppedTime(time);
     this.material.userData.uniforms.swayTime.value = step;
-    const z = snapToGrid(wrap(distance * PARALLAX, PERIOD) + camera.z);
+    // Scrolls with the camera, not with the rider (he moves in the frame since gate C, 2nd showing).
+    const z = snapToGrid(
+      wrap((distance - camera.z) * PARALLAX, PERIOD) + camera.z,
+    );
     this.top.position.set(6, snapToGrid(camera.y + camera.height / 2 - 1), z);
     this.bottom.position.set(
       6,

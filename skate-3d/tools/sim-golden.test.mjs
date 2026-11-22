@@ -10,6 +10,8 @@
 // push gaps and brake spans count the air reach, the bot keeps its key held through the flight, and
 // the digest carries the rider's offset in the frame. Same landings and banks as before; the grind
 // time and the distance differ because the course and the flights moved.
+// Phase 5 blocks (2026-11-22): the digest counts beats, cassettes and cleared obstacles; the old
+// course has none, so the ride is unchanged and only the three zero counters were added.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -46,6 +48,9 @@ const REFERENCE_RIDE_V5 = Object.freeze({
     airTime: 53633333,
     grindTime: 3350000,
     longestGrind: 3333333,
+    beats: 0,
+    cassettes: 0,
+    gaps: 0,
   },
 });
 

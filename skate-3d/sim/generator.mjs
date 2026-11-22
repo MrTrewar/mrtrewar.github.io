@@ -244,8 +244,8 @@ export function extendCourse(run) {
   )
     if (run.script) addScriptedSection(run);
     else addSection(run);
-  run.entities = run.entities.filter(
-    (entity) =>
-      entity.at + entity.length / 2 > run.distance - COURSE.behindMeters,
-  );
+  const ahead = (item) =>
+    item.at + item.length / 2 > run.distance - COURSE.behindMeters;
+  run.entities = run.entities.filter(ahead);
+  run.props = run.props.filter(ahead);
 }

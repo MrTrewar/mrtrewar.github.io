@@ -6,16 +6,19 @@ import { levelForScore } from "../levels.mjs";
 import { ACTIONS, PHYSICS, TEMPO } from "./constants.mjs";
 import { flowStage, newFlow, specialActive, tickFlow } from "./flow.mjs";
 import { updateFrame } from "./frame.mjs";
+import { carries, rollOnto, standOn } from "./ground.mjs";
 import { extendCourse, startCourse } from "./generator.mjs";
 import {
   applyLanding,
   bankCombo,
   dropCombo,
+  newStats,
   stageGoal,
   startGrind,
   tickGrind,
 } from "./run-events.mjs";
 import { stageAt } from "./physics.mjs";
+import { tickProps } from "./props.mjs";
 import {
   comboValue,
   holdRing,
@@ -23,6 +26,7 @@ import {
   startRing,
   tickRing,
 } from "./scoring.mjs";
+import { isGone, surfaceHeight } from "./surfaces.mjs";
 import { holdLaunchTempo, updateTempo } from "./tempo.mjs";
 import { newAir, updateTricks } from "./tricks.mjs";
 
@@ -61,23 +65,15 @@ export class Run {
     this.points = this.lostCombo = this.bestLine = this.bestCombo = 0;
     this.combo = newCombo();
     this.flow = newFlow();
-    this.stats = {
-      lands: 0,
-      perfect: 0,
-      clean: 0,
-      sketchy: 0,
-      bails: 0,
-      rails: 0,
-      specials: 0,
-      banks: 0,
-      airTime: 0,
-      grindTime: 0,
-      longestGrind: 0,
-    };
+    this.stats = newStats();
     this.dead = false;
     this.deathReason = "";
     this.entities = [];
+    // Low obstacles, beats, cassettes, track posts and gates (sim/props.mjs).
+    this.props = [];
     this.serial = 0;
+    // Take-off factor of the surface under (or last under) the rider: kicker, mushroom.
+    this.lift = 0;
     this.support = startCourse(this).id;
     extendCourse(this);
   }
@@ -137,6 +133,12 @@ export class Run {
     return entity;
   }
 
+  addProp(type, details) {
+    const prop = { id: ++this.serial, type, length: 0, ...details };
+    this.props.push(prop);
+    return prop;
+  }
+
   overlaps(surface) {
     return (
       Math.abs(this.distance - surface.at) <=
@@ -173,7 +175,7 @@ export class Run {
     if (this.support !== null) this.launch(this.held.jump);
     else this.air = newAir({ ...this.air, jumpHeld: this.held.jump });
     this.support = this.rail = this.grind = null;
-    this.vy = PHYSICS.jumpVelocity;
+    this.vy = PHYSICS.jumpVelocity * (1 + this.lift);
     this.buffer = this.coyote = this.jumpTime = 0;
     this.didJump = true;
     this.onEvent({ type: "jump" });
@@ -182,10 +184,9 @@ export class Run {
   land(surface) {
     const air = this.air;
     const onRail = surface.type === "rail";
-    this.y = surface.y;
+    this.y = surfaceHeight(surface, this.distance);
     this.vy = 0;
-    this.support = surface.id;
-    this.lastSurfaceY = surface.y;
+    standOn(this, surface);
     this.landingTime = this.coyote = 0;
     this.didJump = false;
     this.air = null;
@@ -196,6 +197,10 @@ export class Run {
     if (onRail) startGrind(this, surface);
     else startRing(this.combo);
     this.onEvent({ type: "land", surface: surface.type, landing });
+    // A mushroom throws the rider up again at once (spec 4.1: spring, high flight).
+    if (!surface.bounce) return;
+    this.onEvent({ type: "bounce" });
+    this.takeoff();
   }
 
   airStep(dt) {
@@ -219,10 +224,15 @@ export class Run {
     }
     if (this.vy > 0) return;
     let landing = null;
+    let landingY = -Infinity;
     for (const entity of this.entities) {
-      if (!this.overlaps(entity)) continue;
-      if (previousY < entity.y - 0.001 || this.y > entity.y) continue;
-      if (!landing || entity.y > landing.y) landing = entity;
+      if (!this.overlaps(entity) || isGone(entity, this.time)) continue;
+      const height = surfaceHeight(entity, this.distance);
+      if (previousY < height - 0.001 || this.y > height) continue;
+      if (height > landingY) {
+        landing = entity;
+        landingY = height;
+      }
     }
     if (landing) this.land(landing);
   }
@@ -247,8 +257,11 @@ export class Run {
     this.updateTempo(dt);
     const supported =
       this.support === null ? null : this.surfaceById(this.support);
-    if (this.support !== null && (!supported || !this.overlaps(supported)))
-      this.leaveSupport();
+    if (this.support !== null && !carries(this, supported)) {
+      const next = rollOnto(this);
+      if (next) standOn(this, next);
+      else this.leaveSupport();
+    }
     if (this.buffer > 0 && (this.support !== null || this.coyote > 0))
       this.takeoff();
     this.buffer = Math.max(0, this.buffer - dt);
@@ -256,7 +269,8 @@ export class Run {
     if (this.didJump) this.jumpTime += dt;
     if (this.support === null) this.airStep(dt);
     else if (this.rail !== null) tickGrind(this, supported, dt);
-    else this.y = supported.y;
+    else this.y = surfaceHeight(this.surfaceById(this.support), this.distance);
+    tickProps(this);
     this.pressed = {};
     stageGoal(this, stageBefore);
     if (this.rail === null && tickRing(this.combo, dt)) bankCombo(this);

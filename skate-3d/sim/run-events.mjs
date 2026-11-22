@@ -22,9 +22,26 @@ const FLOW_BY_QUALITY = Object.freeze({
   bail: FLOW.bail,
 });
 
-function gainFlow(run, amount) {
+export function gainFlow(run, amount) {
   if (addFlow(run.flow, amount)) run.onEvent({ type: "special", active: true });
 }
+
+export const newStats = () => ({
+  lands: 0,
+  perfect: 0,
+  clean: 0,
+  sketchy: 0,
+  bails: 0,
+  rails: 0,
+  specials: 0,
+  banks: 0,
+  airTime: 0,
+  grindTime: 0,
+  longestGrind: 0,
+  beats: 0,
+  cassettes: 0,
+  gaps: 0,
+});
 
 export function bankCombo(run) {
   if (!isOpen(run.combo)) return;
@@ -46,6 +63,16 @@ export function stageGoal(run, stageBefore) {
     run.points += points;
     run.onEvent({ type: "stage", stage: finished + 1, points });
   }
+}
+
+// A low obstacle touched (spec 3.6): the consequences of a BAIL landing, without a fall.
+export function bumpBail(run) {
+  run.stats.bails += 1;
+  gainFlow(run, FLOW.bail);
+  boostLanding(run, QUALITY.bail);
+  dropCombo(run);
+  run.sinceBail = 0;
+  run.landingQuality = QUALITY.bail;
 }
 
 export function dropCombo(run) {

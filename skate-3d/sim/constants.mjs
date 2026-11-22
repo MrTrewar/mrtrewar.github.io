@@ -150,3 +150,25 @@ export const FLOW = Object.freeze({
 });
 
 export const ACTIONS = Object.freeze(["push", "brake", "jump", "flip", "grab"]);
+
+// Course blocks of phase 5 (spec 4.1). Slopes carry a start height `y` and an end height `endY`;
+// the rider follows the height and a jump from a surface multiplies the take-off speed by
+// 1 + lift (kicker: 35 % more flight time). A mushroom bounces at once with its lift. A crumbling
+// plate falls `crumbleSeconds` after the first touch. A moving roof drifts with `moverShare` of
+// the rider's tempo (drawn only; the simulation uses its footprint, sim/surfaces.mjs). Low
+// obstacles bail on contact; clearing one adds a "gap" link. Beats and the cassette are collected
+// within `pickRadius` of the rider's middle (`beatHeight` above his feet). `groundStep`: the
+// largest height step the rider rolls over from one surface onto the next without jumping.
+export const BLOCKS = Object.freeze({
+  kickerLift: 0.35,
+  mushroomLift: 0.45,
+  crumbleSeconds: 0.5,
+  slopeFlow: 8,
+  moverShare: 0.3,
+  gapPoints: 75,
+  beatPoints: 10,
+  cassettePoints: 250,
+  beatHeight: 1.1,
+  pickRadius: 1.1,
+  groundStep: 0.3,
+});

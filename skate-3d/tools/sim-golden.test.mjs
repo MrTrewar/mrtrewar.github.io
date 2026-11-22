@@ -14,7 +14,7 @@
 // course has none, so the ride is unchanged and only the three zero counters were added.
 // Re-recorded in phase 5 (2026-11-22): the course is now laid from the chunk library with stage
 // gates (sim/chunks/), longer platforms (airtime share 61 % -> 46 %), rails of 2.4 to 3.2 s; the
-// bot drives the same rules and rides 90 s without a fall, collecting beats and three cassettes.
+// bot drives the same rules and rides 90 s without a fall, collecting 40 beats (every chunk opens with an arc) and three cassettes.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,8 +28,8 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 14504,
-  points: 12968,
+  score: 14854,
+  points: 13318,
   distance: 1536832654,
   y: 854737,
   speed: 23200000,
@@ -51,7 +51,7 @@ const REFERENCE_RIDE_V5 = Object.freeze({
     airTime: 37283333,
     grindTime: 5550000,
     longestGrind: 2183333,
-    beats: 5,
+    beats: 40,
     cassettes: 3,
     gaps: 1,
   },

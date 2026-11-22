@@ -5,7 +5,10 @@
 import { PUSH } from "../constants.mjs";
 import { BLOCK_PIECES } from "./blocks.mjs";
 import { addBeats, addCassette, addCassetteArc, addPost } from "./extras.mjs";
-import { addBrakeRun, addClassic, asksPush, placeOf } from "./pieces.mjs";
+import { COURSE, addBrakeRun, addClassic, asksPush, placeOf } from "./pieces.mjs";
+
+// Pieces whose opening jump gets no beats: stone runs (the stones are the marking) and the gate.
+const NO_OPENING_BEATS = new Set(["brake", "brake2", "gate"]);
 
 function nextPieces(run, place, refill) {
   if (!run.upcoming.length && refill) refill(run, place);
@@ -36,7 +39,15 @@ export function addPiece(run, refill) {
     if (entity.optional) addCassette(run, entity);
   }
   const target = added.find((entity) => !entity.optional);
-  if (piece.beats && target)
+  // Beats also mark the first jump into every chunk after the warm-up (spec 4.1: they show
+  // where to take off; in the warm-up only the chunks that ask for them carry beats).
+  const opens =
+    piece.chunk !== undefined &&
+    piece.chunk !== run.pieceChunk &&
+    place.end >= COURSE.warmupMeters;
+  run.pieceChunk = piece.chunk;
+  const marked = piece.beats || (opens && !NO_OPENING_BEATS.has(piece.kind));
+  if (marked && target)
     addBeats(run, place.previous, target, place.cruise * (asksPush(piece) ? PUSH.max : 1));
   if (piece.cassette && target)
     addCassetteArc(run, place.previous, target, place.cruise * PUSH.max);

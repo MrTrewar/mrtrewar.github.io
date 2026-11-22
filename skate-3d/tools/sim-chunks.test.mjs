@@ -107,3 +107,28 @@ test("no chunk follows itself, and only the stage's world shows its own chunks",
     }
   }
 });
+
+// Phase 5 (2026-11-22): a count over 100 seeds showed 9 chunks that never came; the sequencer
+// now leaves room for them. Beats mark the first jump of every chunk after the warm-up.
+test("the sequencer uses every chunk of the library across seeds", () => {
+  const used = new Set();
+  const seeds = Array.from({ length: 100 }, (_, index) => Math.imul(index + 7, 0x85ebca6b) >>> 0);
+  for (const seed of seeds)
+    for (const surface of courseWithProps(seed, TEMPO.stageLength * STAGES).surfaces)
+      if (surface.chunk) used.add(surface.chunk);
+  const missing = CHUNKS.filter((chunk) => chunk.role !== "gate" && !used.has(chunk.id));
+  assert.deepEqual(missing.map((chunk) => chunk.id), []);
+});
+
+test("every stage carries beats and a cassette, every run track posts", () => {
+  for (const seed of SEEDS) {
+    const { props } = courseWithProps(seed, TEMPO.stageLength * STAGES);
+    for (let stage = 0; stage < STAGES; stage++) {
+      const inStage = props.filter((prop) => stageAt(prop.at) === stage);
+      const count = (type) => inStage.filter((prop) => prop.type === type).length;
+      assert.ok(count("beat") >= 5, `seed ${seed} stage ${stage}: ${count("beat")} beats`);
+      assert.equal(count("cassette"), 1, `seed ${seed} stage ${stage}`);
+    }
+    assert.ok(props.filter((prop) => prop.type === "post").length >= 3, `seed ${seed}`);
+  }
+});

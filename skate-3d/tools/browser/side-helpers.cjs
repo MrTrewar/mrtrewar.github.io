@@ -45,36 +45,36 @@ async function guide(page, name) {
   await page.click('#help-close-top');
   assert.equal(await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect())),canvas);
 }
+// Course bot for ride-v5: jumps by geometry, and in every flight one trick in turn (kickflip tap,
+// grab, heelflip tap with ←, grab with →, then one plain jump that lets the ring bank the combo);
+// grabs are let go 0.15 s before the planned touchdown.
 async function controller(page) {
   await page.evaluate(async () => {
     const {planJump}=await import('./tools/course-driver.mjs');
-    let held = '';
-    const press = (code, shiftKey = false) => window.dispatchEvent(new KeyboardEvent('keydown', { code, shiftKey, bubbles: true }));
+    const press = code => window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
     const release = code => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
-    window.seen = { tricks: [], wild: 0, safe: 0, sparks: 0, precision: 0 }; let last = null;window.countdownSeen ??= [];
+    const held = new Set();
+    const hold = (code, down) => { if (down === held.has(code)) return; if (down) { press(code); held.add(code); } else { release(code); held.delete(code); } };
+    window.seen = { tricks: [], wild: 0, safe: 0, sparks: 0, precision: 0 }; let last = null, flights = 0, plan = null;window.countdownSeen ??= [];
     window.rideCourse = (frames, wild = true) => {
       for (let i = 0; i < frames; i++) {
         const r = inspect(); if (r.state !== 'playing') break;
         if(r.levelProgress.phase==='countdown'&&!countdownSeen.includes(r.levelProgress.seconds))countdownSeen.push(r.levelProgress.seconds);
         const support = r.surfaces.find(e => e.id === r.support);
-        let error = -r.x;
         if (support) {
+          for (const code of ['KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight']) hold(code, false);
           if (last !== support.id && support.route) seen[support.route]++;
           if(last!==support.id&&support.motif==='precision')seen.precision++;
           last = support.id;
-          if (planJump(r,wild)?.jump) {
-            press('Space'); release('Space');
-          }
-        } else if (!r.catchBuffer && r.vy < 0) {
-          const targets = r.surfaces.filter(e => e.y < r.y && Math.abs(r.distance + r.x - e.at) < e.length / 2).sort((a,b) => b.y-a.y);
-          if (targets[0]) {
-            const remaining = (r.vy + Math.sqrt(r.vy * r.vy + 48 * (r.y-targets[0].y))) / 24;
-            if (remaining < .1) { press('KeyE'); release('KeyE'); }
-          }
+          const next = planJump(r,wild);
+          if (next?.jump) { press('Space'); release('Space'); plan = next; flights++; }
+        } else if (r.air && plan) {
+          const kind = flights % 5, time = r.air.time, end = plan.airtime - .15;
+          hold('ArrowLeft', kind === 2 && time < .1);
+          hold('ArrowRight', kind === 3 && time < .1);
+          hold('KeyW', (kind === 0 || kind === 2) && time > .03 && time < .06);
+          hold('KeyS', (kind === 1 || kind === 3) && time > .05 && time < end);
         }
-        const threshold = .13;
-        const nextKey = error > threshold ? 'KeyD' : error < -threshold ? 'KeyA' : '';
-        if (held !== nextKey) { if (held) release(held); if (nextKey) press(nextKey); held = nextKey; }
         if (r.trick && !seen.tricks.includes(r.trick)) seen.tricks.push(r.trick);
         seen.sparks = Math.max(seen.sparks, r.particles);
         advanceFrames(1);

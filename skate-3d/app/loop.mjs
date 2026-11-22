@@ -4,7 +4,7 @@ import { updateEntities } from "../render/entities.mjs";
 import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
-import { FIXED_STEP } from "../simulation.mjs";
+import { FIXED_STEP } from "../sim/constants.mjs";
 import {
   fadeCallouts,
   showWorldArrival,
@@ -35,7 +35,7 @@ function stepSimulation(dt) {
       session.replayFrames.length < MAX_REPLAY_FRAMES;
     if (!recordsReplay) continue;
     session.replayFrames.push(
-      [run.time, run.distance, run.x, run.y].map(roundMillis),
+      [run.time, run.distance, 0, run.y].map(roundMillis),
     );
     session.nextReplayTime += REPLAY_INTERVAL;
   }

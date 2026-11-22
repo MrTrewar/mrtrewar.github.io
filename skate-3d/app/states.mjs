@@ -6,11 +6,13 @@ import {
   saveGhost,
   saveProgress,
 } from "../progress.mjs";
-import { clearMovement } from "../input/movement.mjs";
+import { clearHeld } from "../input/held-actions.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, updatePalette, view } from "../render/scene.mjs";
-import { Run } from "../simulation.mjs";
-import { announce, updateHud } from "../ui/hud.mjs";
+import { ReplayRecorder } from "../sim/replay.mjs";
+import { Run } from "../sim/run.mjs";
+import { updateHud } from "../ui/hud.mjs";
+import { onRunEvent } from "../ui/run-callouts.mjs";
 import { t } from "../ui/i18n.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
 import { renderResult, renderRunReport } from "../ui/result-card.mjs";
@@ -51,6 +53,7 @@ export function resetRun() {
     session.runDaily?.seed ?? seedFromQuery(location.search) ?? randomRunSeed(),
     onEvent,
   );
+  session.recorder = new ReplayRecorder(session.run);
   session.ghostData = session.runDaily
     ? safeStorage((storage) => readGhost(storage, session.runDaily.day))
     : null;
@@ -59,7 +62,7 @@ export function resetRun() {
   session.nextReplayTime = 0.1;
   $("quality").textContent = "";
   $("ghost-label").textContent = session.ghostData ? t("hud.ghost") : "";
-  clearMovement();
+  clearHeld();
   Object.assign(session, {
     finalResult: null,
     saved: false,
@@ -79,7 +82,7 @@ export function resetRun() {
 
 export function showIntro() {
   if (!["over", "paused"].includes(session.state)) return;
-  clearMovement();
+  clearHeld();
   session.state = "intro";
   session.runDaily = null;
   resetRun();
@@ -108,7 +111,7 @@ export function start() {
 
 export function pause() {
   if (session.state !== "playing") return;
-  clearMovement(false);
+  clearHeld();
   audio.silence();
   session.state = "paused";
   session.accumulator = 0;
@@ -175,10 +178,10 @@ export function finish() {
 
 function onCrash() {
   const { run } = session;
-  clearMovement();
+  clearHeld();
   session.state = "crashing";
   session.kick = settings.reducedMotion ? 0 : 0.3;
-  view.effects.crash(run.y, -run.x);
+  view.effects.crash(run.y, 0);
   session.lastBlastSound = 1;
   audio.hit("crash");
   $("touch-controls").hidden = true;
@@ -189,27 +192,6 @@ function onCrash() {
 }
 
 export function onEvent(event) {
-  if (event.type === "score")
-    announce(t("callouts.score", { label: event.label, points: event.points }));
-  if (event.type === "jump") {
-    $("quality").textContent = "";
-    announce(event.trick.label);
-    audio.hit("jump");
-  }
-  if (event.type === "speed")
-    announce(t("callouts.speed", { speed: Math.round(event.speed * 3.6) }));
-  if (event.type === "grind") audio.hit("grind");
-  if (event.type === "land") {
-    session.kick = 0.055;
-    audio.hit("land");
-  }
-  if (event.type === "landed-trick" && event.trick) {
-    $("quality").textContent = event.quality;
-    if (event.quality === "PERFECT") audio.hit("perfect");
-  }
-  if (event.type === "bank") {
-    announce(t("callouts.banked", { points: event.points }));
-    audio.hit("bank");
-  }
+  onRunEvent(event);
   if (event.type === "crash") onCrash();
 }

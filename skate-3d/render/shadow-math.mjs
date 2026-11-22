@@ -7,7 +7,7 @@ const SHRINK_PER_UNIT = 0.14;
 export function surfaceBelow(run) {
   let best = null;
   for (const entity of run.entities) {
-    if (Math.abs(entity.z + run.x) > entity.length / 2) continue;
+    if (Math.abs(run.distance - entity.at) > entity.length / 2) continue;
     if (entity.y > run.y + 0.05) continue;
     if (!best || entity.y > best.y) best = entity;
   }

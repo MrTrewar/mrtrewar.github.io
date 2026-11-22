@@ -1,5 +1,5 @@
 // Shared, mutable state of the running page. One object so modules see the same values.
-import { readRecords } from "../simulation.mjs";
+import { readRecords } from "../sim/records.mjs";
 import { SkateAudio } from "../skate-audio.mjs";
 import { dailyCourse, readProgress } from "../progress.mjs";
 
@@ -16,6 +16,7 @@ export const audio = new SkateAudio();
 export const session = {
   state: "loading",
   run: null,
+  recorder: null,
   finalResult: null,
   saved: false,
   accumulator: 0,

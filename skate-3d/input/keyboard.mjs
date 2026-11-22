@@ -1,18 +1,17 @@
-// Keyboard: steering, jumps, landing timing, pause and the help dialog focus trap.
-import { pause, resume, start } from "../app/states.mjs";
+// Keyboard: game actions while playing, pause, start from the intro, help dialog focus trap.
 import { session } from "../app/session.mjs";
+import { pause, resume, start } from "../app/states.mjs";
 import { handleHelpKey } from "../ui/menus.mjs";
-import { STEER_KEYS, holdKey, releaseKey } from "./movement.mjs";
-
-const SCROLL_KEYS = ["Space", "ArrowLeft", "ArrowRight", "ArrowUp"];
-const JUMP_KEYS = ["Space", "ArrowUp"];
+import { KEY_ACTIONS, SCROLL_KEYS } from "./actions.mjs";
+import { holdKey, releaseKey } from "./held-actions.mjs";
 
 function onKeyDown(event) {
   // Typing stays inside forms; buttons retain their native Enter/Space action.
   if (event.target.closest?.("input,textarea,select,[contenteditable]")) return;
-  if (session.state === "playing" && STEER_KEYS.includes(event.code)) {
+  const action = KEY_ACTIONS[event.code];
+  if (session.state === "playing" && action) {
     event.preventDefault();
-    holdKey(event.code);
+    if (!event.repeat) holdKey(event.code, action);
     return;
   }
   if (handleHelpKey(event)) return;
@@ -28,13 +27,7 @@ function onKeyDown(event) {
   )
     return;
   if (SCROLL_KEYS.includes(event.code)) event.preventDefault();
-  if (session.state === "intro" && event.code === "Enter") {
-    start();
-    return;
-  }
-  if (session.state !== "playing") return;
-  if (JUMP_KEYS.includes(event.code)) session.run.jump(event.shiftKey);
-  if (event.code === "KeyE") session.run.catch();
+  if (session.state === "intro" && event.code === "Enter") start();
 }
 
 export function wireKeyboard() {

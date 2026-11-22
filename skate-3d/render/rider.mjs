@@ -54,7 +54,7 @@ export function animateSkater(dt, isIntro) {
   anchor.position.set(
     0,
     isIntro ? 0 : snapToGrid(run.y - (run.rail ? RAIL_SINK : 0)),
-    isIntro ? 0 : snapToGrid(-run.x),
+    0,
   );
   shadow.update(run, !isIntro && riderView.visible);
   clips.play(chooseClip(run, state));

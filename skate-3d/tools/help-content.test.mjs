@@ -1,32 +1,50 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { ALL_TRICKS, PRO_TRICKS, PHYSICS } from '../simulation.mjs';
-import { STRINGS } from '../i18n/strings.de.mjs';
+// The help dialog states the ride-v5 rules with the values of sim/constants.mjs. Rewritten in
+// phase 3: the ride-v4 help (random trick pool, SHIFT for pro tricks, E to land, 130 km/h) is gone.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
 
-// Help text lives in i18n/help.de.mjs since phase 0; the markup only references it.
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+import { STRINGS } from "../i18n/strings.de.mjs";
+import {
+  COMBO,
+  FLOW,
+  GRIND,
+  LANDING,
+  PUSH,
+  TEMPO,
+  TRICK,
+} from "../sim/constants.mjs";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const helpMarkup = html.slice(html.indexOf('id="help-detail"'), html.indexOf('id="error"'));
-const flatten = value => typeof value === 'string' ? [value] : Object.values(value).flatMap(flatten);
-const help = flatten(STRINGS.help).join('\n');
-const decimal = value => String(value).replace('.', ',');
+const flatten = (value) =>
+  typeof value === "string" ? [value] : Object.values(value).flatMap(flatten);
+const help = flatten(STRINGS.help).join("\n");
+const decimal = (value) => String(value).replace(".", ",");
+const percent = (factor) => `${Math.round(Math.abs(factor - 1) * 100)} %`;
 
-test('help matches the current trick pool, timing and maximum speed', () => {
-  assert.ok(help.includes(`alle ${ALL_TRICKS.length} Varianten, davon ${PRO_TRICKS.length} Specials`));
-  assert.ok(help.includes(`${decimal(PRO_TRICKS[0].duration)} Sekunden Flugzeit`));
-  assert.ok(help.includes(`${decimal(PHYSICS.catchWindow)} Sekunden`));
-  assert.ok(help.includes(`${decimal(PHYSICS.bankTime)} Sekunden`));
-  assert.ok(help.includes(`${Math.round(PHYSICS.maxSpeed * 3.6)} km/h`));
-  assert.ok(help.includes('SHIFT + Pfeil hoch'));
-  assert.ok(help.includes('Normale Landungen brauchen keine Taste'));
-  assert.ok(help.includes('R startet niemals neu'));
+test("help states the ride-v5 controls and timing", () => {
+  for (const key of ["D / Pfeil rechts", "A / Pfeil links", "SPACE", "W / Pfeil hoch", "S / Pfeil runter"])
+    assert.ok(help.includes(key), key);
+  assert.ok(help.includes(`bis ${percent(PUSH.max)} über`));
+  assert.ok(help.includes(`${decimal(TRICK.grabPointsFrom)} Sekunden`));
+  assert.ok(help.includes(`letzten ${decimal(LANDING.perfectRelease)} Sekunden`));
+  assert.ok(help.includes(`${decimal(COMBO.ringSeconds.toFixed(1))} Sekunden nach einer Landung`));
+  assert.ok(help.includes(`bis ×${COMBO.maxLinks}`));
+  assert.ok(help.includes(`${FLOW.specialSeconds} Sekunden SPECIAL`));
+  assert.ok(help.includes(`${GRIND.entryPoints} Punkte zum Einstieg und ${GRIND.pointsPerSecond} pro Sekunde`));
+  assert.ok(help.includes(`Alle ${TEMPO.stageLength} Meter`));
+  assert.ok(help.includes(`von ${Math.round(TEMPO.stageBase * 3.6)} bis ${Math.round(TEMPO.stageMax * 3.6)} km/h`));
+  assert.ok(help.includes("R startet niemals neu"));
 });
-test('help explains precision targets, cosmetics and local-only progress', () => {
-  for (const text of ['Gelbe Streifen', 'Kurzes Ziel', 'Weiter Transfer', 'innerhalb eines einzigen Runs', 'Freischaltung erfolgt am Run-Ende', 'rein kosmetisch', 'gleiche Sprungweite', 'Kein globales Leaderboard']) {
+
+test("help explains precision targets, cosmetics and local-only progress", () => {
+  for (const text of ["Gelbe Streifen", "Kurzes Ziel", "Weiter Transfer", "innerhalb eines einzigen Runs", "Freischaltung erfolgt am Run-Ende", "rein kosmetisch", "gleiche Sprungweite", "Kein globales Leaderboard"]) {
     assert.ok(help.includes(text), text);
   }
   assert.match(helpMarkup, /id="deck-status"[^>]+role="status"/);
   assert.match(helpMarkup, /id="help-close-top"[^>]+data-i18n-attr="aria-label:help.closeLabel"/);
-  assert.equal(STRINGS.help.closeLabel, 'Hilfe schließen');
-  for (const list of ['controls', 'course']) assert.match(helpMarkup, new RegExp(`data-help-list="${list}"`));
+  assert.equal(STRINGS.help.closeLabel, "Hilfe schließen");
+  for (const list of ["controls", "course"])
+    assert.match(helpMarkup, new RegExp(`data-help-list="${list}"`));
 });

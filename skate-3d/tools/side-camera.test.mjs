@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { PHYSICS, steeringScale } from "../simulation.mjs";
 import {
   FOLLOW_BAND,
   RIDER_ANCHOR,
@@ -9,8 +8,9 @@ import {
 } from "../side-camera.mjs";
 
 // Phase 1 replaced the speed-dependent zoom with a fixed zoom per device (spec section 5).
+// Phase 3 (ride-v5) removed the free left/right offset, so the test "the whole steering range
+// stays on screen" has nothing left to check and is gone; the rider is always at offset 0.
 const VIEW_WIDTHS = [24.375, 32, 39.5, 40, 45, 52.75];
-const SPEEDS = [PHYSICS.baseSpeed, 14, 20, 25, 30, PHYSICS.maxSpeed];
 const screenShare = (x, center, width) => 0.5 + (x + center) / width;
 
 test("a centred rider sits at 30 percent of the screen width", () => {
@@ -33,25 +33,6 @@ test("the camera ignores input while the rider stays inside the follow band", ()
   }
 });
 
-test("the whole steering range stays on screen at every speed and zoom", () => {
-  for (const width of VIEW_WIDTHS) {
-    for (const speed of SPEEDS) {
-      const scale = steeringScale(speed);
-      for (
-        let x = PHYSICS.minOffset * scale;
-        x <= PHYSICS.maxOffset * scale;
-        x += 0.05
-      ) {
-        const share = screenShare(x, sideCameraCenter(width, x), width);
-        assert.ok(
-          share >= FOLLOW_BAND[0] - 1e-9 && share <= FOLLOW_BAND[1] + 1e-9,
-          `${width} ${speed} ${x} → ${share}`,
-        );
-      }
-    }
-  }
-});
-
 test("moving the rider to the right never moves it left on screen", () => {
   for (const width of VIEW_WIDTHS) {
     let previous = -Infinity;
@@ -64,5 +45,5 @@ test("moving the rider to the right never moves it left on screen", () => {
 });
 
 test.todo(
-  "at top speed a neutral full jump fits into the forward view (back with ride-v5 tempo in phase 3)",
+  "at top tempo (16 m/s × 1.25 × 1.15 ≈ 23 m/s, 1.05 s airtime ≈ 24 m) a full jump fits into the forward view: needs the phase-3 camera (zoom/look-ahead, second agent)",
 );

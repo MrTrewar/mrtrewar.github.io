@@ -210,7 +210,7 @@ export class PixelEffects {
     }
     if (playing && run.rail) {
       this.emitBudget += dt * (90 + run.speed * 2);
-      const origin = this.emitter.set(0.35, run.y + 0.06, -run.x + 0.65);
+      const origin = this.emitter.set(0.35, run.y + 0.06, 0.65);
       while (this.emitBudget >= 1) {
         this.emit(origin);
         this.emitBudget--;

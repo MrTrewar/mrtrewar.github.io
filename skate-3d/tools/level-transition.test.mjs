@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LevelTransition, LEVEL_TIMING } from '../level-transition.mjs';
-import { Run } from '../simulation.mjs';
+// Since phase 3 the open combo comes from sim/scoring.mjs (ride-v5) instead of Run.award.
+import { Run } from '../sim/run.mjs';
+import { addTrick } from '../sim/scoring.mjs';
 
 test('remaining-point countdown uses secured score, not the open combo',()=>{
-  const t=new LevelTransition(),run=new Run();run.points=250;run.award(9000,'OPEN');
+  const t=new LevelTransition(),run=new Run();run.points=250;addTrick(run.combo,'open',9000);
   assert.equal(t.status(run.score).remaining,2750);assert.equal(t.status(run.score).phase,'points');
   assert.equal(t.status(1500).progress,.5);assert.equal(t.update(10,run.biome),false);assert.equal(t.switchAt,null);
 });

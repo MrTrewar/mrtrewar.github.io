@@ -5,7 +5,9 @@ import { ghostView } from "../render/ghost.mjs";
 import { rig, riderView } from "../render/rider.mjs";
 import { PIVOT } from "../rider/rig.mjs";
 import { view } from "../render/scene.mjs";
-import { BIOMES } from "../simulation.mjs";
+import { LEVELS as BIOMES } from "../levels.mjs";
+import { trickName } from "../sim/trick-names.mjs";
+import { trickPieces } from "../sim/tricks.mjs";
 import { scope, session } from "./session.mjs";
 
 function cameraFacts() {
@@ -15,7 +17,7 @@ function cameraFacts() {
       ? (riderView.anchor.position.clone().project(camera).x + 1) / 2
       : null,
     lookAhead: camera
-      ? viewWidth / 2 - lookTarget.z - (session.run?.x || 0)
+      ? viewWidth / 2 - lookTarget.z
       : null,
     cameraType: camera?.type,
     pixelWidth: renderer?.domElement.width,
@@ -51,33 +53,62 @@ function worldFacts() {
   };
 }
 
+// The trick of the running flight (or the last landing) for QA and captures.
+function trickFacts(run) {
+  const air = run?.air;
+  const pieces = air ? trickPieces(air) : [];
+  return {
+    trick: pieces.length ? trickName(pieces[0], air.special).id : null,
+    air: air
+      ? {
+          time: air.time,
+          flip: air.flip && { turns: air.flip.turns, held: air.flip.held },
+          spin: air.spin && { halves: air.spin.halves, held: air.spin.held },
+          grab: air.grab && { posed: air.grab.posed, held: air.grab.held },
+        }
+      : null,
+    landing: run?.lastLanding
+      ? {
+          quality: run.lastLanding.quality,
+          tricks: run.lastLanding.tricks.map((trick) => trick.id),
+        }
+      : null,
+  };
+}
+
 function runFacts() {
   const run = session.run;
   return {
     distance: run?.distance,
     speed: run?.speed,
-    x: run?.x,
+    push: run?.push,
+    axis: run?.axis,
     y: run?.y,
-    vx: run?.vx,
+    vy: run?.vy,
     support: run?.support,
     rail: run?.rail,
-    trick: run?.activeTrick?.id || null,
+    grind: run?.grind && { ...run.grind },
     time: run?.time,
-    vy: run?.vy,
+    ticks: run?.ticks,
     jumpTime: run?.jumpTime,
-    catchBuffer: run?.catchBuffer,
-    balance: run?.balance,
+    stage: run?.stage,
+    flow: run?.flow.value,
+    flowStage: run?.flowStage,
+    special: run?.special,
+    links: run?.combo.links,
+    ring: run?.combo.ring,
     pending: run?.pending,
-    bankProgress: run?.bankProgress,
+    points: run?.points,
     stats: { ...run?.stats },
     seed: run?.initialSeed,
     stance: run?.stance,
+    inputLog: session.recorder?.log.length || 0,
+    ...trickFacts(run),
     surfaces:
       run?.entities.map(
-        ({ id, type, x, y, at, width, length, optional, route, motif }) => ({
+        ({ id, type, y, at, width, length, optional, route, motif }) => ({
           id,
           type,
-          x,
           y,
           at,
           width,

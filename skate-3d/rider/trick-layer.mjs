@@ -1,13 +1,12 @@
-// The procedural layer over the clips: the 19 trick poses of trick-pose.mjs drive the trick pivot,
-// the body and the board, and blend the additive layers (tuck, reach, spread, legs). Everything is
-// sampled on the 12-step clock, so tricks move in the same rhythm as the clips.
+// The procedural layer over the clips: the pose from the air state (trick-state-pose.mjs) drives
+// the trick pivot, the body and the board, and blends the additive layers (tuck, reach, spread,
+// legs). Turns move in quarter steps, the landing bounce on the 12-step clock of the clips.
 import * as THREE from "three";
 
-import { trickPose } from "../trick-pose.mjs";
 import { quantize, squash } from "./clip-state.mjs";
 import { BOARD_CENTER, PIVOT, rig } from "./rig.mjs";
+import { NEUTRAL_POSE, airPose } from "./trick-state-pose.mjs";
 
-const NEUTRAL = trickPose(null, 0, 1);
 // The old figure was scaled by 1.65; offsets stay at scale 1 so the sprite window (6 units) holds them.
 const OFFSET_SCALE = 1;
 
@@ -28,12 +27,8 @@ function cameraMirror(trickRig, stanceSign) {
 }
 
 export function trickPoseFor(run, state) {
-  if (!run || state === "intro") return NEUTRAL;
-  return trickPose(
-    run.activeTrick,
-    quantize(run.jumpTime),
-    quantize(run.landingTime),
-  );
+  if (!run || state === "intro") return NEUTRAL_POSE;
+  return airPose(run.air, quantize(run.landingTime));
 }
 
 export function applyTrickLayer(clips, pose, run, state) {
@@ -67,9 +62,9 @@ export function applyTrickLayer(clips, pose, run, state) {
   );
 }
 
-// Lean in the screen plane: forward when steering ahead, with the balance on a rail.
+// Lean in the screen plane: forward while pushing, back while braking (push 0.85..1.15).
 export function leanAngle(run, state) {
-  if (!run || state === "intro") return 0;
-  if (run.rail) return -run.balance * 0.35;
-  return clamp01(Math.abs(run.vx) / 12) * -Math.sign(run.vx) * 0.12;
+  if (!run || state === "intro" || run.rail !== null) return 0;
+  const lean = clamp01(Math.abs(run.push - 1) / 0.15);
+  return lean * -Math.sign(run.push - 1) * 0.12;
 }

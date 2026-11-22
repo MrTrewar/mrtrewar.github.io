@@ -2,7 +2,9 @@
 import { $, isMobile } from "../app/dom.mjs";
 import { formatScore, session } from "../app/session.mjs";
 import { view } from "../render/scene.mjs";
-import { BIOMES, PHYSICS } from "../simulation.mjs";
+import { LEVELS as BIOMES } from "../levels.mjs";
+import { COMBO } from "../sim/constants.mjs";
+import { flowStageLabel } from "./trick-label.mjs";
 import { t } from "./i18n.mjs";
 
 export function announce(text) {
@@ -13,7 +15,21 @@ export function announce(text) {
 
 function comboLabel(run) {
   if (!run.pending) return t("hud.comboNext");
-  return run.rail ? t("hud.comboGrind") : t("hud.comboRolling");
+  if (run.rail !== null) return t("hud.comboGrind");
+  return run.combo.ring === null ? t("hud.comboOpen") : t("hud.comboRolling");
+}
+
+// Share of the 1.0 s ring that has run out (0 while the combo is held open).
+const ringShare = (run) =>
+  run.combo.ring === null ? 0 : 1 - run.combo.ring / COMBO.ringSeconds;
+
+function flowText(run) {
+  if (run.special)
+    return t("hud.special", { seconds: Math.ceil(run.flow.special) });
+  return t("hud.flow", {
+    value: Math.floor(run.flow.value),
+    stage: flowStageLabel(run.flowStage),
+  });
 }
 
 function updateLevelProgress(run) {
@@ -56,22 +72,23 @@ export function updateHud() {
   $("score").textContent = formatScore(run.score);
   $("distance").textContent = Math.floor(run.distance);
   $("speed").textContent = Math.round(run.speed * 3.6);
-  $("combo").textContent = t("hud.multiplier", { value: run.multiplier });
+  $("combo").textContent = t("hud.multiplier", { value: run.combo.links });
   $("pending").textContent = t("hud.pending", {
     value: Math.floor(run.pending),
   });
   $("combo-label").textContent = comboLabel(run);
-  $("combo-fill").style.transform =
-    "scaleX(" + Math.min(1, run.bankProgress / PHYSICS.bankTime) + ")";
+  $("combo-fill").style.transform = "scaleX(" + ringShare(run) + ")";
   $("biome").textContent = t("hud.biome", {
     number: view.world.index + 1,
     name: BIOMES[view.world.index].name,
+    stage: run.stage + 1,
   });
   updateLevelProgress(run);
   $("run-challenge").textContent = t("hud.challenges", {
+    flow: flowText(run),
     rails: run.stats.rails,
     perfect: run.stats.perfect,
-    risky: run.stats.risky,
+    specials: run.stats.specials,
   });
 }
 
@@ -79,8 +96,8 @@ export function updateHud() {
 export function updateCoach() {
   const { run } = session;
   const surface = run.entities.find((entity) => entity.id === run.support);
-  const riderAt = run.distance + run.x;
-  const approachSpeed = Math.max(1, run.speed + run.vx);
+  const riderAt = run.distance;
+  const approachSpeed = Math.max(1, run.speed);
   const surfaceEnd = surface && surface.at + surface.length / 2;
   const nearEdge = surface && surfaceEnd - riderAt < approachSpeed * 0.32;
   const next =
@@ -101,6 +118,7 @@ export function updateCoach() {
       entity.at - entity.length / 2 > riderAt &&
       entity.at - entity.length / 2 - riderAt < approachSpeed * 2.2,
   );
+  const railEnd = run.grind?.ending;
   const airborne = run.didJump && run.vy < 0;
   $("coach").hidden =
     session.state !== "playing" ||
@@ -108,19 +126,22 @@ export function updateCoach() {
       !precision &&
       !distance &&
       !fork &&
+      !railEnd &&
       !airborne &&
       run.time > 7);
-  $("coach").textContent = precision
-    ? t(isMobile ? "coach.precisionTouch" : "coach.precisionKeys")
-    : distance
-      ? t("coach.distance")
-      : airborne
-        ? t(isMobile ? "coach.airTouch" : "coach.airKeys")
-        : nearEdge
-          ? t("coach.edge")
-          : fork
-            ? t("coach.fork")
-            : t(isMobile ? "coach.defaultTouch" : "coach.defaultKeys");
+  $("coach").textContent = railEnd
+    ? t("coach.railEnd")
+    : precision
+      ? t(isMobile ? "coach.precisionTouch" : "coach.precisionKeys")
+      : distance
+        ? t("coach.distance")
+        : airborne
+          ? t(isMobile ? "coach.airTouch" : "coach.airKeys")
+          : nearEdge
+            ? t("coach.edge")
+            : fork
+              ? t("coach.fork")
+              : t(isMobile ? "coach.defaultTouch" : "coach.defaultKeys");
 }
 
 export function showWorldArrival() {

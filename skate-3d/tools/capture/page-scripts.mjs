@@ -33,23 +33,21 @@ export function deterministicPage(seed) {
   });
 }
 
-// Installs window.rideUntil: a bot that jumps by course geometry and keeps x near 0.
+// Installs window.rideUntil: a bot that jumps by course geometry and taps a kickflip three frames
+// after every take-off, so air captures show a trick (ride-v5: no push or brake).
+// window.holdKey/releaseKey press game keys for captures of tricks.
 export async function installDriver(entryPath) {
   const { planJump } = await import("./tools/course-driver.mjs");
   const game = await import(entryPath);
   window.inspect = game.inspectGame;
-  let held = "";
   const press = (code) =>
     window.dispatchEvent(new KeyboardEvent("keydown", { code, bubbles: true }));
   const release = (code) =>
     window.dispatchEvent(new KeyboardEvent("keyup", { code, bubbles: true }));
-  const steer = (nextKey) => {
-    if (held === nextKey) return;
-    if (held) release(held);
-    if (nextKey) press(nextKey);
-    held = nextKey;
-  };
-  window.releaseBot = () => steer("");
+  window.holdKey = press;
+  window.releaseKey = release;
+  window.releaseBot = () => {};
+  let flipIn = -1;
   window.rideUntil = (conditionSource, maxFrames) => {
     const condition = new Function("r", `return (${conditionSource});`);
     for (let frame = 0; frame < maxFrames; frame++) {
@@ -63,9 +61,11 @@ export async function installDriver(entryPath) {
       if (support && planJump(run, true)?.jump) {
         press("Space");
         release("Space");
+        flipIn = 3;
       }
-      const offset = -run.x;
-      steer(offset > 0.13 ? "KeyD" : offset < -0.13 ? "KeyA" : "");
+      if (flipIn === 0) press("KeyW");
+      if (flipIn === -1) release("KeyW");
+      if (flipIn >= -1) flipIn -= 1;
       window.advanceFrames(1);
     }
     return { reached: false, frame: maxFrames, state: window.inspect().state };

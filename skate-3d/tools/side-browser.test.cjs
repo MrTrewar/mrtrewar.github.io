@@ -28,22 +28,24 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     const startView=await inspect();assert.equal(startView.viewWidth,startView.grid.unitsWide,JSON.stringify(startView));assert.ok(startView.viewWidth<=44&&startView.viewWidth<=33.6,`never wider than 44 nor than the old start zoom: ${startView.viewWidth}`);assert.ok(Number.isInteger(startView.grid.scale));assert.ok(startView.lookAhead>=startView.viewWidth*.69);assert.ok(startView.riderScreenX>.29&&startView.riderScreenX<.31);
     assert.ok(startView.renderCalls>0&&startView.renderCalls<=90,`draw calls per frame: ${startView.renderCalls}`);
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
-    await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(66));await page.keyboard.up('ArrowLeft');
-    const left=await inspect();assert.equal(left.x,-8);assert.equal(left.vx,0);assert.equal(left.state,'playing');
-    assert.ok(left.riderScreenX>=.1&&left.riderScreenX<=.91);await shot('free-left');
-    await page.evaluate(()=>advanceFrames(12));assert.equal((await inspect()).x,left.x);
-    await page.keyboard.down('ArrowRight');await page.keyboard.press('Space');await page.evaluate(()=>advanceFrames(48));await page.keyboard.up('ArrowRight');
-    const right=await inspect();assert.ok(right.x>-3);assert.equal(right.support,null);
-    assert.ok(right.riderScreenX>left.riderScreenX+.1&&right.riderScreenX<.91);await shot('free-air');
+    // ride-v5 (phase 3): → pushes, ← brakes, both with inertia; the rider stays at 30 percent (no offset).
+    await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(30));
+    const braking=await inspect();assert.ok(braking.push<.86,JSON.stringify(braking.push));assert.equal(braking.axis,-1);assert.equal(braking.state,'playing');
+    assert.ok(braking.riderScreenX>.29&&braking.riderScreenX<.31);await shot('brake');
+    await page.keyboard.up('ArrowLeft');await page.evaluate(()=>advanceFrames(12));assert.ok((await inspect()).push>braking.push);
+    await page.keyboard.down('ArrowRight');await page.evaluate(()=>advanceFrames(40));const pushing=await inspect();assert.ok(pushing.push>1.14&&pushing.speed>braking.speed);
+    await page.keyboard.down('Space');await page.evaluate(()=>advanceFrames(30));await page.keyboard.up('Space');await page.keyboard.up('ArrowRight');
+    const spinning=await inspect();assert.equal(spinning.support,null);assert.ok(spinning.air.spin&&spinning.air.spin.halves>.5,JSON.stringify(spinning.air));
+    assert.ok(spinning.riderScreenX>.29&&spinning.riderScreenX<.31);await shot('spin');
     await page.keyboard.press('p');await page.click('#pause-menu');
-    checks.push('expanded left/right range','free midair movement','camera does not cancel player motion','release without recentering');
+    checks.push('push and brake with inertia','holding jump spins','rider keeps its screen position');
     await page.click('#help-toggle'); await page.keyboard.press('Escape'); assert.equal(await page.$eval('#help-detail', e => e.hidden), true);
     await page.click('#start'); await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50}); await page.evaluate(() => advanceFrames(15));
     await page.keyboard.down('d'); await page.evaluate(() => advanceFrames(10)); await page.keyboard.up('d');
-    assert.ok((await inspect()).x > .1); await page.evaluate(() => advanceFrames(25));
+    assert.ok((await inspect()).push > 1.05); await page.evaluate(() => advanceFrames(25));
     await shot('playing');
-    await page.keyboard.press('Space'); await page.evaluate(() => advanceFrames(20));
-    assert.ok((await inspect()).bodyLift > .01); await shot('trick');
+    await page.keyboard.press('Space'); await page.evaluate(() => advanceFrames(2)); await page.keyboard.down('w'); await page.evaluate(() => advanceFrames(18));
+    assert.ok((await inspect()).bodyLift > .01); assert.equal((await inspect()).trick, 'kickflip'); await shot('trick'); await page.keyboard.up('w');
     await page.keyboard.press('p'); const paused = await inspect(); await page.evaluate(() => advanceFrames(40));
     assert.equal((await inspect()).distance, paused.distance); await page.keyboard.press('p');
     // Advance precisely into the crash, before the leaderboard can cover its effect.
@@ -60,45 +62,36 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.click('#open-entry'); await page.type('#name', 'River'); await page.keyboard.press('r');
     assert.equal((await inspect()).state, 'over'); assert.equal((await inspect()).distance, frozen.distance);
     await page.keyboard.press('Enter');
-    const recorded = await page.evaluate(async () => (await import('./simulation.mjs')).readRecords(localStorage)[0]);
+    const recorded = await page.evaluate(async () => (await import('./sim/records.mjs')).readRecords(localStorage)[0]);
     assert.equal(recorded.name, 'Riverr'); assert.equal(recorded.score, await page.$eval('#final-score', e => Number(e.textContent)));
     await shot('leaderboard'); checks.push('side camera', '13-bone avatar', 'position controls', 'body/board animation', 'pause', 'visible explosion before leaderboard', 'R safe during name entry', 'exact score');
     await page.click('#back-menu'); await page.click('[data-mode="daily"]'); await page.click('#start');
-    const naive=await page.evaluate(()=>{
-      let target=null;
-      for(let i=0;i<2400&&inspect().state==='playing';i++){
+    // ride-v4 checked that edge-only jumps overshoot short targets. ride-v5 sizes every gap for an
+    // edge jump at the middle flow stage (spec 4.2): an edge-only jumper clears the warm-up.
+    const edgeOnly=await page.evaluate(()=>{
+      for(let i=0;i<2400&&inspect().state==='playing'&&inspect().distance<90;i++){
         const r=inspect(),p=r.surfaces.find(e=>e.id===r.support);
-        if(p&&p.at+p.length/2-r.distance-r.x<r.speed*.08+.2){
-          target=r.surfaces.filter(e=>!e.optional&&e.at-e.length/2>=p.at+p.length/2-.01).sort((a,b)=>a.at-b.at)[0];
-          window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true}));
-        }
-        advanceFrames(1);const after=inspect();
-        if(target?.motif==='precision'&&r.y>=target.y&&after.y<target.y&&after.distance+after.x>target.at+target.length/2)return {overshot:true,state:after.state};
+        if(p&&p.at+p.length/2-r.distance<r.speed*.08+.2){window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true}));}
+        advanceFrames(1);
       }
-      return {overshot:false,state:inspect().state};
+      return {distance:inspect().distance,state:inspect().state};
     });
-    assert.equal(naive.overshot,true);await shot('precision-overshoot');await page.evaluate(()=>advanceFrames(200));assert.equal((await inspect()).state,'over');
-    checks.push('edge-only keyboard strategy physically overshoots and crashes');
+    assert.ok(edgeOnly.distance>=90,JSON.stringify(edgeOnly));await shot('edge-only');
+    await page.evaluate(()=>{for(let i=0;i<900&&inspect().state!=='over';i++)advanceFrames(1);});assert.equal((await inspect()).state,'over');
+    checks.push('edge-only keyboard strategy clears the warm-up (gap rule)');
     await page.click('#retry');await controller(page);
     for(let i=0;i<12;i++)await page.evaluate(()=>rideCourse(30));
     await shot('route');
-    // Use a rail with enough remaining length for both directions, not one already ending.
-    await page.evaluate(()=>{for(let i=0;i<2400&&inspect().state==='playing';i++){
-      const r=inspect(),p=r.surfaces.find(e=>e.id===r.rail);
-      if(p&&p.at+p.length/2-r.distance-r.x>r.speed*.8+3&&r.particles>0)break;
-      rideCourse(1);
-    }});
-    assert.ok((await inspect()).rail);assert.ok((await inspect()).particles>0);await shot('grind');
-    const grindStart=await inspect();
-    await page.keyboard.down('ArrowRight');await page.evaluate(()=>advanceFrames(12));await page.keyboard.up('ArrowRight');
-    const grindRight=await inspect();assert.equal(grindRight.rail,grindStart.rail);assert.ok(grindRight.x-grindStart.x>1.5);assert.ok(grindRight.riderScreenX>grindStart.riderScreenX+.03);
-    await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(12));await page.keyboard.up('ArrowLeft');
-    const grindLeft=await inspect();assert.equal(grindLeft.rail,grindStart.rail);assert.ok(grindRight.x-grindLeft.x>1.5);assert.ok(grindLeft.riderScreenX<grindRight.riderScreenX-.03);
-    await page.evaluate(()=>advanceFrames(1));assert.equal((await inspect()).vx,0);assert.ok((await inspect()).particles>0);await shot('free-grind');
-    checks.push('actual left/right movement while grinding','instant rail direction reversal','release stops rail movement');
+    // A grind: sparks, the 50-50 without direction, and the rail-end signal in the last 0.6 s.
+    await page.evaluate(()=>{for(let i=0;i<2400&&inspect().state==='playing';i++){if(inspect().rail&&inspect().particles>0)break;rideCourse(1);}});
+    const grinding=await inspect();assert.ok(grinding.rail);assert.ok(grinding.particles>0);assert.ok(grinding.grind.type,JSON.stringify(grinding.grind));await shot('grind');
+    const ending=await page.evaluate(()=>{for(let i=0;i<400&&inspect().rail;i++){const r=inspect();if(r.grind.ending)return {ending:true,coach:document.querySelector('#coach').textContent};advanceFrames(1);}return {ending:false};});
+    assert.equal(ending.ending,true);await page.evaluate(()=>advanceFrames(6));const coachText=await page.$eval('#coach',e=>e.hidden?'':e.textContent);assert.ok(coachText.includes('RAIL-ENDE'),coachText);await shot('rail-end');
+    checks.push('grind type and sparks','rail-end signal before the end');
     await controller(page);
     const levelSeen=new Map(),levelShots=new Set(),specialShots=new Set();let countdownChecked=false,precisionShot=false;
     const specials=['spin900','spin1080','mctwist','backflip','doublebackflip','superman','christair','rocketair','rodeo900','triplevarial'];
+    // ride-v5: specials only while SPECIAL runs (full flow bar); the bot's grabs and heelflips turn into them.
     for(let i=0;i<180;i++){
       await page.evaluate(()=>rideCourse(30));const r=await inspect();assert.equal(r.state,'playing');
       if(!levelSeen.has(r.level))levelSeen.set(r.level,r.time);
@@ -128,22 +121,22 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
         }
         if(r.level===2)assert.ok(r.environment.pyramids>=5&&r.environment.pharaohs>=5);
       }
-      if(i>=60&&levelShots.has(1)&&levelShots.has(2)&&specialShots.size>=3)break;
+      if(i>=60&&levelShots.has(1)&&levelShots.has(2)&&specialShots.size>=2)break;
     }
     assert.ok(countdownChecked);assert.ok(await page.evaluate(()=>[1,2,3].every(n=>countdownSeen.includes(n))));checks.push('visible three-two-one level countdown','pause freezes pending level switch');
-    assert.ok(specialShots.size>=3);assert.equal(await page.evaluate(()=>seen.tricks.includes('ollie')),false);
-    checks.push('multiple animated pro specials using Space alone','no plain ollie in default jumps');
-    assert.ok(levelShots.has(1)&&levelShots.has(2));checks.push('score unlocks city and egypt','neon signs and pharaoh scenery','surface reskin preserves collision route');
+    assert.ok(specialShots.size>=2,JSON.stringify([...specialShots]));
+    checks.push('specials during SPECIAL from grab and flip keys');
+    assert.ok(levelShots.has(1)&&levelShots.has(2),JSON.stringify(await page.evaluate(()=>{const r=inspect();return {score:r.score,level:r.level,time:r.time,stats:r.stats,seen};})));checks.push('score unlocks city and egypt','neon signs and pharaoh scenery','surface reskin preserves collision route');
     const later=await inspect();console.log('Run',JSON.stringify({distance:later.distance,state:later.state,stats:later.stats,calls:later.renderCalls}));
     assert.equal(later.levelProgress.phase,'endless');assert.equal(await page.$eval('#level-countdown',e=>e.textContent),'MAX');
     assert.equal(later.viewWidth,startView.viewWidth);assert.ok(later.lookAhead>=startView.viewWidth*.4);checks.push('fixed zoom at top speed keeps the rider large');
-    assert.equal(later.state,'playing');assert.equal(later.speed,36);assert.equal(await page.$eval('#speed',e=>Number(e.textContent)),130);
-    assert.ok(later.stats.rails>=3);assert.ok(later.stats.perfect>=3);assert.ok(later.stats.risky>=1);assert.ok(later.stats.banks>0);
+    assert.equal(later.state,'playing');assert.ok(later.speed>=9.5&&later.speed<=16*1.25*1.15,String(later.speed));assert.ok(Math.abs(await page.$eval('#speed',e=>Number(e.textContent))-later.speed*3.6)<4);
+    assert.ok(later.stats.rails>=3);assert.ok(later.stats.perfect>=3);assert.ok(later.stats.specials>=1);assert.ok(later.stats.banks>0);
     assert.ok(await page.evaluate(()=>seen.tricks.length>=4&&seen.wild>=2&&seen.sparks>5&&seen.precision>=2));checks.push('variable timing lands short precision platforms','precision target markings match collision surfaces');
     await shot('ruins');const seed=later.seed;
     await page.keyboard.down('d');await page.evaluate(()=>advanceFrames(900));await page.keyboard.up('d');assert.equal((await inspect()).state,'over');
     await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.deepEqual((await inspect()).runwaySurfaces,[]);assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).levelProgress.phase,'points');assert.equal((await inspect()).levelProgress.seconds,0);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghostFrames>10);assert.equal((await inspect()).ghostVisible,true);
-    checks.push('upper route keyboard traversal','accelerates to 130 km/h','random tricks','grind sparks','perfect landings','combo banking','daily ghost');
+    checks.push('upper route keyboard traversal','stage tempo','held tricks','grind sparks','perfect landings','combo banking','daily ghost');
     await page.keyboard.press('p');await page.click('#pause-menu');await guide(page,'unlocked');
     const selectedDeck=await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck);
     assert.notEqual(selectedDeck,'default');
@@ -160,10 +153,11 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       await guide(phone,'mobile-'+width);
       await phone.tap('#start');await phone.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
       const leftButton=await phone.$eval('[data-action="left"]',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
-      await phone.touchscreen.touchStart(leftButton.x,leftButton.y);await phone.evaluate(()=>advanceFrames(66));await phone.touchscreen.touchEnd();
-      const mobilePosition=await phone.evaluate(async()=>{advanceFrames(12);return (await import('./app/main.mjs')).inspectGame();});
-      assert.equal(mobilePosition.x,-8);assert.equal(mobilePosition.vx,0);assert.ok(mobilePosition.riderScreenX>=.1&&mobilePosition.riderScreenX<=.91);
-      await phone.tap('[data-action="jump"]');await phone.evaluate(()=>advanceFrames(15));
+      // Short brake so the following jump still lands on the start platform.
+      await phone.touchscreen.touchStart(leftButton.x,leftButton.y);await phone.evaluate(()=>advanceFrames(12));
+      const mobileBrake=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame());await phone.touchscreen.touchEnd();
+      assert.ok(mobileBrake.push<.86,String(mobileBrake.push));assert.ok(mobileBrake.riderScreenX>=.1&&mobileBrake.riderScreenX<=.91);
+      await phone.tap('[data-action="jump"]');await phone.evaluate(()=>advanceFrames(3));await phone.tap('[data-action="flip"]');await phone.evaluate(()=>advanceFrames(12));
       const progressBounds=await phone.$eval('#level-progress',e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,innerWidth,innerHeight];});
       assert.ok(progressBounds[0]>=0&&progressBounds[1]<=progressBounds[4]&&progressBounds[2]>=0&&progressBounds[3]<=progressBounds[5]);
       assert.equal(await phone.evaluate(()=>{
@@ -173,14 +167,14 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
         });
       }),true,'countdown must not overlap touch controls or coaching');
       const touchTrick=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().trick);
-      assert.ok(touchTrick);assert.notEqual(touchTrick,'ollie');
+      assert.equal(touchTrick,'kickflip');
       assert.equal(await phone.$eval('#touch-controls',e=>getComputedStyle(e).display),'flex');
       const bounds=await phone.$eval('#touch-controls',e=>{const a=e.querySelector('.steer-controls').getBoundingClientRect(),b=e.querySelector('.trick-controls').getBoundingClientRect();return [a.right,b.left,b.right,innerWidth];});assert.ok(bounds[0]<=bounds[1]&&bounds[2]<=bounds[3]);
       await phone.screenshot({path:`/tmp/jungle-side-mobile-${width}.jpg`,type:'jpeg',quality:78});
       if(width===390){
         await phone.evaluate(async()=>{window.inspect=(await import('./app/main.mjs')).inspectGame;});await controller(phone);
         await phone.evaluate(()=>{for(let i=0;i<120&&inspect().level!==1&&inspect().state==='playing';i++)rideCourse(30);});
-        const city=await phone.evaluate(()=>inspect());assert.equal(city.state,'playing');assert.equal(city.level,1);assert.ok(city.runwaySurfaces.length>0);
+        const city=await phone.evaluate(()=>inspect());assert.equal(city.state,'playing',JSON.stringify({d:city.distance,y:city.y,support:city.support,speed:city.speed,push:city.push,stats:city.stats,surfaces:city.surfaces.filter(e=>Math.abs(e.at-city.distance)<40)}));assert.equal(city.level,1);assert.ok(city.runwaySurfaces.length>0);
         assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
         await phone.screenshot({path:'/tmp/jungle-side-city-runway-mobile.jpg',type:'jpeg',quality:82});
         checks.push('city runway lights on mobile at speed');

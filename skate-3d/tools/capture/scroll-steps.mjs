@@ -39,7 +39,7 @@ function measureFrame({ strip }) {
     if (red > 150 && green > 150 && blue < 125) profile[(index / 4) % width]++;
   }
   const run = window.inspect();
-  return { profile, distance: run.distance, x: run.x };
+  return { profile, distance: run.distance, x: 0 };
 }
 
 // Shift s (device px) for which the new profile matches the old one moved left by s.

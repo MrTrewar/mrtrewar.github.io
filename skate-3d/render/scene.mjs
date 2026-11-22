@@ -7,7 +7,7 @@ import { session } from "../app/session.mjs";
 import { settings } from "../app/settings.mjs";
 import { PixelEffects } from "../pixel-effects.mjs";
 import { sideCameraCenter } from "../side-camera.mjs";
-import { BIOMES } from "../simulation.mjs";
+import { LEVELS as BIOMES } from "../levels.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
 import { chooseGrid, scrollRemainder, snapToGrid } from "./pixel-grid.mjs";
@@ -101,7 +101,7 @@ export function updateCamera(dt, snap = false) {
   const intro = session.state === "intro";
   const targetZ = intro
     ? viewWidth * 0.18
-    : sideCameraCenter(viewWidth, session.run?.x || 0);
+    : sideCameraCenter(viewWidth, 0);
   view.cameraZ = snap
     ? targetZ
     : THREE.MathUtils.damp(view.cameraZ, targetZ, FOLLOW_RATE, dt);

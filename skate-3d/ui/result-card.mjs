@@ -1,7 +1,7 @@
 // End-of-run card and the local leaderboard entry form.
 import { $ } from "../app/dom.mjs";
 import { scope, session } from "../app/session.mjs";
-import { writeRecord } from "../simulation.mjs";
+import { writeRecord } from "../sim/records.mjs";
 import { t } from "./i18n.mjs";
 import { renderRecords } from "./menus.mjs";
 
@@ -27,7 +27,7 @@ export function renderRunReport(
     line: run.bestLine,
     rails: run.stats.rails,
     perfect: run.stats.perfect,
-    risky: run.stats.risky,
+    specials: run.stats.specials,
   });
   $("run-report").textContent =
     report +

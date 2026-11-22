@@ -4,24 +4,32 @@ export const HELP = {
   title: ["STEUERUNG", "& BOARDS."],
   closeLabel: "Hilfe schließen",
   intro:
-    "Automatisch vorwärts. Absprung, Flugweite und Landefläche bestimmst du.",
+    "Automatisch vorwärts. Tempo, Absprung und jeden Trick steuerst du: halten baut auf, loslassen fängt.",
   controlsTitle: "01 / DIE STEUERUNG",
   controls: [
     {
-      term: ["A / D", "Links / Rechts"],
-      text: "Taste oder Touch-Pfeil halten: Skater direkt bewegen, auch in der Luft und auf Rails. Loslassen stoppt den Versatz, nicht die automatische Fahrt. Kein Spurwechsel und keine Rückzentrierung.",
+      term: ["D / Pfeil rechts", "Touch: →"],
+      text: "Pushen: halten beschleunigt bis 15 % über das Grundtempo, loslassen rollt zurück. In der Luft nur noch ±5 %. Auf einer Rail: Nosegrind. Mit Flip: Pop Shuvit, mit Grab: Nosegrab.",
     },
     {
-      term: ["SPACE / Pfeil hoch", "Touch: TRICK"],
-      text: "Springen mit einem zufälligen Trick: alle 19 Varianten, davon 10 Specials. Kein normaler Sprung, keine direkte Trick-Wiederholung. Specials brauchen keine zusätzliche Taste.",
+      term: ["A / Pfeil links", "Touch: ←"],
+      text: "Bremsen: halten bremst bis 15 % unter das Grundtempo. Auf einer Rail: 5-0. Mit Flip: Heelflip, mit Grab: Melon.",
     },
     {
-      term: ["SHIFT + SPACE", "Touch: PRO"],
-      text: "Optional nur Specials wählen, auch mit SHIFT + Pfeil hoch. Zum Beispiel 900, McTwist, Superman oder Christ Air. Pro-Tricks brauchen 0,94 Sekunden Flugzeit; eine zu frühe Landung verliert die offene Combo.",
+      term: ["SPACE", "Touch: SPRUNG"],
+      text: "Springen. In der Luft weiter halten: Spin. Loslassen rastet auf die nächste halbe Drehung ein; eine ungerade Zahl landet switch.",
     },
     {
-      term: ["E", "Touch: LAND"],
-      text: "Optionaler PERFECT-Bonus: einmal pro Sprung innerhalb der letzten 0,16 Sekunden vor dem Aufsetzen drücken und kontrolliert, nicht direkt an der Kante landen. +80 Grundpunkte. Normale Landungen brauchen keine Taste.",
+      term: ["W / Pfeil hoch", "Touch: FLIP"],
+      text: "Tippen: ein Flip. Halten dreht weiter; beim Loslassen dreht das Board über die Hälfte zum nächsten ganzen Flip, sonst zurück.",
+    },
+    {
+      term: ["S / Pfeil runter", "Touch: GRAB"],
+      text: "Grab halten, ab 0,25 Sekunden gibt es Punkte. Auf einer Rail gehalten: Boardslide. Flip und Grab nur nacheinander, ein Spin geht mit beiden.",
+    },
+    {
+      term: ["Landen"],
+      text: "Vor dem Aufsetzen loslassen. Zuletzt in den letzten 0,2 Sekunden losgelassen: PERFECT. Noch gehalten oder schief: BAIL. Ein Bail bremst und kostet die offene Combo, der Run geht weiter.",
     },
     {
       term: ["P / ESC", "Button: PAUSE"],
@@ -36,23 +44,23 @@ export const HELP = {
   course: [
     {
       term: ["Kurzes Ziel"],
-      text: "Gelbe Streifen markieren kurze Plattformen. Früher abspringen oder mit A / Links die Flugweite verkürzen. Ein später Sprung kann über das Ziel hinausgehen.",
+      text: "Gelbe Streifen markieren kurze Plattformen. Früher abspringen oder vorher bremsen. Ein später Sprung kann über das Ziel hinausgehen.",
     },
     {
       term: ["Weiter Transfer"],
-      text: "Später abspringen und bei Bedarf mit D / Rechts die Weite verlängern. Nicht jede Lücke lässt sich mit demselben Timing springen. Es gibt keinen unsichtbaren Boden.",
+      text: "Später abspringen und vorher pushen. Nicht jede Lücke lässt sich mit demselben Timing springen. Es gibt keinen unsichtbaren Boden.",
     },
     {
       term: ["Rails & Routen"],
-      text: "Von oben auf einer Rail landen, dann grindest du automatisch mit Funken. Absprung und Flugweite entscheiden zwischen unterer Plattform und oberer Rail. Du balancierst automatisch, musst aber rechtzeitig wieder abspringen. Rote City-Lichter markieren Kanten, nicht die Lücken dazwischen.",
+      text: "Von oben auf einer Rail landen, dann grindest du automatisch mit Funken: 100 Punkte zum Einstieg und 70 pro Sekunde, die obere Rail das 1,5-Fache. Vor dem Ende rechtzeitig abspringen, ein Trick beim Absprung hängt an die Combo an.",
     },
     {
-      term: ["Tempo & Sicht"],
-      text: "Automatisch von rund 31 auf 130 km/h in etwa 18 Sekunden. Die Kamera zeigt mehr Strecke voraus und zoomt mit dem Tempo heraus. A / D bleibt direkt, die Kamera zieht dich nicht zur Mitte zurück.",
+      term: ["Tempo & Etappen"],
+      text: "Alle 520 Meter beginnt eine Etappe mit höherem Grundtempo, von 34 bis 58 km/h. FLOW und FIRE legen 12 und 25 % drauf. Die Lücken sind auf das mittlere Tempo gebaut.",
     },
     {
-      term: ["Combo sichern"],
-      text: "Flips und Grabs: 100 Grundpunkte, Specials: 220. Tricks und Grinds sammeln eine offene Combo bis ×8. Zum Sichern 0,65 Sekunden ruhig auf einer Plattform ausrollen. Ein Sturz verliert nur die offene Combo.",
+      term: ["Combo & Flow"],
+      text: "Jeder Trick und jeder Grind ist ein Glied, bis ×12. Wiederholte Tricks zählen weniger. 1,0 Sekunden nach einer Landung ohne neuen Trick wird die Combo gesichert. Saubere Landungen füllen die Flow-Leiste; voll gibt es 8 Sekunden SPECIAL mit Specials und doppelten Punkten.",
     },
     {
       term: ["Drei Welten"],

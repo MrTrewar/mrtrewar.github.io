@@ -20,7 +20,7 @@ export class BlobShadow {
     this.visible = Boolean(surface);
     if (!surface) return;
     this.top = snapToGrid(surface.y);
-    this.center = snapToGrid(-run.x);
+    this.center = 0;
     this.width = snapToGrid(shadowWidth(run.y - surface.y));
   }
 

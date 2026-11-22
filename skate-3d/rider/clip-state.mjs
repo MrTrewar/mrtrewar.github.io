@@ -4,7 +4,8 @@ export const STEP = 1 / STEPS_PER_SECOND;
 export const TAKEOFF_SECONDS = 0.25;
 export const LANDING_SECONDS = 0.33;
 export const BAIL_SECONDS = 0.5;
-const STEER_THRESHOLD = 0.3;
+// A sketchy landing (spec 3.4) catches itself in a crouch for this long.
+export const SKETCHY_SECONDS = 0.6;
 
 export const LOOPING = Object.freeze([
   "roll",
@@ -25,27 +26,35 @@ export const LAYERS = Object.freeze([
   "layer-legs",
 ]);
 
-// Grind pose from the steering: neutral 50-50, forward nosegrind, back 5-0; wild lines boardslide.
-function grindClip(run) {
-  const rail = run.entities?.find((entity) => entity.id === run.rail);
-  if (rail?.route === "wild") return "grind-board";
-  if (run.axis > STEER_THRESHOLD) return "grind-nose";
-  if (run.axis < -STEER_THRESHOLD) return "grind-five-o";
-  return "grind-fifty";
+const GRIND_CLIPS = Object.freeze({
+  fiftyfifty: "grind-fifty",
+  nosegrind: "grind-nose",
+  fiveo: "grind-five-o",
+  boardslide: "grind-board",
+});
+
+function landingClip(run) {
+  if (run.landingQuality === "bail" && run.landingTime < BAIL_SECONDS)
+    return "bail";
+  if (run.landingQuality === "sketchy" && run.landingTime < SKETCHY_SECONDS)
+    return "crouch";
+  if (run.landingTime < LANDING_SECONDS) return "land";
+  return null;
 }
 
 export function chooseClip(run, state) {
   if (!run || state === "intro" || state === "loading") return "roll";
   if (state === "crashing" || state === "over") return "bail";
-  if (run.rail) return grindClip(run);
+  if (run.rail !== null && run.rail !== undefined)
+    return GRIND_CLIPS[run.grind?.type] || "grind-fifty";
   if (run.support === null || run.support === undefined) {
     return run.didJump && run.jumpTime < TAKEOFF_SECONDS ? "takeoff" : "air";
   }
-  if (run.landingQuality === "ZU KURZ" && run.landingTime < BAIL_SECONDS)
-    return "bail";
-  if (run.landingTime < LANDING_SECONDS) return "land";
-  if (run.axis > STEER_THRESHOLD) return "push";
-  if (run.axis < -STEER_THRESHOLD) return "brake";
+  const landing = landingClip(run);
+  if (landing) return landing;
+  if (run.held?.grab) return "crouch";
+  if (run.axis > 0) return "push";
+  if (run.axis < 0) return "brake";
   return "roll";
 }
 

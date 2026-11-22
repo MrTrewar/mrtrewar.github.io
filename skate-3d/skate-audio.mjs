@@ -34,8 +34,8 @@ export class SkateAudio {
     this.layers.wind.gain.gain.setTargetAtTime(.018 + speed * speed * .09, t, .1);
     this.layers.wind.filter.frequency.setTargetAtTime(220 + speed * 900, t, .1);
     const rumble = .6 + .4 * Math.abs(Math.sin(run.distance * Math.PI / 1.15));
-    this.layers.wood.gain.gain.setTargetAtTime(run.support && !run.rail ? .055 * speed * rumble : 0, t, .025);
-    this.layers.rail.gain.gain.setTargetAtTime(run.rail ? .045 + Math.abs(run.balance) * .05 : 0, t, .035);
+    this.layers.wood.gain.gain.setTargetAtTime(run.support !== null && run.rail === null ? .055 * speed * rumble : 0, t, .025);
+    this.layers.rail.gain.gain.setTargetAtTime(run.rail !== null ? .045 + (run.grind?.ending ? .05 : 0) : 0, t, .035);
     this.layers.rail.filter.frequency.setTargetAtTime(1400 + speed * 1600, t, .06);
   }
   hit(kind) {

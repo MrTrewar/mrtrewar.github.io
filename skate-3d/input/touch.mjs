@@ -1,28 +1,22 @@
-// On-screen buttons: held arrows steer, TRICK/PRO jump, LAND times the landing.
+// On-screen buttons: every button holds its action while the finger stays on it.
 import { session } from "../app/session.mjs";
-import { holdPointer, releasePointer } from "./movement.mjs";
+import { TOUCH_ACTIONS } from "./actions.mjs";
+import { holdPointer, releasePointer } from "./held-actions.mjs";
 
-const JUMP_ACTIONS = ["jump", "pro"];
-
-function trigger(action) {
-  if (JUMP_ACTIONS.includes(action)) session.run.jump(action === "pro");
-  if (action === "catch") session.run.catch();
-}
+// Keyboard activation of a focused button (detail 0) taps the action for one frame.
+const KEYBOARD_POINTER = "keyboard";
 
 function wireButton(button) {
-  // Keyboard activation of a focused button (detail 0); pointer input is handled below.
+  const action = TOUCH_ACTIONS[button.dataset.action];
+  if (!action) return;
   button.addEventListener("click", (event) => {
     if (event.detail !== 0 || session.state !== "playing") return;
-    trigger(button.dataset.action);
+    holdPointer(KEYBOARD_POINTER, action);
+    requestAnimationFrame(() => releasePointer(KEYBOARD_POINTER));
   });
   button.addEventListener("pointerdown", (event) => {
     event.preventDefault();
     if (session.state !== "playing") return;
-    const action = button.dataset.action;
-    if (JUMP_ACTIONS.includes(action) || action === "catch") {
-      trigger(action);
-      return;
-    }
     button.setPointerCapture(event.pointerId);
     holdPointer(event.pointerId, action);
   });

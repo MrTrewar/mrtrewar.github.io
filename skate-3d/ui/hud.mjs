@@ -4,9 +4,10 @@
 // (ui/float-points.mjs, ui/rider-tags.mjs).
 import { $ } from "../app/dom.mjs";
 import { formatScore, session } from "../app/session.mjs";
-import { LEVELS as BIOMES } from "../levels.mjs";
 import { view } from "../render/scene.mjs";
+import { isRemix } from "../sim/chunks/sequencer.mjs";
 import { FLOW, TEMPO } from "../sim/constants.mjs";
+import { WORLDS } from "../worlds.mjs";
 import { t } from "./i18n.mjs";
 import { flowStageLabel } from "./trick-label.mjs";
 
@@ -90,11 +91,12 @@ export function resetHud() {
 }
 
 export function showWorldArrival() {
-  const level = BIOMES[view.world.index];
-  document.body.dataset.level = level.id;
-  $("level-banner").textContent = t("hud.world", {
-    number: view.world.index + 1,
-    name: t(`worlds.${level.id}`),
+  const world = WORLDS[view.world.index];
+  const stage = session.run?.stage ?? 0;
+  document.body.dataset.level = world.id;
+  $("level-banner").textContent = t(isRemix(stage) ? "hud.worldRemix" : "hud.world", {
+    number: stage + 1,
+    name: t(`worlds.${world.id}`),
   });
   session.levelBannerUntil = session.visualTime + WORLD_LINE_SECONDS;
 }

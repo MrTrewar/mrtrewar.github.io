@@ -6,9 +6,9 @@ import { floatCount } from "../ui/float-points.mjs";
 import { rig, riderView } from "../render/rider.mjs";
 import { PIVOT } from "../rider/rig.mjs";
 import { view } from "../render/scene.mjs";
-import { LEVELS as BIOMES } from "../levels.mjs";
 import { trickName } from "../sim/trick-names.mjs";
 import { trickPieces } from "../sim/tricks.mjs";
+import { gate } from "./gate-flow.mjs";
 import { angelFacts } from "./inspect-angel.mjs";
 import { scope, session } from "./session.mjs";
 
@@ -40,15 +40,15 @@ function worldFacts() {
     precisionSurfaces: surfaceRecords()
       .filter((record) => record.precision)
       .map((record) => record.id),
-    levelProgress: world?.transition.status(run?.score || 0),
+    gate: { active: gate.active, share: gate.share, fade: view.post?.material.uniforms.fadeAmount.value },
     runwaySurfaces: surfaceRecords()
       .filter((record) => record.runwayLights)
       .map((record) => ({ id: record.id, type: record.type, ...record.runwayLights })),
     surfaceThemes: [...new Set(surfaceRecords().map((record) => record.level))],
     shockwaveVisible: effects?.ring.visible,
     level: world?.index,
-    unlockedLevel: run?.biome,
-    levelThresholds: BIOMES.map((level) => level.threshold),
+    unlockedLevel: run?.worldIndex,
+    stage: run?.stage,
     environment: world?.diagnostics,
     score: run?.score,
     explosionBursts: effects?.burstCount,

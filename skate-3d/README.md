@@ -217,8 +217,8 @@ Generator bleiben als separate Version erhalten.
 - `world-scene.mjs`: Neonstadt, Pyramiden, Pharaonen und Weltenwechsel.
 - `city-runway.mjs`: instanzierte rote City-Leitlichter und Pixel-Halos.
 - `runway-lights.mjs`: Lampenpositionen und sanfte, reduzierte Lichtanimation.
-- `levels.mjs`: zentral konfigurierbare Punkteschwellen und Beleuchtung.
-- `level-transition.mjs`: Countdown, Mindestaufenthalt und Level-Fortschritt.
+- `worlds.mjs`: Paletten und Beleuchtung der drei Welten; die Etappe wählt die Welt (`sim/chunks/sequencer.mjs`).
+- `gate-dissolve.mjs` und `app/gate-flow.mjs`: Weltwechsel am Etappentor mit Pixel-Auflöser (0,5 s).
 - `crash-sequence.mjs`: zeitliche Abfolge der Kettenexplosion.
 - `pixel-effects.mjs`: Funkenpool, Explosion und lokale Effektbeleuchtung.
 - `app/`: Einstieg (`main.mjs`), Zustandswechsel, Hauptschleife und Diagnose (`inspect.mjs`).

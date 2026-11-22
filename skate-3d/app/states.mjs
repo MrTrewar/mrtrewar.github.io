@@ -45,6 +45,7 @@ import {
 } from "./angel-flow.mjs";
 import { $ } from "./dom.mjs";
 import { buzz } from "./haptics.mjs";
+import { resetGate } from "./gate-flow.mjs";
 import { dropCountdown } from "./pause-flow.mjs";
 import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
 import { onJuiceEvent } from "./juice.mjs";
@@ -76,6 +77,7 @@ export function resetRun() {
   view.effects.reset();
   session.lastBlastSound = 0;
   view.world.setLevel(0);
+  resetGate();
   resetHud();
   document.body.dataset.level = "jungle";
   updatePalette(0, true);

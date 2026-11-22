@@ -10,7 +10,7 @@ export function lookup(path) {
   return value;
 }
 
-// t("hud.biome", { number: 1, name: "JUNGLE" })
+// t("hud.world", { number: 1, name: "JUNGLE" })
 export function t(path, params = {}) {
   return lookup(path).replace(/\{(\w+)\}/g, (match, name) =>
     name in params ? String(params[name]) : match,

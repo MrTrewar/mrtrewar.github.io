@@ -70,19 +70,20 @@ async function controller(page) {
     const release = code => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
     const held = new Set();
     const hold = (code, down) => { if (down === held.has(code)) return; if (down) { press(code); held.add(code); } else { release(code); held.delete(code); } };
-    window.seen = { tricks: [], wild: 0, safe: 0, sparks: 0, precision: 0 }; let last = null, flights = 0, plan = null;window.countdownSeen ??= [];
+    window.seen = { tricks: [], wild: 0, safe: 0, sparks: 0, precision: 0, motifs: {} }; let last = null, flights = 0, plan = null;window.gateSeen ??= [];
     window.rideCourse = (frames, wild = true) => {
       for (let i = 0; i < frames; i++) {
         const r = inspect(); if (r.state !== 'playing') break;
         // A pause releases every key (clearHeld); forget them here too, so they are pressed again.
         if (held.has('ArrowRight') && r.axis <= 0) held.delete('ArrowRight');
         if (held.has('ArrowLeft') && r.axis >= 0) held.delete('ArrowLeft');
-        if(r.levelProgress.phase==='countdown'&&!countdownSeen.includes(r.levelProgress.seconds))countdownSeen.push(r.levelProgress.seconds);
+        if(r.gate.active&&!gateSeen.some(g=>g.level===r.level))gateSeen.push({level:r.level,stage:r.stage,fade:r.gate.fade,distance:r.distance});
         const support = r.surfaces.find(e => e.id === r.support);
         if (support) {
           for (const code of ['KeyW', 'KeyS']) hold(code, false);
           if (last !== support.id && support.route) seen[support.route]++;
           if(last!==support.id&&support.motif==='precision')seen.precision++;
+          if(last!==support.id)seen.motifs[support.motif]=(seen.motifs[support.motif]||0)+1;
           last = support.id;
           const driven = drive(r, wild);
           hold('ArrowRight', driven.axis > 0); hold('ArrowLeft', driven.axis < 0);

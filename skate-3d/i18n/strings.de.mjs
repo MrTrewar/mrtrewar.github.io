@@ -133,7 +133,7 @@ export const STRINGS = deepFreeze({
   settings: SETTINGS,
   tutorial: TUTORIAL,
   countdown: COUNTDOWN,
-  // Display names of the worlds (levels.mjs ids).
+  // Display names of the worlds (worlds.mjs ids).
   worlds: {
     jungle: "DSCHUNGELRUINEN",
     city: "NEONVIERTEL",

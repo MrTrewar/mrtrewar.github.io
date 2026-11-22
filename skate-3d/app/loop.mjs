@@ -4,7 +4,7 @@ import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../sim/constants.mjs";
-import { showWorldArrival, updateCallouts, updateHud } from "../ui/hud.mjs";
+import { updateCallouts, updateHud } from "../ui/hud.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
 import { updateLandscapeHint } from "../ui/layout.mjs";
 import { updateRiderTags } from "../ui/rider-tags.mjs";
@@ -15,6 +15,7 @@ import {
   renderAngel,
   updateAngelFlow,
 } from "./angel-flow.mjs";
+import { updateGate } from "./gate-flow.mjs";
 import { updateCountdown } from "./pause-flow.mjs";
 import { audio, session } from "./session.mjs";
 import { updateCrash } from "./states.mjs";
@@ -73,19 +74,8 @@ export function animate(time) {
   const { world, effects } = view;
   // Camera first: backdrop layers place themselves relative to this frame's view.
   updateCamera(state === "paused" ? 0 : dt);
-  if (
-    world.update(
-      run.distance,
-      session.visualTime,
-      // The "Erste Line" stays in the jungle; its points never unlock a world.
-      session.tutorial ? 0 : run.biome,
-      state === "playing",
-      cameraState(),
-    )
-  ) {
-    showWorldArrival();
-    audio.hit("bank");
-  }
+  updateGate(state === "playing");
+  world.update(run.distance, session.visualTime, cameraState());
   updateCallouts();
   updateEntities();
   if (!flight.posed) animateSkater(visualDt, isIntro);

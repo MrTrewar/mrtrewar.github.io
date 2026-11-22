@@ -2,10 +2,10 @@
 // Inputs arrive as actions (setAction) and take effect on the next tick, so a recorded input
 // log (sim/replay.mjs) replays to the same state.
 import { STRINGS } from "../i18n/strings.de.mjs";
-import { levelForScore } from "../levels.mjs";
 import { ACTIONS, PHYSICS, TEMPO } from "./constants.mjs";
 import { flowStage, newFlow, specialActive, tickFlow } from "./flow.mjs";
 import { updateFrame } from "./frame.mjs";
+import { worldIndexOfStage } from "./chunks/sequencer.mjs";
 import { carries, rollOnto, standOn } from "./ground.mjs";
 import { extendCourse, startCourse } from "./generator.mjs";
 import {
@@ -92,8 +92,9 @@ export class Run {
   get score() {
     return Math.floor(this.distance + this.points);
   }
-  get biome() {
-    return levelForScore(this.score);
+  // World of the stage (spec 4.3): changes at the gate, never by points.
+  get worldIndex() {
+    return worldIndexOfStage(this.stage);
   }
   get stage() {
     return stageAt(this.distance);

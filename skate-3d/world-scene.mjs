@@ -2,9 +2,8 @@ import * as THREE from 'three';
 import { Batch, pixelMaterial } from './jungle-scene.mjs';
 import { JungleScene } from './render/worlds/jungle.mjs';
 import { LegacySurfaces } from './render/legacy-surfaces.mjs';
-import { LEVELS } from './levels.mjs';
+import { WORLDS } from './worlds.mjs';
 import { CityRunwayLights } from './city-runway.mjs';
-import { LevelTransition } from './level-transition.mjs';
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
 const drum = new THREE.CylinderGeometry(1, 1, 1, 8);
@@ -222,25 +221,23 @@ function themedSurface(entity, theme) {
 // surfaces itself, the older worlds still get one group per surface (LegacySurfaces).
 export class WorldScene {
   constructor(backdrop, options = {}) {
-    this.index = -1; this.transition = new LevelTransition(); this.legacy = new LegacySurfaces(options.play);
+    this.index = -1; this.legacy = new LegacySurfaces(options.play);
     this.worlds = [JungleScene, CityScene, EgyptScene].map((World, index) => {
-      const root = new THREE.Group(); root.name = LEVELS[index].id; root.visible = false; backdrop.add(root);
+      const root = new THREE.Group(); root.name = WORLDS[index].id; root.visible = false; backdrop.add(root);
       return { root, scene: new World(root, options) };
     });
     this.setLevel(0);
   }
-  setLevel(index, time = 0) {
-    this.transition.reset(index, time);
+  // The stage picks the world (app/gate-flow.mjs switches at the gate).
+  setLevel(index) {
     if (index === this.index) return false;
     this.index = index;
     this.worlds.forEach((world, i) => { world.root.visible = i === index; world.scene.setVisible?.(i === index); });
     return true;
   }
   get active() { return this.worlds[this.index].scene; }
-  update(distance, time, target, active = true, camera = { z: 0, y: 0, width: 40, height: 24 }) {
-    const changed = this.transition.update(time, target, active);
-    if (changed) this.setLevel(this.transition.index, time);
-    this.active.update(distance, time, camera); return changed;
+  update(distance, time, camera = { z: 0, y: 0, width: 40, height: 24 }) {
+    this.active.update(distance, time, camera);
   }
   syncSurfaces(entities, scroll) {
     const active = this.active;
@@ -284,6 +281,6 @@ export class WorldScene {
   }
   get diagnostics() {
     const active = this.worlds[this.index].scene;
-    return { id: LEVELS[this.index].id, visibleWorlds: this.worlds.filter(w => w.root.visible).length, ...active.landmarks, runwayPulse: active.runway ? [...active.runway.brightness] : [], runwayReducedMotion: active.runway?.reducedMotion || false };
+    return { id: WORLDS[this.index].id, visibleWorlds: this.worlds.filter(w => w.root.visible).length, ...active.landmarks, runwayPulse: active.runway ? [...active.runway.brightness] : [], runwayReducedMotion: active.runway?.reducedMotion || false };
   }
 }

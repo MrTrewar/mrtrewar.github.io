@@ -38,7 +38,7 @@ const snapshot = (page) =>
 async function rideOnce(page) {
   await ride(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
   const afterWarmup = await snapshot(page);
-  const egypt = await ride(page, "r.level >= 2", 4000);
+  const egypt = await ride(page, "r.level >= 2", 5400);
   await ride(page, "false", 300);
   const afterRide = await snapshot(page);
   await page.evaluate(() => {

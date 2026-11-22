@@ -14,7 +14,7 @@ import {
   riderAnchor,
   sideCameraCenter,
 } from "../side-camera.mjs";
-import { LEVELS as BIOMES } from "../levels.mjs";
+import { WORLDS } from "../worlds.mjs";
 import { cameraReserve, introRiderShare, playField } from "../ui/layout.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
@@ -195,7 +195,7 @@ export function buildScene() {
 
 export function updatePalette(dt, snap = false) {
   const { backdrop } = view;
-  const level = BIOMES[view.world.index];
+  const level = WORLDS[view.world.index];
   const blend = snap ? 1 : 1 - Math.exp(-dt * 2.5);
   view.skyColor.lerp(new THREE.Color(level.sky), blend);
   backdrop.background = view.world.active.usesSky ? view.sky : view.skyColor;

@@ -6,25 +6,25 @@ import { Run } from '../sim/run.mjs';
 import { bankCombo, dropCombo } from '../sim/run-events.mjs';
 import { extendCourse } from '../sim/generator.mjs';
 import { addTrick } from '../sim/scoring.mjs';
-import { LEVELS, levelForScore } from '../levels.mjs';
+import { WORLDS } from '../worlds.mjs';
+import { TEMPO } from '../sim/constants.mjs';
 import { CARD_AFTER, CRASH_DURATION, BURST_LIFETIME, CRASH_SEQUENCE, RESTART_AFTER, crashSequence, explosionFrame } from '../crash-sequence.mjs';
 
-test('world unlocks use exact score thresholds, never distance cycling', () => {
-  assert.deepEqual([0,2999,3000,9999,10000,1000000].map(levelForScore),[0,0,1,1,2,2]);
-  assert.deepEqual(LEVELS.map(l=>l.id),['jungle','city','egypt']);
-  // ride-v5 score = metres + banked points (ride-v4 weighted the metres higher).
-  const r=new Run();r.distance=1000;assert.equal(r.biome,0);
-  r.points=2000;assert.equal(r.biome,1);r.points=9000;assert.equal(r.biome,2);
+// Phase 5 (spec 4.3): the stage picks the world, points no longer unlock one (the score
+// thresholds of levels.mjs are gone). These three tests replace the threshold tests.
+test('worlds follow the stages: jungle, neon, dunes, then again', () => {
+  assert.deepEqual(WORLDS.map(l=>l.id),['jungle','city','egypt']);
+  const r=new Run();
+  assert.deepEqual([0,519,520,1039,1040,1560].map(d=>{r.distance=d;return r.worldIndex;}),[0,0,1,1,2,0]);
 });
-test('unbanked combos do not unlock worlds and a new run begins in the jungle', () => {
-  const r=new Run(42);addTrick(r.combo,'test',15000);assert.equal(r.biome,0);
-  dropCombo(r);assert.equal(r.biome,0);addTrick(r.combo,'test',15000);bankCombo(r);assert.equal(r.biome,2);
-  assert.equal(new Run(42).biome,0);
+test('points never change the world and a new run begins in the jungle', () => {
+  const r=new Run(42);addTrick(r.combo,'test',15000);bankCombo(r);assert.equal(r.worldIndex,0);
+  dropCombo(r);assert.equal(r.worldIndex,0);assert.equal(new Run(42).worldIndex,0);
 });
 test('world score does not change course collision geometry', () => {
   const a=new Run(87),b=new Run(87);a.points=15000;
-  a.distance=b.distance=2000;extendCourse(a);extendCourse(b);
-  assert.equal(a.biome,2);assert.equal(b.biome,0);assert.deepEqual(a.entities,b.entities);
+  a.distance=b.distance=TEMPO.stageLength*2+100;extendCourse(a);extendCourse(b);
+  assert.equal(a.worldIndex,2);assert.deepEqual(a.entities,b.entities);
 });
 // Spec 3.7 (phase 3): the seven-blast chain of 2.4 s became one large and two small bursts in 0.9 s.
 test('crash has one large and two small bursts, all over within 0.9 s', () => {

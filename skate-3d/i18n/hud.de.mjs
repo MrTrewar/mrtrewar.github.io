@@ -13,7 +13,9 @@ export const HUD = {
   special: "SPECIAL {seconds} S",
   multiplier: "×{value}",
   pending: "+{value}",
-  world: "WELT {number} · {name}",
+  // Line under the score when the gate leads into the stage of a new world (spec 4.3).
+  world: "ETAPPE {number} · {name}",
+  worldRemix: "ETAPPE {number} · {name} · REMIX",
 };
 
 // Ids from ui/cue.mjs and meta/tutorial.mjs; {push}/{brake} are the current keys.

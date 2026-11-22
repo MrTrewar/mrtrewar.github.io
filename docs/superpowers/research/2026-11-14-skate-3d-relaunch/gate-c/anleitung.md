@@ -1,5 +1,70 @@
 # Gate C: Spielgefühl – Anleitung zum Anspielen
 
+## Zweite Vorlage (Stand 2026-11-22, nach der Überarbeitung)
+
+Gate C wurde am 2026-11-22 nicht freigegeben: „Langweilig, zu langsam und man muss ja eigentlich nur Leertaste drücken. Man muss sich gar nicht mehr bewegen.“ Umgesetzt sind die vier beschlossenen Hebel. Starten wie unten unter „Starten“ (Rechner `http://127.0.0.1:4173/skate-3d/`, Handy über die WLAN-Adresse); feste Strecke mit `?seed=3892833116`.
+
+### Was sich geändert hat
+
+| | vorher (1. Vorlage) | jetzt |
+| --- | --- | --- |
+| Tempo | Start 9,5 m/s (34 km/h) nach 6 s Anlauf, +1,1 je Etappe, Grundtempo höchstens 16 | Start 13 m/s (47 km/h) nach 2 s, +1,5 je Etappe, Grundtempo höchstens 19 (68 km/h); mit Fire und Trick-Schub bis ≈ 22,6 m/s |
+| Push / Bremse | ×1,15 / ×0,85, volle Wirkung nach 0,33 s | ×1,45 / ×0,5, volle Wirkung nach 0,13 s; die beim Absprung gehaltene Taste wirkt noch 0,25 s in der Luft |
+| Brauche ich Push/Bremse? | nie (jede Lücke ging ohne) | 44,6 % der Sprünge: **Push-Lücken** gehen nur mit Push, **Bremssteine** nur mit Bremse |
+| Tricks | nur Punkte | jede gelandete Trick-Landung gibt Tempo: PERFECT +8 %, sauber +5 %, SKETCHY +2 % (höchstens 8 %, klingt ab); Bremsen verbraucht den Schub, Bail löscht ihn |
+| Flow | ×1,12 / ×1,25, sinkt erst über 34 | ×1,05 / ×1,10, sinkt immer um 5 pro Sekunde |
+| Schwierigkeit | Einrollen 100 m, Ziele fest lang | Einrollen 170 m, dann Zyklen mit Push-Lücke; normale Ziele werden je Etappe kürzer; ab Etappe 3 dichtere Zyklen |
+| Kamera | Figur 30 → 22 % | Figur 30 → 15 % (mehr Blick nach vorn bei Fire) |
+
+### Woran man Push- und Brems-Hindernisse erkennt
+
+- **Push-Lücke:** vier orange Pfeile „>“ und eine orange Kante am Ende der Fläche, von der man abspringt. Coach-Zeile unten: „PUSH-LÜCKE: D halten, spät abspringen“. Bild: `bilder/gate-c-2-desk-push-hinweis.png`, `bilder/gate-c-2-land-push-hinweis.png`.
+- **Bremssteine:** kurze Steine und ein kurzes Ziel mit blauer Kante und blauen Endbalken. Coach-Zeile: „BREMSSTEINE: A halten, von Stein zu Stein“. Bild: `bilder/gate-c-2-desk-brake-hinweis.png`, `bilder/gate-c-2-land-brake-hinweis.png`.
+- Gelbe Streifen (kurzes Ziel) bleiben: früher abspringen, keine Pflicht-Eingabe.
+
+### Steuerung (neu bedeutet: Push und Bremse sind Pflicht an den Markierungen)
+
+| | Tastatur | Touch |
+| --- | --- | --- |
+| Pushen vor einer Push-Lücke | D halten bis über die Kante | → halten |
+| Bremsen vor Bremssteinen, bis hinter das blaue Ziel | A halten | ← halten |
+| Sprung, Spin, Flip, Grab, Pause, Neustart | wie unten | wie unten |
+| Variante (Heelflip, Melon …) | A oder D erst in der Luft zusammen mit dem Trick drücken: ändert das Tempo nicht mehr | ebenso |
+
+### Selbst angespielt (Browser, Seed 3892833116, 1440×900 und 844×390)
+
+- Nur Leertaste an jeder Kante: Sturz nach 16,8 s bei 214 m (an der ersten Push-Lücke nach dem Einrollen).
+- Einfache Eingaben (D halten, wo Pfeile sind; A halten vor Steinen bis hinter das blaue Ziel; Sprung an der Kante, keine Tricks): nach 60 s noch im Spiel, 680 m.
+- Markierungs-Bot mit Tricks: nach 60 s noch im Spiel, 797 m (schneller durch den Trick-Schub).
+
+### Fragen für Gate C (2. Vorlage)
+
+1. Ist es jetzt **schnell genug** – und nicht zu schnell?
+2. Musst du dich **bewegen**: Fühlen sich Push-Lücken und Bremssteine nötig und fair an?
+3. Erkennst du Push-Pfeile und Bremssteine **rechtzeitig**, auch am Handy und bei Fire? (Bei Fire ist das Ziel einer Push-Lücke erst spät im Bild, die Pfeile aber ≥ 0,93 s vorher, siehe unten.)
+4. Merkst du, dass **Tricks Tempo geben**, und lohnt es sich?
+5. Entscheidung: Der Bot mit σ 80 ms (sehr guter Spieler) überlebt im Median 212 s statt 60–150 s. Schwerer machen ginge nur so, dass auch mittlere Spieler (σ 120 ms) unter 30 s und unter 40 % erste Etappe fallen. **So lassen** oder **für gute Spieler schwerer** (auf Kosten mittlerer)?
+
+### Labor (200 Seeds, `labor-gate-c-2.md`)
+
+| Kennzahl | Ziel | Gemessen |
+| --- | --- | --- |
+| Nur-Springen-Bot, Median | < 20 s | 16,8 s |
+| Guter Bot σ 80 / 120 / 160, Median | 60–150 / 30–80 / 10–40 s | **212** / 35 / 16 s |
+| Erste Etappe bei σ 120 | 40–70 % | 45 % |
+| Sprünge mit Pflicht-Eingabe | 40–60 % | 44,6 % |
+| Kleinstes Fenster mit richtiger Eingabe | ≥ 300 ms | 317 ms |
+| Tempo ohne Tricks / mit Tricks | messbar langsamer | 82 % |
+| Nahkante bei Fire (frei, Bremssteine) / Push-Pfeile | ≥ 0,8 s | 0,89 s / 0,93 s (Ziel der Push-Lücke 0,22 s, nicht erreichbar im festen Zoom) |
+| Unverschuldete Trick-Abbrüche | 0 | 0 |
+| Flugzeit / längster Grind (nur dokumentiert) | – | 61,8 % / 4,5 s |
+
+Weitere Belege: `kamera-varianten-gate-c-2.txt` (Vorschau je Kamera und Hindernisart), `perf-gate-c-2.txt` (Render-Budget eingehalten: höchstens 27 Draw-Calls, CPU p95 ≤ 1,3 ms bei ×4).
+
+---
+
+## Erste Vorlage (Phase 3, nicht freigegeben)
+
 Stand 2026-11-22, Branch `feat/skate-3d-relaunch` (Phase 3 fertig, nicht gepusht). Zehn Minuten am Rechner und zehn Minuten am Handy reichen.
 
 ## Starten

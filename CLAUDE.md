@@ -113,15 +113,15 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 - `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
 - `style/` tokens, hud, menus, touch (loaded in that order; order matters for equal-specificity rules)
 - `sim/` (since phase 3, rules `ride-v5`, replaces `simulation.mjs`): `run.mjs` (Run: world position `distance`, no `run.x`), `physics.mjs` (tempo, push, exact jump arc), `tricks.mjs` (hold/release state per flight), `trick-names.mjs`, `landing.mjs`, `scoring.mjs` (combo, ring), `flow.mjs`, `generator.mjs` (provisional, gap rule 4.2), `run-events.mjs`, `records.mjs`, `replay.mjs`, `constants.mjs` (all values). State code uses only + − × ÷, `Math.sqrt`, min/max/abs/floor/round (test in `sim-replay.test.mjs`). Actions: `run.setAction(action, down)` with `push`, `brake`, `jump`, `flip`, `grab`; they act on the next tick.
-- Key values: jump 16.8 up, gravity 32 → 1.05 s airtime on equal height; base tempo 7.5 → 9.5 m/s in the first 6 s, then 9.5 + 1.1 per 520 m stage (max 16); flow factors ×1 / ×1.12 / ×1.25; push/brake ±15 % at 0.9/s (air ±5 %); flip turn 0.32 s, spin 180° 0.26 s, grab pose 0.1 s / points from 0.25 s; PERFECT = last release within 0.2 s; ring 1.0 s; flow −2.5/s above 34, SPECIAL 8 s.
-- Storage: records `jungle-ride-3d-ride-v5`, progress `jungle-ride:ride-v5:progress` (board colours taken over once from `jungle-ride:side-jungle-v4:progress`), daily ghost `jungle-ride:ride-v5:gap-rule-1:ghost`.
+- Key values (since gate C, 2026-11-22): jump 16.8 up, gravity 32 → 1.05 s airtime on equal height; base tempo 10 → 13 m/s in the first 2 s, then 13 + 1.5 per 520 m stage (max 19); flow factors ×1 / ×1.05 / ×1.10; trick boost PERFECT 8 % / CLEAN 5 % / SKETCHY 2 % (max 8 %, −3 %/s, braking spends it, bail clears it); push/brake ×1.45 / ×0.5 at 3.5/s, in the air only the key held through the take-off acts for 0.25 s; push × bail ≥ 0.5; flip turn 0.32 s, spin 180° 0.26 s, grab pose 0.1 s / points from 0.25 s; PERFECT = last release within 0.2 s; ring 1.0 s; flow −5/s over the whole bar, SPECIAL 8 s. Course (`sim/generator.mjs`, `sim/obstacles.mjs`): push gaps (`demand: "push"`, take-off `cue: "push"`, orange arrows) and brake stones (`motif: "stone"`/`"brake"`, blue), warm-up 170 m. Lab and bots read the markings via `tools/course-driver.mjs` (`drive`) and `tools/lab/plan.mjs` (`TakeoffPlanner`).
+- Storage: records `jungle-ride-3d-ride-v5`, progress `jungle-ride:ride-v5:progress` (board colours taken over once from `jungle-ride:side-jungle-v4:progress`), daily ghost `jungle-ride:ride-v5:gap-rule-2:ghost` (`COURSE_REVISION`, gap-rule-1 before gate C).
 - `world-scene.mjs` and `jungle-scene.mjs` were only adapted to the phase-1 pipeline (backdrop/play/overlay scenes, pooled surfaces); `trick-pose.mjs` keeps the special poses for `rider/trick-state-pose.mjs`.
 
 **Commands** (from the repo root; install once with `npm install --prefix skate-3d/tools`):
 
 ```sh
 node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
-node --test skate-3d/tools/*.test.mjs               # unit tests (176)
+node --test skate-3d/tools/*.test.mjs               # unit tests (197)
 node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
 node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
 node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
@@ -131,10 +131,10 @@ node skate-3d/tools/capture/scroll-steps.mjs [--size desk] [--out <file.json>]  
 node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
 node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
 node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
-node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks]  # ride-v5 bots vs. spec section 11 (full run ≈ 6 min)
+node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks]  # ride-v5 bots vs. spec section 11 (full run ≈ 5 s since gate C)
 node skate-3d/tools/replay-bot.mjs --golden                     # rewrite tools/fixtures/ride-v5-golden.json (only after a deliberate rule change, then update sim-golden.test.mjs)
 node skate-3d/tools/perf/run.mjs --size desk,land,phone --throttle 1,4   # render budget, spec section 7
-node skate-3d/tools/lab/camera-variants.mjs                             # preview at Fire per view width and anchor
+node skate-3d/tools/lab/camera-variants.mjs                             # preview at Fire per view width, anchor and obstacle kind
 node skate-3d/tools/capture/gate-c.mjs --out <dir> [--scale desk=1,land=3,phone=3]  # juice and result card (gate C)
 ```
 
@@ -319,6 +319,14 @@ const LEVELS = [
 - **Code:** `side-camera.mjs` (`ANCHOR`, `riderAnchor`, `followHeight`), `render/pixel-grid.mjs` (`VIEW_RANGE`), `render/scene.mjs`; `crash-sequence.mjs`, `app/states.mjs` (`settleRun`, `updateCrash`, `canRestart`), `input/keyboard.mjs` (restart keys); new `app/hit-stop.mjs`, `app/juice.mjs`, `render/ride-particles.mjs`, `render/rail-end-marker.mjs`, `ui/float-points.mjs`, `ui/live-points.mjs`; `render/particle-pool.mjs` takes tint/length/gravity/drag; quick help in `ui/help.mjs` (`renderQuickHelp`, texts `intro.quickKeys` / `intro.quickTouch`). Tools: `tools/lab/camera-variants.mjs`, `tools/capture/gate-c.mjs` + `trick-bot.mjs`. Simulation unchanged.
 - **Testing:** 176 node tests (todo resolved, `sim-golden` green), side-browser (camera range, crash → next run 0.43 s from the crash / 0.90 s from leaving the edge, tap restart, rail-end marker, live points, quick help) and homepage-browser pass. Lab (`docs/…/gate-c/labor-phase-3.md`): preview at Fire 0.50 → 0.87 s (desk) / 0.56 → 1.02 s (844×390), all other values unchanged; airtime share 54.8 % still open (phase 5). Perf jungle 24/27 draw calls, CPU p95 ≤ 1.0 ms at ×4. Gate C guide: `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-c/anleitung.md`.
 - **Open:** spin shows the head in profile (back of the head) at the 225° step for ~4 frames (180° is fine); rider under the score panel at 844×390, duplicated callouts, card button below the fold at 844×390 (phase 4).
+
+### 2026-11-22 — Jungle Ride 3D relaunch, rework after gate C (waiting for gate C, second showing)
+
+- **Broken:** gate C not approved: "boring, too slow, you only press Space, you don't have to move". Push/brake (±15 %) barely mattered, every gap was built to be cleared without input (spec 11 demanded 300 ms windows *without* input), tempo 9.5 → 16 m/s, tricks gave nothing.
+- **Values (before → after):** start 9.5 → 13 m/s, run-in 6 → 2 s (from 10), +1.1 → +1.5 per stage, max base 16 → 19; flow ×1.12/×1.25 → ×1.05/×1.10, flow decay 2.5/s above 34 → 5/s everywhere, grind flow 5 → 9/s; push/brake 0.85–1.15 at 0.9/s (air ±0.05) → 0.5–1.45 at 3.5/s (air: the key held at take-off for 0.25 s); new trick boost 8/5/2 % (max 8 %); push × bail floor 0.5, push shakes a bail off 3× faster; warm-up 100 → 170 m; normal targets 0.6 s minimum → shrink 10 %/stage down to 0.5 s; camera anchor 30→22 % over 9.5→18 m/s → 30→15 % over 13→20.9 m/s.
+- **Code:** new `sim/tempo.mjs` (tempo per tick, boost), `sim/obstacles.mjs` (push gap, stone gap, brake span); `sim/generator.mjs` with a motif queue (cue on the take-off), stone runs, per-stage tightening and harder cycles from stage 3; `render/worlds/jungle-surfaces.mjs` arrows and blue stone marks (`world-scene.mjs` simple bars for city/egypt); `ui/hud.mjs` coach PUSH-LÜCKE / BREMSSTEINE; help, quick help, endless text; `rider/trick-layer.mjs` lean over the new range. Lab: `tools/lab/press-window.mjs` (exact per-tick press window), `course-windows.mjs`, `plan.mjs` (`TakeoffPlanner`), bots rider/notrick/jumper, 13 targets.
+- **Testing:** 197 node tests (new `sim-tempo`, `sim-obstacles`: push gap only with push, brake run only with brake, analytic window = simulation, 60 seeds × 6 stages ≥ 300 ms with the right input, 40–60 % demand; golden re-recorded), side-browser (edge-only jumper now fails after the warm-up) and homepage-browser pass. Lab (`docs/…/gate-c/labor-gate-c-2.md`): jump-only 16.8 s, σ 80/120/160 = 212/35/16 s, first stage 45 %, demand 44.6 %, min window 317 ms, no-trick tempo 82 %, preview 0.89 s (push arrows 0.93 s), aborts 0. Perf ≤ 27 draw calls, CPU p95 ≤ 1.3 ms at ×4. Browser self-play seed 3892833116: only Space dies at 16.8 s, simple push/brake inputs survive 60 s.
+- **Open:** σ 80 above the 60–150 s goal (user decision); push-gap target edge only 0.22 s in view at Fire (fixed zoom); airtime 61.8 % and grind 4.5 s documented for phase 5; old local records come from the slower rules.
 
 ---
 

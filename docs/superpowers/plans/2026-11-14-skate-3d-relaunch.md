@@ -21,7 +21,7 @@
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
-| 3     | Spielregeln v5, Kamera, Neustart                        | Phase 3: Überarbeitung nach Gate C (Gate C am 2026-11-22 nicht freigegeben) | **Gate C: Spielgefühl**      |
+| 3     | Spielregeln v5, Kamera, Neustart                        | Überarbeitung fertig, wartet auf Gate C (2. Vorlage) | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
@@ -32,6 +32,8 @@
 **Gate C nicht freigegeben (2026-11-22, Nutzer).** Urteil wörtlich: „Langweilig, zu langsam und man muss ja eigentlich nur Leertaste drücken. Man muss sich gar nicht mehr bewegen.“ Diagnose aus den Werten: Pushen/Bremsen ändert mit 0,85–1,15 (Luft ±0,05) fast nichts; Spezifikation 11 verlangte ein Sprungfenster ≥ 300 ms *ohne* Tempo-Eingabe, also baute der Generator jede Lücke ohne Bewegung schaffbar (Ursache von „nur Leertaste“); Anlauf 7,5 → 9,5 m/s in 6 s, +1,1 je Etappe, höchstens 16 m/s ist zu langsam; Tricks sind folgenlos (Flow fällt nur 2,5/s, Flow-Faktor höchstens 1,25), der Bot mit σ 80 ms überlebt 300 s.
 
 **Entscheidung des Nutzers (2026-11-22), alle vier Hebel:** (1) schneller: Start etwa 13 m/s, Anlauf etwa 2 s, etwa +1,5 m/s je Etappe, Höchsttempo etwa 22 m/s, Sprungphysik nachziehen; (2) Bewegung nötig: Pushen/Bremsen 3–4× stärker (Faktor etwa 0,65–1,4) mit schnellerer Reaktion und Wirkung kurz nach dem Absprung, etwa die Hälfte der Hindernisse nur mit Tempo-Eingabe (lange Lücken nur mit Pushen, kurze Landeflächen und enge Abfolgen nur mit Bremsen), vorab lesbar; die 300-ms-Regel ohne Eingabe entfällt, stattdessen Fenster ≥ 300 ms *mit* der richtigen Eingabe; (3) Tricks bringen Tempo: jeder gelandete Trick gibt einen Schub (PERFECT mehr, SKETCHY weniger, BAIL bremst), Flow fällt schneller, mit Untergrenze fürs Tempo; (4) schwerer: engere Landeflächen, häufigere Hindernisse. Neue Laborziele: „nur springen“ < 20 s, guter Bot σ 80 / 120 / 160 = 60–150 / 30–80 / 10–40 s, erste Etappe bei σ 120 40–70 %, 40–60 % der Hindernisse brauchen Tempo-Eingabe, Bot ohne Tricks messbar langsamer, Nahkante bei Fire weiter ≥ 0,8 s, unverschuldete Trick-Abbrüche 0. Spezifikation 3, 4.2 und 11 werden entsprechend geändert, danach Gate C erneut vorlegen.
+
+**Überarbeitung nach Gate C fertig (2026-11-22), wartet auf Gate C (2. Vorlage).** Commits 6c33bc2 (Regeln, Generator, Kamera 30 → 15 %, Golden neu), bd29414 (Push-Pfeile, Bremssteine, Coach, Kurzhilfe), 05b3d7b (Labor). Werte: Start 13 m/s nach 2 s, +1,5 je Etappe, Grundtempo ≤ 19; Push/Bremse ×1,45 / ×0,5 bei 3,5/s (statt der beschlossenen 0,65–1,4, weil erst damit jedes Fenster mit der richtigen Eingabe ≥ 300 ms bleibt), in der Luft wirkt nur die beim Absprung gehaltene Taste 0,25 s weiter (in der Luft gedrückte Pfeile sind Trick-Varianten, sonst bremst ein Heelflip den Flug); Trick-Schub 8/5/2 % (≤ 8 %, −3 %/s, Bremsen verbraucht ihn); Flow ×1,05/×1,10, −5/s über die ganze Leiste; Push × Bail ≥ 0,5, Pushen löst Bail dreimal so schnell. Strecke: Push-Lücken (orange Pfeile), Bremssteine (blau), 44,6 % Pflicht-Eingabe, Einrollen 170 m, normale Ziele je Etappe kürzer, ab Etappe 3 dichtere Zyklen. Labor (`gate-c/labor-gate-c-2.md`): alle Ziele erreicht außer **σ 80 ms 212 s statt 60–150 s** (schwerer ginge nur auf Kosten von σ 120 und erster Etappe, Frage an den Nutzer) und **Nahkante bei Push-Lücken** (0,22 s, im festen Zoom 34–46 Einheiten nicht erreichbar; Ersatz: Pfeile ≥ 0,93 s im Bild, Spezifikation 11). Flugzeit 61,8 % und Grind 4,5 s nur dokumentiert. Nur Leertaste stirbt nach 16,8 s; einfache Push/Brems-Eingaben fahren > 60 s. Spezifikation 3, 4.2, 5 und 11 mit Vermerk geändert. Offen: alte lokale Rekorde (`jungle-ride-3d-ride-v5`) stammen aus den langsameren Regeln; Tagesline-Ghosts sind über `gap-rule-2` zurückgesetzt.
 
 **Gate A freigegeben (2026-11-21, Nutzer):** Die Stilrichtung stimmt. Die beruhigte Fernebene bleibt; `?backdrop=off` darf als Testoption bleiben. Weiter mit Phase 2, dabei den Rest-Ausgleich beim gerasterten Scroll mit dem Figur-Ziel bauen.
 
@@ -219,13 +221,15 @@
 - [x] Combo mit Gliedern, Wiederholungsabschlag, Ring von 1,0 s, Flow-Leiste mit Stufen und SPECIAL.
 - [x] Generator vorläufig anpassen: Lücken-Regel aus Abschnitt 4.2 mit den bisherigen Motiven, damit v5 spielbar ist. Die Chunk-Bibliothek kommt in Phase 5.
 - [x] `sim/replay.mjs`: Eingabeprotokoll (Tick, Aktion, an oder aus) aufzeichnen und abspielen. Test: gleicher Seed und gleiches Protokoll ergeben denselben Endzustand. Im zustandsrelevanten Code nur Grundrechenarten und `Math.sqrt`.
-- [x] Kamera: fester Zoom je Gerät, Vorhalt von 30 % auf 22 %, vertikales Einrasten bei der Landung. `side-camera.test.mjs` anpassen.
+- [x] Kamera: fester Zoom je Gerät, Vorhalt von 30 % auf 22 % (seit Gate C 15 %), vertikales Einrasten bei der Landung. `side-camera.test.mjs` anpassen.
 - [x] Sturz in 0,9 s, Ergebniskarte fährt ein, Neustart ab 0,4 s per Leertaste, Enter oder Tippen. Namensfeld fängt nur bei Fokus Tasten. Browser-Test: Sturz bis nächster Lauf höchstens 1,5 s; „R" im Namensfeld startet nichts.
 - [x] Saft: Treffer-Stopp von zwei bis vier Bildern bei PERFECT, Landestaub, Geschwindigkeitslinien ab Fire, aufsteigende Punkte neben der Figur, Brettspur.
 - [x] Labor: Bots für Halten, Loslassen und Pushen. `tools/lab/report.mjs` prüft die Zielwerte aus Abschnitt 11.
 - [x] Vorläufige Bedienhilfe im Startbildschirm (drei Zeilen), damit Gate C ohne Erklärung spielbar ist.
 
 **Abnahme:** Alle Zielwerte aus Abschnitt 11 erreicht, soweit sie nicht von Phase 5 abhängen (Grindlänge, Flugzeitanteil). Kein unverschuldeter Trick-Abbruch im Labor. Tests grün.
+
+- [x] Überarbeitung nach Gate C (2026-11-22): Tempo, Push/Bremse, Trick-Schub, Push-Lücken und Bremssteine mit Markierung, Kamera 30 → 15 %, Labor mit Markierungs-Bots und neuen Zielen (Abschnitt 11), Hilfe und Kurzhilfe, Golden neu.
 
 **Gate C (Spielgefühl):** Der Nutzer spielt zehn Minuten am Rechner und am Handy. Fragen: Fühlt sich Pushen und Bremsen besser an als der freie Versatz? Ist Halten und Loslassen verständlich? Ist das Tempo richtig? Werte danach im Labor nachstellen. Bei Ablehnung von Pushen und Bremsen: freien Versatz mit halbierter Wirkung als Alternative einbauen und erneut vorlegen.
 

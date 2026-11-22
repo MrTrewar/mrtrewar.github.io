@@ -118,22 +118,9 @@ function runFacts() {
     stance: run?.stance,
     inputLog: session.recorder?.log.length || 0,
     ...trickFacts(run),
-    surfaces:
-      run?.entities.map(
-        ({ id, type, y, at, width, length, optional, route, motif, demand, cue }) => ({
-          id,
-          type,
-          y,
-          at,
-          width,
-          length,
-          optional,
-          route,
-          motif,
-          demand,
-          cue,
-        }),
-      ) || [],
+    // Every field (phase 5: slopes, lift, crumble, mushrooms, roofs), so QA bots plan like the lab.
+    surfaces: run?.entities.map((entity) => ({ ...entity })) || [],
+    props: run?.props.map((prop) => ({ ...prop })) || [],
   };
 }
 

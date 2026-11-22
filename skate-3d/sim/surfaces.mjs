@@ -20,10 +20,11 @@ export function surfaceHeight(surface, distance) {
 export const launchFactor = (surface) => 1 + (surface?.lift ?? 0);
 
 // A crumbling plate is gone once its time after the first touch has run out.
+// (1e-9: exactly crumbleSeconds / FIXED_STEP ticks after the touch, despite float time.)
 export const isGone = (surface, time) =>
   Boolean(surface.crumble) &&
   surface.touched !== undefined &&
-  time - surface.touched >= BLOCKS.crumbleSeconds;
+  time - surface.touched >= BLOCKS.crumbleSeconds - 1e-9;
 
 // Seconds left before a touched crumbling plate falls (Infinity for any other surface).
 export const crumbleLeft = (surface, time) =>

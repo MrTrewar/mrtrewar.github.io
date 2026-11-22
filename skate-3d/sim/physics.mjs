@@ -74,15 +74,17 @@ export function bailFactor(sinceBail) {
 }
 
 // Flight time of a full jump that lands `rise` higher (negative: lower); null if out of reach.
-export function airtime(rise = 0) {
-  const velocity = PHYSICS.jumpVelocity;
+// `lift`: take-off from a kicker or mushroom (sim/surfaces.mjs launchFactor).
+export function airtime(rise = 0, lift = 0) {
+  const velocity = PHYSICS.jumpVelocity * (1 + lift);
   const discriminant = velocity * velocity - 2 * PHYSICS.gravity * rise;
   if (discriminant < 0) return null;
   return (velocity + Math.sqrt(discriminant)) / PHYSICS.gravity;
 }
 
 // Horizontal reach of a full jump at a constant speed.
-export const flightRange = (speed, rise = 0) => speed * (airtime(rise) ?? 0);
+export const flightRange = (speed, rise = 0, lift = 0) =>
+  speed * (airtime(rise, lift) ?? 0);
 
 // Time to fall a height from rest (rolling off an edge).
 export const fallTime = (height) =>

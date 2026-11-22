@@ -12,6 +12,9 @@
 // time and the distance differ because the course and the flights moved.
 // Phase 5 blocks (2026-11-22): the digest counts beats, cassettes and cleared obstacles; the old
 // course has none, so the ride is unchanged and only the three zero counters were added.
+// Re-recorded in phase 5 (2026-11-22): the course is now laid from the chunk library with stage
+// gates (sim/chunks/), longer platforms (airtime share 61 % -> 46 %), shorter rails; the bot drives
+// the same rules and rides 90 s without a fall, collecting beats and two cassettes.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,31 +28,31 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 25169,
-  points: 24086,
-  distance: 1083317538,
-  y: 4557025,
-  speed: 17364564,
-  flow: 46983333,
-  boost: 3500,
-  offset: 499567,
-  links: 1,
-  pending: 151,
+  score: 16337,
+  points: 15085,
+  distance: 1252681994,
+  y: -623782,
+  speed: 23200000,
+  flow: 7250000,
+  boost: 0,
+  offset: 4065976,
+  links: 0,
+  pending: 0,
   stance: 0,
   stats: {
-    lands: 38,
-    perfect: 12,
-    clean: 19,
-    sketchy: 4,
+    lands: 27,
+    perfect: 9,
+    clean: 12,
+    sketchy: 3,
     bails: 3,
-    rails: 2,
+    rails: 3,
     specials: 0,
-    banks: 13,
-    airTime: 53633333,
-    grindTime: 3350000,
-    longestGrind: 3333333,
-    beats: 0,
-    cassettes: 0,
+    banks: 16,
+    airTime: 38016667,
+    grindTime: 6266667,
+    longestGrind: 3450000,
+    beats: 5,
+    cassettes: 2,
     gaps: 0,
   },
 });
@@ -58,7 +61,8 @@ test("the fixture is a valid input log for the capture seed", () => {
   assert.equal(fixture.seed, GOLDEN.seed);
   assert.equal(fixture.ticks, GOLDEN.ticks);
   assert.ok(isValidLog(fixture.log));
-  assert.ok(fixture.log.length > 150);
+  // Phase 5: longer platforms, fewer jumps in 90 s (147 log entries, before about 200).
+  assert.ok(fixture.log.length > 120);
 });
 
 test("same seed and input log give the recorded ride-v5 state", () => {

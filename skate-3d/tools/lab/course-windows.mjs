@@ -5,7 +5,7 @@ import { BOOST, PHYSICS, PUSH, TEMPO } from "../../sim/constants.mjs";
 import { extendCourse } from "../../sim/generator.mjs";
 import { stageAt, stageBase } from "../../sim/physics.mjs";
 import { Run } from "../../sim/run.mjs";
-import { pressWindow } from "./press-window.mjs";
+import { CRUMBLE_PRESSES, pressWindow } from "./press-window.mjs";
 
 // Trick boost assumed per flow stage: Cruise none, Flow half, Fire the cap.
 export const STAGE_BOOST = Object.freeze([0, BOOST.max / 2, BOOST.max]);
@@ -14,28 +14,44 @@ export const INPUTS = Object.freeze(["none", "push", "brake"]);
 const nearEdge = (surface) => surface.at - surface.length / 2;
 const farEdge = (surface) => surface.at + surface.length / 2;
 
-// Every surface of a course up to `metres`, sorted; required ones unless `optional`.
-export function courseOf(seed, metres, optional = false) {
+// Surfaces and props of a course up to `metres`, sorted.
+export function courseWithProps(seed, metres) {
   const run = new Run(seed);
   const all = new Set(run.entities);
+  const props = new Set();
   for (let position = 0; position <= metres; position += 50) {
     run.distance = position;
     extendCourse(run);
     for (const entity of run.entities) all.add(entity);
+    for (const prop of run.props) props.add(prop);
   }
-  return [...all]
-    .filter((surface) => optional || !surface.optional)
-    .sort((a, b) => a.at - b.at);
+  const byPlace = (a, b) => a.at - b.at;
+  return { surfaces: [...all].sort(byPlace), props: [...props].sort(byPlace) };
 }
 
-// Consecutive required jumps (support → target) after the start platform.
+// Every surface of a course up to `metres`, sorted; required ones unless `optional`.
+export function courseOf(seed, metres, optional = false) {
+  return courseWithProps(seed, metres).surfaces.filter(
+    (surface) => optional || !surface.optional,
+  );
+}
+
+// Consecutive required jumps (support → target) after the start platform. Rolling onto a joined
+// surface (kicker ramp, slope, run-out) is no jump, nor is the bounce off a mushroom (no key).
 export function jumpsOf(route) {
   const jumps = [];
-  for (let index = 1; index < route.length; index++)
-    if (route[index - 1].motif !== "start")
-      jumps.push({ support: route[index - 1], target: route[index] });
+  for (let index = 1; index < route.length; index++) {
+    const support = route[index - 1];
+    const target = route[index];
+    if (support.motif === "start" || target.joined || support.bounce) continue;
+    jumps.push({ support, target });
+  }
   return jumps;
 }
+
+// Presses a support carries from the window start: a crumbling plate falls after the touch.
+export const carriedPresses = (support) =>
+  support.crumble ? CRUMBLE_PRESSES : Infinity;
 
 // Ground tempo of a rider who holds `input` long enough: braking spends the boost.
 export function inputTempo(base, stage, input) {
@@ -61,8 +77,17 @@ export function inputFlight(base, stage, input) {
 }
 
 // Where the rider stands when the window opens: the middle of the support (the bots aim there).
+// A joined surface is rolled onto: the rider is on it once the one before stops carrying him.
 export const landingPoint = (support) =>
-  nearEdge(support) + support.length * 0.5;
+  support.joined
+    ? nearEdge(support) + PHYSICS.overlap
+    : nearEdge(support) + support.length * 0.5;
+
+// The earliest point the rider can stand on the support.
+export const earliestPoint = (support) =>
+  support.joined
+    ? nearEdge(support) + PHYSICS.overlap
+    : nearEdge(support) - PHYSICS.overlap;
 
 const baseAt = (support) => stageBase(stageAt(farEdge(support)));
 
@@ -73,9 +98,9 @@ export function needsInput({ support, target }) {
 
 // Window at the cruise tempo from the earliest possible landing, for `input` (see inputFlight).
 export function cruiseWindow({ support, target }, input) {
-  const start = nearEdge(support) - PHYSICS.overlap;
+  const start = earliestPoint(support);
   const { speed, air } = inputFlight(baseAt(support), 0, input);
-  return pressWindow(start, support, target, speed, air);
+  return pressWindow(start, support, target, speed, air, carriedPresses(support));
 }
 
 // Window in ms per input at a flow stage, and the best of them.
@@ -86,7 +111,14 @@ export function stageWindows({ support, target }, stage) {
       const { speed, air } = inputFlight(base, stage, input);
       return [
         input,
-        pressWindow(landingPoint(support), support, target, speed, air).ms,
+        pressWindow(
+          landingPoint(support),
+          support,
+          target,
+          speed,
+          air,
+          carriedPresses(support),
+        ).ms,
       ];
     }),
   );

@@ -55,13 +55,16 @@ test("invalid logs are rejected", () => {
   );
 });
 
-test("state code in sim/ uses only basic arithmetic and Math.sqrt", () => {
+// Phase 5: also the chunk library in sim/chunks/ (the course is state too).
+test("state code in sim/ and sim/chunks/ uses only basic arithmetic and Math.sqrt", () => {
   const folder = new URL("../sim/", import.meta.url);
   const forbidden =
     /Math\.(sin|cos|tan|asin|acos|atan2?|exp|expm1|pow|log\w*|hypot|cbrt|random|fround|sinh|cosh|tanh)\b|\*\*/;
-  for (const file of readdirSync(folder).filter((name) =>
+  const files = readdirSync(folder, { recursive: true }).filter((name) =>
     name.endsWith(".mjs"),
-  )) {
+  );
+  assert.ok(files.some((name) => name.startsWith("chunks")), "sim/chunks/ is checked");
+  for (const file of files) {
     const source = readFileSync(new URL(file, folder), "utf8").replace(
       /\/\/.*$/gm,
       "",

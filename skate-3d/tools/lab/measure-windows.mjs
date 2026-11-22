@@ -21,10 +21,12 @@ const kindOf = ({ target }) => target.demand ?? "free";
 
 // Seconds before the take-off edge at which the near edge of the target enters the frame, and
 // (push gaps) since when the arrows at the edge are in view, both at Fire with the right input.
+// Phase 5: the right input is the one the target asks for (none for a free jump), not the one with
+// the longest window (pushing towards a long free target gave a longer window and a faster, so
+// shorter, preview).
 function previewAt(jump, width) {
   const base = stageBase(stageAt(farEdge(jump.support)));
-  const { best } = stageWindows(jump, FIRE);
-  const speed = inputTempo(base, FIRE, best);
+  const speed = inputTempo(base, FIRE, jump.target.demand ?? "none");
   const ahead = forwardView(width, base * TEMPO.flowFactors[FIRE]);
   const gap = nearEdge(jump.target) - farEdge(jump.support);
   return {

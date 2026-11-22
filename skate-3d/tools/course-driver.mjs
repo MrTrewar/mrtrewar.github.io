@@ -1,14 +1,17 @@
 // QA only: plans the take-off from the visible geometry for ride-v5 and, since gate C, the tempo
 // input the markings ask for (push gap: push, stones and brake targets: brake).
 // Works on a Run and on inspectGame() data (surfaces instead of entities).
+// Phase 5: no jump onto a joined surface (the rider rolls onto a kicker ramp or a slope), the lift
+// of a kicker counts in the arc, and a low obstacle on the support is jumped with the arc's middle
+// over it.
 import { FIXED_STEP, PUSH, TEMPO } from "../sim/constants.mjs";
 import { airReach } from "../sim/obstacles.mjs";
 import { airtime } from "../sim/physics.mjs";
 
+const lift = (surface) => surface.lift ?? 0;
+
 const nearEdge = (surface) => surface.at - surface.length / 2;
 const farEdge = (surface) => surface.at + surface.length / 2;
-// From a support this much higher than a push target the drop alone carries the rider.
-const PUSH_DROP = 1;
 
 export function nextTarget(run, wild = true) {
   const surfaces = run.entities || run.surfaces;
@@ -18,7 +21,7 @@ export function nextTarget(run, wild = true) {
   const next = surfaces
     .filter((surface) => !surface.optional && nearEdge(surface) >= end - 0.01)
     .sort((a, b) => a.at - b.at)[0];
-  if (!next) return null;
+  if (!next || next.joined) return null;
   const upper =
     wild &&
     surfaces.find(
@@ -28,12 +31,35 @@ export function nextTarget(run, wild = true) {
   return { support, target: upper || next };
 }
 
+// The next low obstacle on the rider's support, still ahead of him.
+export function blockAhead(run) {
+  const props = run.props || [];
+  return (
+    props.find(
+      (prop) =>
+        prop.type === "block" &&
+        prop.surface === run.support &&
+        !prop.done &&
+        prop.at > run.distance,
+    ) || null
+  );
+}
+
+// Jump so that the middle of a flat arc lies over the obstacle.
+function planBlock(run, block) {
+  const flight = airtime(0);
+  const jump = run.distance + (run.speed * flight) / 2 >= block.at;
+  return { jump, late: false, target: null, airtime: flight, aim: block.at };
+}
+
 // Jump when the arc lands at the aim point, at the latest just before the edge.
 export function planJump(run, wild = true) {
+  const block = blockAhead(run);
+  if (block) return planBlock(run, block);
   const plan = nextTarget(run, wild);
   if (!plan) return null;
   const { support, target } = plan;
-  const flight = airtime(target.y - run.y);
+  const flight = airtime(target.y - run.y, lift(support));
   if (flight === null) return null;
   // The key held through the flight adds the air correction (travel tempo = speed / push factor).
   const axis = Math.sign(run.push - 1);
@@ -62,7 +88,7 @@ export function planTempo(run, wild = true) {
   if (support.motif === "brake") return -1;
   const bailing = run.sinceBail < TEMPO.bailSeconds + TEMPO.bailRecovery;
   if (target.demand === "push" || bailing)
-    return support.y - target.y < PUSH_DROP ? 1 : 0;
+    return 1;
   return 0;
 }
 

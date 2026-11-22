@@ -1,11 +1,14 @@
 // Take-off planning for lab bots (since gate C): read the marking of the next target (push gap,
 // stones, brake target) for the tempo input, and aim at the middle of the exact press window at
 // the current speed. `shiftSeconds` moves the press by a timing error.
+// Phase 5: no plan towards a joined surface (the rider rolls onto it), a crumbling plate carries
+// only until it falls, kickers lift the arc, and a low obstacle on the support is cleared first
+// (the arc's middle over it, with the same timing error).
 import { PUSH } from "../../sim/constants.mjs";
 import { travelTempo } from "../../sim/frame.mjs";
 import { airtime } from "../../sim/physics.mjs";
-import { planTempo } from "../course-driver.mjs";
-import { pressDistance, pressWindow } from "./press-window.mjs";
+import { blockAhead, planTempo } from "../course-driver.mjs";
+import { CRUMBLE_PRESSES, pressDistance, pressWindow } from "./press-window.mjs";
 import {
   FIXED_STEP,
   farEdge,
@@ -19,7 +22,7 @@ export function plannedTarget(run, wild) {
   const support = supportOf(run);
   if (!support) return null;
   const required = nextRequired(run, support);
-  if (!required) return null;
+  if (!required || required.joined) return null;
   const upper = wild ? upperRailOf(run.entities, required) : null;
   return { support, target: upper || required };
 }
@@ -39,14 +42,20 @@ export function planTakeoff(run, wild = false, shiftSeconds = 0, from = run.dist
   const { support, target } = planned;
   // The bot keeps its key held through the flight (air control, since gate C second showing).
   const air = axis ? { travel: travelTempo(run), push: run.push, axis } : null;
-  const window = pressWindow(from, support, target, run.speed, air);
+  // A crumbling plate: presses left from `from` until it falls (touched when the rider landed).
+  const until = support.crumble
+    ? CRUMBLE_PRESSES -
+      Math.round((run.time - support.touched) / FIXED_STEP) +
+      Math.round((run.distance - from) / (run.speed * FIXED_STEP))
+    : Infinity;
+  const window = pressWindow(from, support, target, run.speed, air, until);
   const middle = pressDistance(from, window, run.speed);
   const lastChance = farEdge(support) - run.speed * FIXED_STEP * 2;
   return {
     ...planned,
     window,
     speed: run.speed,
-    flight: airtime(target.y - support.y),
+    flight: airtime(target.y - support.y, support.lift ?? 0),
     pressAt:
       middle === null ? lastChance : middle + shiftSeconds * run.speed,
   };
@@ -63,10 +72,27 @@ export class TakeoffPlanner {
     this.support = null;
   }
 
+  // A low obstacle ahead on the support: press with the arc's middle over it (± the error).
+  clearBlock(run, block, axis, shift) {
+    if (this.block !== block.id) {
+      this.block = block.id;
+      this.blockShift = shift(run.support);
+    }
+    const flight = airtime(0);
+    const pressAt =
+      block.at - (run.speed * flight) / 2 + this.blockShift * run.speed;
+    // The plan towards the next target starts again once the obstacle lies behind.
+    this.plan = null;
+    this.support = null;
+    return { axis, press: run.distance >= pressAt, plan: null };
+  }
+
   // Axis to hold and whether to press now; `shift(support)` gives the timing error per support.
   next(run, shift = () => 0) {
     const axis = this.tempo ? planTempo(run, this.wild) : 0;
     const grounded = run.support !== null;
+    const block = grounded ? blockAhead(run) : null;
+    if (block) return this.clearBlock(run, block, axis, shift);
     // Rolled off the edge: the window may reach into the coyote time.
     const coyote = !grounded && !run.didJump && run.coyote > 0;
     if (!grounded && !coyote) return { axis, press: false, plan: this.plan };

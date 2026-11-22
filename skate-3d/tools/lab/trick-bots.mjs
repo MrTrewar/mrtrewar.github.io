@@ -6,7 +6,7 @@
 //   release: taps a flip, or holds a grab and lets go in time, alternately
 //   push:    taps a flip; before gate C it chose push or brake itself for a late take-off, now the
 //            markings decide that, so it is the plain flip bot
-import { FIXED_STEP, Run, supportOf } from "./run-copy.mjs";
+import { FIXED_STEP, Run, airtime, supportOf } from "./run-copy.mjs";
 import { TakeoffPlanner } from "./plan.mjs";
 import { TRICK } from "../../sim/constants.mjs";
 
@@ -65,7 +65,11 @@ export function runTrickBot(name, seed, seconds) {
       run.setAction("push", axis > 0);
       run.setAction("brake", axis < 0);
       run.setAction("jump", press);
-      if (press) current = { target: takeoff.target.id, flight: takeoff.flight ?? 1 };
+      // A jump over a low obstacle has no plan: it lands on the same deck after a flat arc.
+      if (press)
+        current = takeoff
+          ? { target: takeoff.target.id, flight: takeoff.flight ?? 1 }
+          : { target: run.support, flight: airtime(0) };
       for (const action of ["flip", "grab"]) run.setAction(action, false);
     } else if (run.air && current) {
       if (run.air.time < FIXED_STEP * 1.5) {

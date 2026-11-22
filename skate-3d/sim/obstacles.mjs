@@ -28,11 +28,12 @@ const OVERLAP = PHYSICS.overlap;
 // A jump still starts this long after rolling off an edge (coyote time, rounded up to ticks).
 const COYOTE = PHYSICS.coyoteTime + 2 * FIXED_STEP;
 const COYOTE_DROP = (PHYSICS.gravity * COYOTE * COYOTE) / 2;
-const flight = (rise) => airtime(rise) ?? 0;
+const flight = (rise, lift = 0) => airtime(rise, lift) ?? 0;
 
 // Farthest landing beyond a far edge without push or brake: roll off, jump at the last coyote tick.
-export const reachBeyondEdge = (speed, rise) =>
-  OVERLAP + speed * (COYOTE + flight(rise + COYOTE_DROP));
+// `lift`: a take-off from a kicker ramp (phase 5) flies that much faster upwards.
+export const reachBeyondEdge = (speed, rise, lift = 0) =>
+  OVERLAP + speed * (COYOTE + flight(rise + COYOTE_DROP, lift));
 
 // Farthest an air correction moves a jump of `seconds` at the travel tempo `travel`: AIR.span
 // reached at AIR.rate from the first air tick, summed per tick like sim/tempo.mjs, one tick extra.
@@ -52,9 +53,9 @@ export function airReach(travel, seconds) {
 // `lenient` (the tutorial "Erste Line"): without the air reach, so the window with push is about
 // 0.1 s longer and a reaction of 0.1 to 0.45 s after the cue still clears it; D only in the air
 // may then clear it too, which the tutorial accepts.
-export const pushGap = (cruise, rise, lenient = false) =>
-  reachBeyondEdge(cruise, rise) +
-  (lenient ? 0 : airReach(cruise, flight(rise + COYOTE_DROP))) +
+export const pushGap = (cruise, rise, lenient = false, lift = 0) =>
+  reachBeyondEdge(cruise, rise, lift) +
+  (lenient ? 0 : airReach(cruise, flight(rise + COYOTE_DROP, lift))) +
   OVERLAP +
   OBSTACLE.pushMargin * cruise;
 

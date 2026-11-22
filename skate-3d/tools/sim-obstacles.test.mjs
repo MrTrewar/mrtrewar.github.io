@@ -126,7 +126,7 @@ test("the lab's press window matches the simulation tick for tick", () => {
         axis: input === "push" ? 1 : -1,
       };
       const window = pressWindow(run.distance, support, target, run.speed, air);
-      assert.equal(window.ticks, longestRun(hits), `seed ${seed} ${demand}`);
+      assert.equal(window.ticks, longestRun(hits), `seed ${seed} ${demand} ${JSON.stringify(window)} ${hits}`);
       assert.equal(window.first, hits[0], `seed ${seed} ${demand}`);
     }
   }

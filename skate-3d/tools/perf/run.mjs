@@ -1,5 +1,8 @@
 // Render budget check: draw calls, triangles, shader links, CPU time per frame and heap growth.
-// node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--scene ride|angel] [--out datei.md]
+// node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--scene ride|angel]
+//   [--world jungle|neon|dunes] [--out datei.md]
+// --world (phase 5 part 2) starts the run in that world (?world=, only for measuring) and rides
+// with the course bot of the captures, which pushes and brakes, for 30 s in the world.
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
@@ -12,6 +15,7 @@ import {
   newGamePage,
 } from "../browser/launch.mjs";
 import { deterministicPage, installDriver } from "../capture/page-scripts.mjs";
+import { installPhase4Bot } from "../capture/phase4-bot.mjs";
 import { measureAngel, renderAngelResult } from "./angel-scene.mjs";
 import { checkBudget, summarizeFrames } from "./budget.mjs";
 import {
@@ -21,7 +25,9 @@ import {
 } from "./page-probes.mjs";
 
 const WARMUP_SECONDS = 10;
-const WORLD_NAMES = Object.freeze(["Dschungel", "Neonstadt", "Ägypten"]);
+const WORLD_NAMES = Object.freeze(["Dschungel", "Neonstadt", "Dünen"]);
+const WORLD_INDEX = Object.freeze({ jungle: 0, neon: 1, dunes: 2 });
+const WORLD_SECONDS = 30;
 const MB = 1024 * 1024;
 
 const ride = (page, condition, maxFrames) =>
@@ -35,7 +41,28 @@ const snapshot = (page) =>
     return window.perfSnapshot();
   });
 
-async function rideOnce(page) {
+const botRide = (page, condition, maxFrames) =>
+  page.evaluate(
+    ({ condition, maxFrames }) => window.botUntil(condition, maxFrames, 0),
+    { condition, maxFrames },
+  );
+
+// One run in a given world: warm-up, then 30 s (or until the gate leads out of the world).
+async function rideWorld(page, world) {
+  const level = WORLD_INDEX[world];
+  await botRide(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
+  const afterWarmup = await snapshot(page);
+  const stayed = await botRide(page, `r.level !== ${level} || r.time >= ${WARMUP_SECONDS + WORLD_SECONDS}`, 60 * 60);
+  const afterRide = await snapshot(page);
+  await page.evaluate(() => {
+    window.crashSoon();
+    for (let frame = 0; frame < 5400 && window.inspect().state !== "over"; frame++) window.advanceFrames(1);
+  });
+  return { afterWarmup, afterRide, egypt: stayed };
+}
+
+async function rideOnce(page, world) {
+  if (world) return rideWorld(page, world);
   await ride(page, `r.time >= ${WARMUP_SECONDS}`, 1200);
   const afterWarmup = await snapshot(page);
   const egypt = await ride(page, "r.level >= 2", 5400);
@@ -49,7 +76,7 @@ async function rideOnce(page) {
   return { afterWarmup, afterRide, egypt };
 }
 
-async function measureOne(browser, { size, throttle, seed, entryPath }) {
+async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
   const { context, page, errors } = await newGamePage(
     browser,
     VIEWPORTS[size],
@@ -57,9 +84,12 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
   );
   try {
     const cdp = await context.newCDPSession(page);
-    await page.goto(`${GAME_URL}?v=perf`, { waitUntil: "networkidle" });
+    await page.goto(`${GAME_URL}?v=perf${world ? `&world=${world}` : ""}`, {
+      waitUntil: "networkidle",
+    });
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
     await page.evaluate(installDriver, entryPath);
+    if (world) await page.evaluate(installPhase4Bot);
     await page.evaluate(installFrameSampler);
     // World index per frame (renderer modules exist since phase 1; older builds report -1).
     await page.evaluate(async () => {
@@ -74,10 +104,10 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
       window.__perf.sampling = true;
     });
     const atStart = await snapshot(page);
-    const firstRun = await rideOnce(page);
+    const firstRun = await rideOnce(page, world);
     // Second run on the same page: steady state, so heap growth is not world construction.
     await page.click("#retry");
-    const secondRun = await rideOnce(page);
+    const secondRun = await rideOnce(page, world);
     const { afterWarmup, afterRide } = secondRun;
     const egypt = firstRun.egypt;
     const atEnd = await snapshot(page);
@@ -105,6 +135,7 @@ async function measureOne(browser, { size, throttle, seed, entryPath }) {
       errors,
       summary,
       reachedEgypt: egypt.reached,
+      world,
       programs: {
         atIntro: atIntro.programsLinked,
         atStart: atStart.programsLinked,
@@ -143,7 +174,7 @@ function renderResult(result) {
   const { summary } = result;
   const lines = [
     `### ${result.size} (${VIEWPORTS[result.size].width}×${VIEWPORTS[result.size].height}), CPU-Drosselung ×${result.throttle}`,
-    `${summary.frames} Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten ${result.reachedEgypt ? "erreicht" : "nicht erreicht"}.`,
+    `${summary.frames} Bilder in zwei Läufen vom Start bis zur Endkarte, ${result.world ? `Start in ${result.world}` : `Ägypten ${result.reachedEgypt ? "erreicht" : "nicht erreicht"}`}.`,
     "",
     "| Größe | Median | p95 | Maximum |",
     "| --- | --- | --- | --- |",
@@ -181,6 +212,7 @@ async function main() {
       seed: { type: "string", default: "7" },
       scene: { type: "string", default: "ride" },
       out: { type: "string" },
+      world: { type: "string" },
     },
   });
   await ensureServer();
@@ -204,6 +236,7 @@ async function main() {
             throttle,
             seed: Number(values.seed),
             entryPath,
+            world: values.world,
           }),
         );
       }
@@ -214,7 +247,7 @@ async function main() {
   const text =
     [
       `# Performance (${new Date().toISOString().slice(0, 10)}, ${entryPath})`,
-      `Grafik: ${renderer}. Chrome ohne Fenster, Seed ${values.seed}.`,
+      `Grafik: ${renderer}. Chrome ohne Fenster, Seed ${values.seed}${values.world ? `, Start in ${values.world} (Kurs-Bot, ${WORLD_SECONDS} s in der Welt)` : ""}.`,
       ...results.map((result) =>
         values.scene === "angel"
           ? renderAngelResult(result, number, verdict)

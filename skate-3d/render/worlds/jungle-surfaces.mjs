@@ -22,6 +22,18 @@ const color = (hex) => new THREE.Color(hex);
 const EDGE = color(JUNGLE.edge);
 const RAIL = color(JUNGLE.rail);
 const MARK = color(JUNGLE.precisionMark);
+const PUSH_MARK = color(JUNGLE.pushMark);
+const BRAKE_MARK = color(JUNGLE.brakeMark);
+const ARROWS = 4;
+const ARROW_SPACING = 0.5;
+// One ">" over the deck front: rows of 2 px, the middle row furthest forward (-z).
+const ARROW_ROWS = Object.freeze([
+  [-2, 0],
+  [-4, -2],
+  [-6, -4],
+  [-8, -2],
+  [-10, 0],
+]);
 const CAP = color(JUNGLE.tiles.support[2]);
 
 // A box spanning from `top` down to `bottom` (heights relative to the entity top).
@@ -58,7 +70,50 @@ function supportParts(entity, offsets, width) {
   ]);
 }
 
+// A flat box on the front face of a deck (slightly wider than the deck, so it reads from the side).
+const facePart = (width, y, z, height, depth, tint) => ({
+  pool: "solid",
+  x: 0.04,
+  y,
+  z,
+  size: [width + 0.08, height, depth],
+  color: tint,
+  origin: [0, 0],
+});
+
+// Push cue: four ">" arrows on the last metres of the take-off and an orange edge line there.
+// Forward is -z (screen x grows towards -z), so the far end sits at -length / 2.
+function pushCueParts({ length, width }) {
+  const parts = [];
+  const stretch = Math.min(length * 0.45, ARROWS * ARROW_SPACING + 0.6);
+  for (let index = 0; index < ARROWS; index++) {
+    const z = -length / 2 + 0.35 + index * ARROW_SPACING;
+    for (const [row, shift] of ARROW_ROWS)
+      parts.push(facePart(width, row * PX, z + shift * PX, 2 * PX, 4 * PX, PUSH_MARK));
+  }
+  parts.push(
+    facePart(width, -EDGE_HEIGHT / 2, -length / 2 + stretch / 2, EDGE_HEIGHT + PX, stretch, PUSH_MARK),
+  );
+  return parts;
+}
+
+// Brake stones and the brake target: blue edge line and a blue bar at both ends.
+function brakeParts({ length, width }) {
+  const bars = [-1, 1].map((end) =>
+    facePart(width, -DECK_HEIGHT / 2, end * (length / 2 - 0.15), 8 * PX, 3 * PX, BRAKE_MARK),
+  );
+  return [facePart(width, -EDGE_HEIGHT / 2, 0, EDGE_HEIGHT + PX, length, BRAKE_MARK), ...bars];
+}
+
 function deckParts(entity) {
+  const parts = [...plainDeckParts(entity)];
+  if (entity.cue === "push") parts.push(...pushCueParts(entity));
+  if (entity.motif === "stone" || entity.motif === "brake")
+    parts.push(...brakeParts(entity));
+  return parts;
+}
+
+function plainDeckParts(entity) {
   const { length, width, motif } = entity;
   const pattern = motif === "log" || motif === "rest" ? "planks" : "stone";
   const parts = [
@@ -174,6 +229,9 @@ export class JungleSurfaces {
       id: entity.id,
       type: entity.type,
       precision: entity.motif === "precision",
+      demand: entity.demand ?? null,
+      cue: entity.cue ?? null,
+      stone: entity.motif === "stone",
     }));
   }
 

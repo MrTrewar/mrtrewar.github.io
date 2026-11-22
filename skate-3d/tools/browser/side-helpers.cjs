@@ -45,12 +45,13 @@ async function guide(page, name) {
   await page.click('#help-close-top');
   assert.equal(await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect())),canvas);
 }
-// Course bot for ride-v5: jumps by geometry, and in every flight one trick in turn (kickflip tap,
+// Course bot for ride-v5: pushes and brakes where the markings ask (since gate C), jumps by
+// geometry once the tempo has settled, and in every flight one trick in turn (kickflip tap,
 // grab, heelflip tap with ←, grab with →, then one plain jump that lets the ring bank the combo);
 // grabs are let go 0.15 s before the planned touchdown.
 async function controller(page) {
   await page.evaluate(async () => {
-    const {planJump}=await import('./tools/course-driver.mjs');
+    const {drive}=await import('./tools/course-driver.mjs');
     const press = code => window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
     const release = code => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
     const held = new Set();
@@ -62,12 +63,13 @@ async function controller(page) {
         if(r.levelProgress.phase==='countdown'&&!countdownSeen.includes(r.levelProgress.seconds))countdownSeen.push(r.levelProgress.seconds);
         const support = r.surfaces.find(e => e.id === r.support);
         if (support) {
-          for (const code of ['KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight']) hold(code, false);
+          for (const code of ['KeyW', 'KeyS']) hold(code, false);
           if (last !== support.id && support.route) seen[support.route]++;
           if(last!==support.id&&support.motif==='precision')seen.precision++;
           last = support.id;
-          const next = planJump(r,wild);
-          if (next?.jump) { press('Space'); release('Space'); plan = next; flights++; }
+          const driven = drive(r, wild);
+          hold('ArrowRight', driven.axis > 0); hold('ArrowLeft', driven.axis < 0);
+          if (driven.jump) { press('Space'); release('Space'); plan = driven.plan; flights++; }
         } else if (r.air && plan) {
           const kind = flights % 5, time = r.air.time, end = plan.airtime - .15;
           hold('ArrowLeft', kind === 2 && time < .1);

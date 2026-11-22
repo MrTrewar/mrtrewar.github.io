@@ -45,7 +45,7 @@ export const STRINGS = deepFreeze({
     dailySegments: ["TAGESLINE ", ""],
     dailyHint: "DEIN REKORD-GHOST",
     endlessInfo:
-      "Kurze Landeflächen und weite Transfers. Vor dem Absprung pushen oder bremsen, dann passt die Weite.",
+      "Orange Pfeile: ohne Pushen zu weit. Blaue Steine: ohne Bremsen zu weit. Tricks geben Tempo.",
     dailyInfo: "Tagesline {day} (UTC). Gleicher Kurs. Dein Rekord als Ghost.",
     loading: "STRECKE WIRD GELADEN",
     ready: "RUN STARTEN",
@@ -53,12 +53,12 @@ export const STRINGS = deepFreeze({
     // Start-screen quick help (three lines per device); [key] is drawn as a key cap.
     quickLabel: "Kurzanleitung",
     quickKeys: [
-      "[D] pusht · [A] bremst: so passt die Weite",
+      "Pfeile: [D] pushen · Steine: [A] bremsen",
       "[SPACE] springt · halten = Spin · auf Rail landen = Grind",
       "Luft: [W] Flip / [S] Grab halten, vor dem Landen loslassen",
     ],
     quickTouch: [
-      "[→] pusht · [←] bremst: so passt die Weite",
+      "Pfeile: [→] pushen · Steine: [←] bremsen",
       "[SPRUNG] springt · halten = Spin · Rail = Grind",
       "Luft: [FLIP] / [GRAB] halten, vor dem Landen loslassen",
     ],
@@ -114,9 +114,11 @@ export const STRINGS = deepFreeze({
   },
   coach: {
     initial: "Auf Plattformen fahren. Lücken überspringen. Rails grinden.",
-    precisionTouch: "KURZES ZIEL: früher springen oder ← bremsen",
-    precisionKeys: "KURZES ZIEL: früher springen oder A bremsen",
-    distance: "WEITER TRANSFER: spät abspringen, D pusht",
+    pushTouch: "PUSH-LÜCKE: → halten, spät abspringen",
+    pushKeys: "PUSH-LÜCKE: D halten, spät abspringen",
+    brakeTouch: "BREMSSTEINE: ← halten, von Stein zu Stein",
+    brakeKeys: "BREMSSTEINE: A halten, von Stein zu Stein",
+    precision: "KURZES ZIEL: früher abspringen",
     airTouch: "FLIP / GRAB halten · SPRUNG halten = Spin · vor dem Aufsetzen loslassen",
     airKeys: "W Flip · S Grab · SPACE halten = Spin · vor dem Aufsetzen loslassen",
     edge: "KANTE: LANDEFLÄCHE ANVISIEREN",

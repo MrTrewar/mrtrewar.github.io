@@ -277,6 +277,9 @@ export class WorldScene {
       }
       marks.finish(); mesh.userData.precision = true;
     }
+    // Gate C: orange bars at the far end (-z) of a push take-off, blue bars on brake stones and targets.
+    const brake = entity.motif === 'stone' || entity.motif === 'brake', spots = entity.cue === 'push' ? [0, 1, 2].map(i => -(entity.length / 2 - .3 - i * .4)) : brake ? [-1, 1].map(end => end * (entity.length / 2 - .15)) : [];
+    if (spots.length) { const marks = new Batch(mesh); for (const z of spots) marks.add(cube, glow(brake ? '#59c8ff' : '#ff5a36'), [entity.width / 2 + .035, -.22, z], [.06, .3, .16], [0, 0, 0]); marks.finish(); }
     return mesh;
   }
   get diagnostics() {

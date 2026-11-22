@@ -112,8 +112,11 @@ export function updateCoach() {
       )
       .sort((a, b) => a.at - b.at)[0];
   const approach = surface && surfaceEnd - riderAt < approachSpeed * 1.3;
+  // Since gate C: push gaps and brake stones are named before the take-off.
+  const push = approach && next?.demand === "push";
+  const brake =
+    approach && (next?.demand === "brake" || next?.motif === "stone");
   const precision = approach && next?.motif === "precision";
-  const distance = approach && next?.motif === "rail";
   const fork = run.entities.find(
     (entity) =>
       entity.route === "wild" &&
@@ -125,19 +128,22 @@ export function updateCoach() {
   $("coach").hidden =
     session.state !== "playing" ||
     (!nearEdge &&
+      !push &&
+      !brake &&
       !precision &&
-      !distance &&
       !fork &&
       !railEnd &&
       !airborne &&
       run.time > 7);
   $("coach").textContent = railEnd
     ? t("coach.railEnd")
-    : precision
-      ? t(isMobile ? "coach.precisionTouch" : "coach.precisionKeys")
-      : distance
-        ? t("coach.distance")
-        : airborne
+    : push
+      ? t(isMobile ? "coach.pushTouch" : "coach.pushKeys")
+      : brake
+        ? t(isMobile ? "coach.brakeTouch" : "coach.brakeKeys")
+        : precision
+          ? t("coach.precision")
+          : airborne
           ? t(isMobile ? "coach.airTouch" : "coach.airKeys")
           : nearEdge
             ? t("coach.edge")

@@ -33,7 +33,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     const braking=await inspect();assert.ok(braking.push<.86,JSON.stringify(braking.push));assert.equal(braking.axis,-1);assert.equal(braking.state,'playing');
     assert.ok(braking.riderScreenX>.29&&braking.riderScreenX<.31);await shot('brake');
     await page.keyboard.up('ArrowLeft');await page.evaluate(()=>advanceFrames(12));assert.ok((await inspect()).push>braking.push);
-    await page.keyboard.down('ArrowRight');await page.evaluate(()=>advanceFrames(40));const pushing=await inspect();assert.ok(pushing.push>1.14&&pushing.speed>braking.speed);
+    await page.keyboard.down('ArrowRight');await page.evaluate(()=>advanceFrames(15));const pushing=await inspect();assert.ok(pushing.push>1.14&&pushing.speed>braking.speed);
     await page.keyboard.down('Space');await page.evaluate(()=>advanceFrames(30));await page.keyboard.up('Space');await page.keyboard.up('ArrowRight');
     const spinning=await inspect();assert.equal(spinning.support,null);assert.ok(spinning.air.spin&&spinning.air.spin.halves>.5,JSON.stringify(spinning.air));
     assert.ok(spinning.riderScreenX>.29&&spinning.riderScreenX<.31);await shot('spin');
@@ -84,19 +84,20 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     await page.evaluate(()=>{for(let i=0;i<1200&&inspect().state!=='over';i++)advanceFrames(1);});assert.equal((await inspect()).state,'over');
     checks.push('side camera', '13-bone avatar', 'position controls', 'body/board animation', 'pause', 'visible explosion before leaderboard', 'R safe during name entry', 'exact score');
     await page.click('#back-menu'); await page.click('[data-mode="daily"]'); await page.click('#start');
-    // ride-v4 checked that edge-only jumps overshoot short targets. ride-v5 sizes every gap for an
-    // edge jump at the middle flow stage (spec 4.2): an edge-only jumper clears the warm-up.
+    // ride-v4 checked that edge-only jumps overshoot short targets. ride-v5 sizes every free gap for
+    // an edge jump at the middle flow stage (spec 4.2): an edge-only jumper clears the warm-up. Since
+    // gate C (2026-11-22) push gaps follow it: only jumping, without push or brake, fails soon after.
     const edgeOnly=await page.evaluate(()=>{
-      for(let i=0;i<2400&&inspect().state==='playing'&&inspect().distance<90;i++){
+      for(let i=0;i<60*40&&inspect().state==='playing';i++){
         const r=inspect(),p=r.surfaces.find(e=>e.id===r.support);
         if(p&&p.at+p.length/2-r.distance<r.speed*.08+.2){window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true}));}
         advanceFrames(1);
       }
-      return {distance:inspect().distance,state:inspect().state};
+      return {distance:inspect().distance,time:inspect().time,state:inspect().state};
     });
-    assert.ok(edgeOnly.distance>=90,JSON.stringify(edgeOnly));await shot('edge-only');
+    assert.ok(edgeOnly.distance>=90&&edgeOnly.state!=='playing'&&edgeOnly.time<30,JSON.stringify(edgeOnly));await shot('edge-only');
     await page.evaluate(()=>{for(let i=0;i<900&&inspect().state!=='over';i++)advanceFrames(1);});assert.equal((await inspect()).state,'over');
-    checks.push('edge-only keyboard strategy clears the warm-up (gap rule)');
+    checks.push('edge-only keyboard strategy clears the warm-up and fails at the push gaps (gate C)');
     await page.click('#retry');await controller(page);
     for(let i=0;i<12;i++)await page.evaluate(()=>rideCourse(30));
     await shot('route');
@@ -148,9 +149,10 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     const later=await inspect();console.log('Run',JSON.stringify({distance:later.distance,state:later.state,stats:later.stats,calls:later.renderCalls}));
     assert.equal(later.levelProgress.phase,'endless');assert.equal(await page.$eval('#level-countdown',e=>e.textContent),'MAX');
     assert.equal(later.viewWidth,startView.viewWidth);assert.ok(later.lookAhead>=startView.viewWidth*.4);checks.push('fixed zoom at top speed keeps the rider large');
-    assert.equal(later.state,'playing');assert.ok(later.speed>=9.5&&later.speed<=16*1.25*1.15,String(later.speed));assert.ok(Math.abs(await page.$eval('#speed',e=>Number(e.textContent))-later.speed*3.6)<4);
+    assert.equal(later.state,'playing');assert.ok(later.speed>=13*.5&&later.speed<=19*1.1*1.08*1.45+1e-6,String(later.speed));assert.ok(Math.abs(await page.$eval('#speed',e=>Number(e.textContent))-later.speed*3.6)<4);
     assert.ok(later.stats.rails>=3);assert.ok(later.stats.perfect>=3);assert.ok(later.stats.specials>=1);assert.ok(later.stats.banks>0);
-    assert.ok(await page.evaluate(()=>seen.tricks.length>=4&&seen.wild>=2&&seen.sparks>5&&seen.precision>=2));checks.push('variable timing lands short precision platforms','precision target markings match collision surfaces');
+    // Since gate C precision targets sit in one cycle of five, so the ~700 m of this run hold fewer of them.
+    assert.ok(await page.evaluate(()=>seen.tricks.length>=4&&seen.wild>=2&&seen.sparks>5&&seen.precision>=1),JSON.stringify(await page.evaluate(()=>seen)));checks.push('variable timing lands short precision platforms','precision target markings match collision surfaces');
     await shot('ruins');const seed=later.seed;
     await page.keyboard.down('d');await page.evaluate(()=>advanceFrames(900));await page.keyboard.up('d');assert.equal((await inspect()).state,'over');
     await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.deepEqual((await inspect()).runwaySurfaces,[]);assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).levelProgress.phase,'points');assert.equal((await inspect()).levelProgress.seconds,0);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghostFrames>10);assert.equal((await inspect()).ghostVisible,true);

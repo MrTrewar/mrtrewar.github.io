@@ -3,7 +3,8 @@
 // share five instanced tile pools (five draw calls). Phase 5 part 2: the jungle code became this
 // shared class; a world passes its style:
 //   tiles:      tones per pool { stone, planks, support, metal, solid } (render/palettes.mjs)
-//   colors:     { edge, rail, precision, push, brake, glowDim, glowBright, pushOutline? }
+//   colors:     { edge, rail, precision, push, brake, glowDim, glowBright, pushOutline?,
+//                 underline? } underline: a dark line under every deck (bright sky behind it)
 //   ground:     height the supports reach down to; cap: tint of the support caps
 //   deckPool:   pool of a plain deck by motif; blockParts(entity): parts of a block or null
 //   railPost:   pool of the rail posts
@@ -151,9 +152,26 @@ function plainDeckParts(entity, style) {
   return parts;
 }
 
+function underlineParts({ length, width, type }, colors) {
+  if (!colors.underline || type === "rail") return [];
+  return [
+    {
+      pool: "solid",
+      x: 0.02,
+      y: -DECK_HEIGHT - PX / 2,
+      z: 0,
+      size: [width + 0.04, PX, length],
+      color: colors.underline,
+      origin: [0, 0],
+    },
+  ];
+}
+
 function deckParts(entity, style) {
-  const parts = [
-    ...(style.blockParts(entity) ?? plainDeckParts(entity, style)),
+  const block = style.blockParts(entity);
+  const parts = block ?? [
+    ...plainDeckParts(entity, style),
+    ...underlineParts(entity, style.colors),
   ];
   if (entity.cue === "push") parts.push(...pushCueParts(entity, style.colors));
   if (entity.motif === "stone" || entity.motif === "brake")

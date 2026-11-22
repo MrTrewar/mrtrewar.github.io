@@ -19,7 +19,7 @@ function dunesDefinition(options) {
         screenHeight: -0.02,
         screenShift: -0.1,
         halo: "#ff9a5a",
-        haloSize: 13,
+        haloSize: 9,
       },
       farPlane: null,
       layers: { far: silhouettes.far, mid: silhouettes.mid, near: silhouettes.near },

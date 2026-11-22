@@ -67,6 +67,8 @@ export const DUNES_STYLE = Object.freeze({
     push: DUNES.pushMark,
     pushOutline: DUNES.pushOutline,
     brake: DUNES.brakeMark,
+    // The evening sky behind the decks is nearly as bright as the sandstone.
+    underline: "#7a3d52",
     glowDim: DUNES.spring,
     glowBright: DUNES.springGlow,
   },

@@ -22,6 +22,7 @@
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
 | 3     | Spielregeln v5, Kamera, Neustart                        | fertig, Gate C freigegeben 2026-11-22 (3. Vorlage) | **Gate C: Spielgefühl**      |
+| 3b    | Engel-Modus (nach dem Sturz, Spezifikation 16)          | Entwurf fertig, Bau läuft | **Gate E: Engel-Modus**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
@@ -244,6 +245,27 @@
 **Gate C (Spielgefühl):** Der Nutzer spielt zehn Minuten am Rechner und am Handy. Fragen: Fühlt sich Pushen und Bremsen besser an als der freie Versatz? Ist Halten und Loslassen verständlich? Ist das Tempo richtig? Werte danach im Labor nachstellen. Bei Ablehnung von Pushen und Bremsen: freien Versatz mit halbierter Wirkung als Alternative einbauen und erneut vorlegen.
 
 **Auslieferung:** Phasen 3 bis 5 gehen gemeinsam nach `main`, weil Regeln, Oberfläche und Strecke zusammengehören.
+
+---
+
+## Phase 3b: Engel-Modus
+
+**Ziel:** Abschnitt 16 der Spezifikation (beschlossen 2026-11-22). Nach dem Sturz wird die Figur zum Engel und spielt einen senkrechten Shooter, bis sie getroffen wird; Skate- und Engel-Punkte zählen zusammen. Der Skate-Teil ändert sich nicht.
+
+- [ ] Simulation `angel/` mit Tests zuerst: Bewegung und Grenzen (Tastatur, Touch-Ziel), Dauerfeuer-Takt und Feuerstufen, Treffer eigener Geschosse an Gegnern, Treffer an der Figur (Geschoss, Kontakt), Unverwundbarkeit am Anfang, Spawner-Steigerung, Ende bei Treffer, Kette und Punkte-Summe, Determinismus (gleicher Seed und gleiche Eingaben ergeben denselben Zustand), nur Grundrechenarten und `Math.sqrt`.
+- [ ] Übergang `angel/transition.mjs` mit Tests: Phasen nach Zeit, Überspringen erst ab 0,4 s und nur bis zum Shooter, nach dem Überspringen sofortiger Neustart.
+- [ ] Ablauf in `app/`: Sturz → Übergang → Engel → Treffer → Karte; Überspringen; Pause; `?angel=off` behält die alte Abfolge.
+- [ ] Darstellung: eigene Szenen in der Pixel-Pipeline, Himmel nach Höhe, Wolken, Baumkronen, vier Gegnerarten, Geschosse, Ausbrüche aus dem Partikel-Pool, Pixel-Auflösung im Übergang; Figur mit Flügelschlag, Federflügeln und Heiligenschein über `rider-sprite`.
+- [ ] Eingabe: WASD/Pfeile, Finger ziehen relativ; Hinweis zum Überspringen in `i18n/`.
+- [ ] Wertung: Ergebniskarte mit Summe und getrennten Engel-Punkten; Rekorde unter neuem Schlüssel mit einmaliger Übernahme (Test).
+- [ ] Engel-Labor (`tools/lab/angel-report.mjs`): Überleben für „steht still“ und Ausweich-Bots, Ziele aus 16.5.
+- [ ] Browser-Test `tools/angel-browser.test.cjs`: Sturz → Übergang → Engel → Treffer → Karte mit Summe; Sturz → Überspringen → nächster Lauf ≤ 1,5 s; Touch-Überspringen und Touch-Ziehen. `side-browser.test.cjs` läuft mit `?angel=off` unverändert weiter.
+- [ ] Perf-Budget (Abschnitt 7) auch im Engel-Abschnitt (`tools/perf/run.mjs --scene angel`).
+- [ ] Bildfolgen des Übergangs und Shooter-Bilder bei 1440×900, 844×390, 390×844 ansehen; Belege für Gate E.
+
+**Abnahme:** Node-Tests grün, `sim-golden` unverändert grün; beide alten Browser-Tests und der neue laufen durch; Budget eingehalten; keine Datei ≥ 300 Zeilen (außer `index.html`), kein `console.log` im Produktivcode, alle Texte in `i18n/`.
+
+**Gate E (Engel-Modus):** Der Nutzer spielt mehrere Läufe am Rechner und am Handy. Fragen: Liest sich der Übergang (Figur wird Engel, Bild geht in die Senkrechte)? Fühlen sich Fliegen und Dauerfeuer gut an? Sind die Gegner lesbar und passend zur Welt? Stimmt die Schwierigkeit, und wie lang soll ein Engel-Abschnitt dauern? Ist das Überspringen schnell genug?
 
 ---
 

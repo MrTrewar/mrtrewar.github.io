@@ -410,3 +410,83 @@ Opus arbeitet mit der Vorgabe weiter, solange nichts anderes entschieden ist.
 | 6   | Weltweite Rangliste?                                                       | Nur Tagesline, Stufe 1, erst nach Impressum und Datenschutz |
 | 7   | Hochformat?                                                                | Spielbar im Handheld-Layout mit Hinweis auf Querformat      |
 | 8   | Statistik (GoatCounter)?                                                   | Nein, bis der Nutzer zustimmt                               |
+
+---
+
+## 16. Engel-Modus (beschlossen 2026-11-22)
+
+**Idee des Nutzers, wörtlich:** „wenn man stirbt dann wird das spiel zu einem Spiel werden, wo man ein Engel ist, die gleiche Figur, aber man mit seinen Armen wie mit Flügeln schlägt und man fliegt und dann geht das Spiel in die Vertikale und man fliegt nach oben und dann wird das zu so einem Jetfighter-Spiel, also wo man so dauerhaft schießt und Sachen zerstören muss.“
+
+**Entscheidungen (Nutzer, 2026-11-22):** endlos bis Treffer; danach Ergebniskarte, Skate- und Engel-Punkte zählen zusammen. Einmal pro Lauf, also nach jedem Sturz genau einmal. Lesart des Advisors: im Übergang überspringbar, damit Leitsatz 5 (Sturz bis nächster Lauf ≤ 1,5 s) bleibt. Zahlen mit „Startwert“ stellt das Engel-Labor (`tools/lab/angel-report.mjs`) nach.
+
+### 16.1 Ablauf
+
+1. **Sturz** wie 3.7 (drei Ausbrüche in 0,9 s), aber die Ergebniskarte kommt noch nicht. Ab 0,15 s steht unten der Hinweis „ENGEL-FLUG · LEERTASTE / ENTER: ÜBERSPRINGEN“ (Touch: „TIPPEN: ÜBERSPRINGEN“).
+2. **Übergang** bis 2,2 s nach dem Sturz (16.2).
+3. **Engel-Abschnitt** (16.3) bis zum ersten Treffer, dann 0,8 s Treffer-Effekt.
+4. **Ergebniskarte** mit Summe (16.7); Neustart wie 3.7 per Leertaste, Enter oder Tippen.
+
+**Überspringen:** ab 0,4 s nach dem Sturz (wie die Neustart-Sperre, damit ein Sprung im Sturzmoment nichts auslöst) bis zum Start des Shooters per Leertaste, Enter oder Tippen. Dann erscheint sofort die Karte (Engel: „übersprungen“, 0 Punkte), und die nächste Taste startet den nächsten Lauf ohne weitere Sperre. Zweimal Leertaste ergibt damit rund 0,45 s vom Sturz bis zum nächsten Lauf. Während des Shooters gibt es kein Überspringen; P/Esc pausiert wie im Skate-Teil.
+
+`?angel=off` schaltet den Abschnitt ab: dann gilt die alte Abfolge aus 3.7 unverändert (Skate-Regressionstest, Aufnahmen, Labor).
+
+### 16.2 Übergang (2,2 s)
+
+| Zeit nach dem Sturz | Bild |
+| --- | --- |
+| 0–0,9 s | Sturz-Effekt wie bisher, die Welt steht |
+| 0,7–1,7 s | **Aufstieg:** dieselbe Figur erscheint an der Sturzstelle, ohne Brett, mit Heiligenschein (Pixel-Ring `#ffd76a`) und Federflügeln an den Armen, dreht sich zur Kamera und schlägt mit den Armen (Flügelschlag auf dem 12-Schritt-Takt der Clips). Sie steigt beschleunigt, die Kamera folgt nach oben, die Strecke sinkt aus dem Bild |
+| 1,7–2,2 s | **In die Senkrechte:** das letzte Skate-Bild löst sich in einem 4×4-Pixelraster in den Engel-Himmel auf; die Figur gleitet an ihre Startposition (unten Mitte), Schriftzug „ENGEL-FLUG“ |
+| ab 2,2 s | Shooter läuft, 1,5 s unverwundbar (Figur blinkt) |
+
+Reduzierte Bewegung: Aufstieg ohne Kamerawackeln, Auflösung statt Raster als harter Schnitt nach 0,25 s.
+
+### 16.3 Spielart und Steuerung
+
+- **Senkrecht scrollender Shooter.** Die Figur fliegt nach oben, die Welt zieht nach unten vorbei. **Dauerfeuer automatisch** (der Nutzer: „dauerhaft schießt“), keine Feuertaste.
+- **Spielfeld** in Welteinheiten (16 Spiel-Pixel je Einheit wie im Skate-Teil). Eigene ganzzahlige Rasterstufe: die größte Skalierung mit mindestens 24 Einheiten Höhe und 18 Einheiten Breite (sonst Skalierung 1). Im Querformat ist das Feld eine Säule von höchstens 0,8 × Höhe Breite in der Bildmitte, die Ränder zeigen dunkle Lianen. Hochformat passt von selbst. Das Feld wird beim Start festgelegt und bleibt für den ganzen Abschnitt gleich (Determinismus).
+- **Tastatur:** WASD oder Pfeile, 14 Einheiten/s (Startwert), diagonal normiert, sofortige Wirkung. **Touch:** Finger irgendwo aufs Bild legen und ziehen; die Figur bewegt sich relativ um den Fingerweg (1 CSS-Pixel = 1,25 Bild-Pixel, Startwert) mit höchstens 40 Einheiten/s. Der Finger muss nicht auf der Figur liegen, liegt also nie über ihr.
+- **Treffer = Ende:** gegnerisches Geschoss oder Gegnerkontakt. Trefferzone klein: Kreis mit Radius 0,35 Einheiten an der Brust (die Figur ist rund 3,6 Einheiten hoch). Grenzen: Figur bleibt ganz im Feld, oben 3,5 Einheiten Abstand zur Eintrittskante.
+- **Eigene Geschosse:** goldene Lichtfedern `#ffd76a`, 0,25 × 0,75 Einheiten, 34 Einheiten/s. Feuerstufe 1: zwei parallele aus den Händen alle 0,11 s; ab 25 s zusätzlich zwei schräge; ab 50 s alle 0,09 s.
+
+### 16.4 Gegner und Ziele
+
+Vier Arten aus der Jungle-Ride-Welt, je klare Silhouette mit dunkler Kontur aus der Pixel-Pipeline:
+
+| Art | Bild (Palette 6.2) | Treffer | Bewegung | Angriff | Punkte | ab |
+| --- | --- | --- | --- | --- | --- | --- |
+| Ranken-Knoten | grüne Dornenkugel `#2c5a4e`/`#b6e36a`, Reihen von 3–5 | 1 | sinkt und pendelt (Dreieckswelle, geglättet) | nur Kontakt | 40 | 0 s |
+| Ruinenbrocken | Sandsteinblock `#c9a868`/`#7d6a45` mit Fugen | 5 | fällt gerade | nur Kontakt | 120 | 0 s |
+| Steingötze | Steinkopf `#7d6a45` mit leuchtenden Augen `#b6e36a` | 8 | sinkt auf eine Schwebelinie, hält 4 s, verlässt das Feld nach unten | gezielter Schuss, ab 40 s Fächer aus drei | 150 | 10 s |
+| Dunkler Geist | Schleier `#1a1024`/`#7a5cd6` | 2 | folgt der Figur, solange er über ihr ist, dann geradeaus | nur Kontakt | 80 | 22 s |
+
+**Gegnerische Geschosse:** runde Kugeln, magenta `#ff4d7a` mit hellem Kern `#fff3ac` und dunkler Kontur; sie kommen nie aus weniger als 6 Einheiten Abstand zur Figur.
+
+### 16.5 Schwierigkeit (Startwerte)
+
+Zeit `t` in Sekunden seit dem Start des Shooters:
+
+- Wellen-Abstand `max(0,38; 1,25 − 0,012·t)` s.
+- Tempo der Gegner × `1 + min(0,8; t/100)`, Schusstakt der Götzen `max(0,8; 1,8 − t/60)` s, Geschosse × `1 + min(0,5; t/120)`.
+- Feldgröße gleicht sich aus: Sinkgeschwindigkeit und Geschosse wachsen mit Feldhöhe / 30, damit ein Gegner überall etwa gleich lange im Bild ist.
+- Laborziele: „steht still“ stirbt in 5–25 s, Ausweich-Bot mit grober Reaktion (Reaktionszeit 0,25 s) überlebt im Median 40–120 s, feiner Bot (0,1 s) länger als 90 s; mittlere Abschnittslänge eines Menschen damit rund eine Minute.
+
+### 16.6 Darstellung
+
+- Dieselbe Pixel-Pipeline (Abschnitt 7): Kulisse, Spielebene mit Tiefenkontur, Figur-Sprite, Overlay, ein Kompositions-Durchgang. Eigene Szenen und eine orthografische Kamera von vorn; Objekte stehen auf ganzen Spiel-Pixeln.
+- **Figur:** `render/rider-sprite.mjs` mit derselben Figur. Flügelschlag prozedural über die Arm-Knochen im Code (einfacher als ein neuer gebackener Clip, und die Arme folgen dem Takt der Clips), Brett ausgeblendet, Federflügel als flache Fächer an Ober- und Unterarm, Heiligenschein über dem Kopf. Höchstens 6 Draw-Calls für die Figur.
+- **Himmel:** Bänder wie 6.1, Palette vom Dschungel-Morgen (`#0f3b3a` … `#d9e6a1`) nach oben heller (`#2f7a6b` … `#fff3ac`), in Stufen mit der Flughöhe; Sonne; drei Wolkenebenen in zwei Tönen, die nach unten ziehen; am Anfang Baumkronen `#143f3c`/`#1c5148` am unteren Rand, die beim Aufsteigen aus dem Bild sinken.
+- **Lesbarkeit:** eigene Geschosse gold und länglich, fremde magenta und rund; Gegner haben dunkle Kontur und hellere Akzente; Farben der Figur (Petrol, Khaki, Orange) kommen bei Gegnern nicht vor.
+- **Anzeige:** oben links Skate-Punkte + Engel-Punkte, Kette (×N) über der Figur, Flughöhe in Metern.
+
+### 16.7 Wertung und Rekorde
+
+- Engel-Punkte = Summe der Abschusswerte × Kettenfaktor. Kette: Abschüsse mit höchstens 1,2 s Abstand; Faktor `1 + ⌊Kette / 4⌋`, höchstens ×5. Ein Gegner, der unten entwischt, bricht die Kette.
+- **Gesamt = Skate-Punkte + Engel-Punkte.** Die Ergebniskarte zeigt die Summe groß, darunter Skate und Engel getrennt (Engel mit Abschüssen, Flugzeit und bester Kette, oder „übersprungen“).
+- Rekorde: neuer Schlüssel `jungle-ride-3d-ride-v5-angel-v1` (je Bereich wie bisher). Beim ersten Lesen werden die Einträge aus `jungle-ride-3d-ride-v5` einmal übernommen (Skate = Summe, Engel 0), der alte Schlüssel bleibt unberührt. Bestwert und Namensfeld richten sich nach der Summe. Der Tagesline-Geist bleibt ein Skate-Geist (Skate-Punkte).
+
+### 16.8 Technik
+
+- `angel/` (frei von DOM und three.js, Node-testbar): `constants.mjs`, `field.mjs`, `angel-run.mjs`, `spawner.mjs`, `enemies.mjs`, `shots.mjs`, `transition.mjs`, `score.mjs`. Fester Schritt 1/60 s, eigener Seed aus dem Lauf-Seed, nur Grundrechenarten und `Math.sqrt` (Test wie bei `sim/`).
+- Darstellung in `render/angel-*.mjs`, Ablauf in `app/angel-flow.mjs`, Eingabe in `input/angel-input.mjs`, Anzeige in `ui/angel-*.mjs`, Texte in `i18n/angel.de.mjs`.
+- Budget aus Abschnitt 7 gilt auch hier (höchstens 90 Draw-Calls, 60.000 Dreiecke, p95 < 20 ms bei vierfacher Drosselung). Der Skate-Teil ändert sich nicht: `sim-golden` bleibt grün.

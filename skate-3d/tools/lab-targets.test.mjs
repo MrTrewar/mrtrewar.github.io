@@ -25,9 +25,9 @@ test("a missing measurement is reported as not measured instead of failing", () 
 // Gate C (2026-11-22): section 11 grew from 9 to 13 key figures (jump-only bot, input share,
 // tempo without tricks, push arrows in view). Second showing of gate C: 16 with the free movement
 // in the frame (reaction time with a goal; path per second and preview loss only documented, the
-// only rows without a goal).
+// only rows without a goal). Phase 5 part 2: 17 with SPECIAL per stage of the σ 120 trick bots.
 test("the target list covers every key figure of section 11 of the spec exactly once", () => {
-  assert.equal(TARGETS.length, 16);
+  assert.equal(TARGETS.length, 17);
   assert.equal(
     new Set(TARGETS.map((target) => target.metric)).size,
     TARGETS.length,

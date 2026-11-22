@@ -8,6 +8,7 @@
 //            markings decide that, so it is the plain flip bot
 import { FIXED_STEP, Run, airtime, supportOf } from "./run-copy.mjs";
 import { TakeoffPlanner } from "./plan.mjs";
+import { gaussianSource } from "./stats.mjs";
 import { TRICK } from "../../sim/constants.mjs";
 
 export const RELEASE_LEAD = 0.18;
@@ -47,11 +48,17 @@ export const BOTS = Object.freeze({
   push: { air: pushBot, wild: false },
 });
 
-// Runs one bot; returns the run and one record per flight that carried a trick.
-export function runTrickBot(name, seed, seconds) {
+// Runs one bot; returns the run, one record per flight that carried a trick and how often SPECIAL
+// started. `sigmaMs` (phase 5 part 2): Gaussian timing error of the take-offs like the survival
+// bots (0: the exact middle of every press window).
+export function runTrickBot(name, seed, seconds, sigmaMs = 0) {
   const bot = BOTS[name];
   const flights = [];
+  let specialStarts = 0;
+  const noise = gaussianSource(seed ^ (sigmaMs * 7919));
+  const shift = () => (noise() * sigmaMs) / 1000;
   const run = new Run(seed, (event) => {
+    if (event.type === "special" && event.active) specialStarts += 1;
     if (event.type !== "land" || !event.landing || !current) return;
     flights.push({ quality: event.landing.quality, planned: current.target, surface: run.support });
   });
@@ -59,7 +66,7 @@ export function runTrickBot(name, seed, seconds) {
   const planner = new TakeoffPlanner({ wild: bot.wild });
   let current = null;
   while (!run.dead && run.time < seconds) {
-    const { axis, press, plan: takeoff } = planner.next(run);
+    const { axis, press, plan: takeoff } = planner.next(run, shift);
     // On the support, or rolled off the edge and still in coyote time.
     if (supportOf(run) || (press && !run.didJump)) {
       run.setAction("push", axis > 0);
@@ -85,5 +92,5 @@ export function runTrickBot(name, seed, seconds) {
     }
     run.tick(FIXED_STEP);
   }
-  return { run, flights };
+  return { run, flights, specialStarts };
 }

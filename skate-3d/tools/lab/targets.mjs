@@ -57,7 +57,16 @@ export const TARGETS = Object.freeze([
     label: "Tempo ohne Tricks im Verhältnis zum Trick-Bot (σ 80 ms)",
     unit: "%",
     today: "100 % (Tricks gaben kein Tempo)",
-    goal: { max: 0.95 },
+    // Phase 5 part 2 (2026-11-22): 95 → 85 %. Gate C decided "Tricks bringen Tempo"; phase 5 part 1
+    // reached 94 % (tricks almost without effect), gate C itself 81 %.
+    goal: { max: 0.85 },
+  }),
+  Object.freeze({
+    metric: "specialPerStageSigma120",
+    label: "SPECIAL je Etappe, Trick-Bots mit σ 120 ms (Median)",
+    unit: "je Etappe",
+    today: "– (Teil 1: 0)",
+    goal: { min: 1 },
   }),
   Object.freeze({
     metric: "previewNearTopP10",

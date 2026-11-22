@@ -1,8 +1,9 @@
 // A player that only reads the key cue over the rider (#rider-cue data-cue) and answers like a
 // person, 0.2 s late: holds push/brake/flip while their cue shows, taps jump when a jump cue
 // appears. Runs inside the page with the virtual clock (side-helpers.cjs virtualClock).
-// Returns the end state, the seconds played, the cues seen and the lesson restarts.
-function cuePlayer(limitFrames) {
+// Returns the end state, the seconds played, the cues seen and the lesson restarts. With stopCue
+// it stops as soon as that cue shows (screenshots and the audit measure it), before reacting.
+function cuePlayer(limitFrames, stopCue = null) {
   const REACTION = 12;
   const HOLDS = {
     push: "KeyD",
@@ -30,6 +31,8 @@ function cuePlayer(limitFrames) {
   for (let frame = 0; frame < limitFrames; frame++) {
     const tag = document.getElementById("rider-cue");
     const cue = tag.hidden ? null : tag.dataset.cue;
+    // Keys stay held over a stop, so the next call rides on like one player.
+    if (stopCue && cue === stopCue) return { state: game.state, cues: [...seen], stopped: true };
     shown.push(cue);
     if (cue) seen.add(cue);
     const acted =

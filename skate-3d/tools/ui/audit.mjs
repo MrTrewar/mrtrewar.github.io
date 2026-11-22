@@ -1,10 +1,14 @@
 // Phase-4 UI audit (spec 10, derived from lab-prototypen/ui-audit/): for every size and display
 // state the smallest text, the contrast of every text over the real pixels behind it, the touch
 // buttons (64 px, jump 96 px, 12 px apart), controls outside the visible area, display parts over
-// the rider or the course ahead, and keyboard use of help, pause and the result card.
-// node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>]
-// Exit code 1 when a rule fails. Deterministic like tools/capture/phase4.mjs.
-import { writeFile } from "node:fs/promises";
+// the rider or the course ahead, and keyboard use of every dialog. States since part 2: intro,
+// help, boards, settings, pause, countdown, the run (start, run, flight, push, grind), angel, card
+// and the "Erste Line" (tutorial, tutorial-push, tutorial-flip, tutorial-done).
+// node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>] [--shots <dir>]
+// --shots writes one PNG per size and state. Exit code 1 when a rule fails. Deterministic like
+// tools/capture/phase4.mjs.
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 
 import {
@@ -20,6 +24,7 @@ import { RULES, coverIssues, gap, textIssues, touchIssues } from "./checks.mjs";
 import { contrastOverPixels, decodePng, parseColor } from "./pixels.mjs";
 import { installAuditProbe } from "./probe.mjs";
 import { keyboardChecks } from "./keyboard-checks.mjs";
+import { auditTutorial } from "./tutorial-audit.mjs";
 
 const SIZES = Object.freeze({
   ...VIEWPORTS,
@@ -34,11 +39,14 @@ const PLAY_STEPS = Object.freeze([
 ]);
 const RUN_SEED = "3892833116";
 
-// The card must fit without scrolling at 844×390 and 390×844 (spec 10); at 320×568 it may
-// scroll, but NOCHMAL has to be visible without scrolling.
+// The card and the dialogs must fit without scrolling at 844×390 and 390×844 (spec 10); at
+// 320×568 they may scroll (every control is reachable), but NOCHMAL has to be visible.
 const SCROLLING_CARD_ALLOWED = Object.freeze(["small"]);
+const options = { shots: null };
 
 async function measure(page, state, size) {
+  if (options.shots)
+    await page.screenshot({ path: join(options.shots, `${size}-${state}.png`) });
   const facts = await page.evaluate(() => ({
     ...window.auditFacts(),
     layout: window.layoutFacts(),
@@ -70,6 +78,10 @@ async function measure(page, state, size) {
       ...facts.controls
         .filter((control) => !control.inside && !control.scrolls)
         .map((control) => `${control.key} außerhalb ${control.box.join(",")}`),
+      ...(facts.controls.some((control) => control.scrolls) &&
+      !SCROLLING_CARD_ALLOWED.includes(size)
+        ? [`Dialog ${facts.modal} scrollt`]
+        : []),
       ...coverIssues(facts.layout, ignore),
       ...(facts.cardScrolls && !SCROLLING_CARD_ALLOWED.includes(size)
         ? ["Ergebniskarte scrollt"]
@@ -89,9 +101,14 @@ async function auditSize(browser, size) {
   await page.evaluate(installAuditProbe);
   await page.evaluate(() => window.advanceFrames(10));
   const states = [await measure(page, "intro", size)];
+  const hook = (state) => async () =>
+    states.push(await measure(page, state, size));
   const keyboard = await keyboardChecks(page, {
-    help: async () => states.push(await measure(page, "help", size)),
-    pause: async () => states.push(await measure(page, "pause", size)),
+    help: hook("help"),
+    boards: hook("boards"),
+    settings: hook("settings"),
+    pause: hook("pause"),
+    countdown: hook("countdown"),
   });
   for (const [state, condition, extra] of PLAY_STEPS) {
     const result = await page.evaluate(
@@ -111,7 +128,15 @@ async function auditSize(browser, size) {
   states.push(await measure(page, "card", size));
   keyboard.push(...(await keyboardChecks(page, {}, "card")));
   await context.close();
-  return { size, states, keyboard, errors };
+  const tutorial = await auditTutorial(browser, SIZES[size], (tutorialPage, state) =>
+    measure(tutorialPage, state, size),
+  );
+  return {
+    size,
+    states: [...tutorial.states, ...states],
+    keyboard: [...keyboard, ...tutorial.keyboard],
+    errors: [...errors, ...tutorial.errors],
+  };
 }
 
 function summary(report) {
@@ -139,8 +164,13 @@ const { values } = parseArgs({
   options: {
     size: { type: "string", default: "desk,land,phone,small" },
     out: { type: "string" },
+    shots: { type: "string" },
   },
 });
+if (values.shots) {
+  options.shots = values.shots;
+  await mkdir(values.shots, { recursive: true });
+}
 await ensureServer();
 const browser = await launchBrowser();
 const reports = [];

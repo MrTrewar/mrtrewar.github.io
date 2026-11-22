@@ -100,8 +100,9 @@ export function animate(time) {
     updateHud();
     session.lastHud = time;
   }
-  updateFloats();
+  // Rider tags first: the floating texts keep clear of them (ui/float-points.mjs).
   updateRiderTags();
+  updateFloats();
   updateLandscapeHint(session.visualTime, state === "playing");
   if (angelView.active) renderAngel(dt);
   else renderFrame((renderer) => drawRisingAngel(renderer) ?? renderRider(renderer));

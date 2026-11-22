@@ -88,8 +88,36 @@ export function clearFloats() {
   }
 }
 
+// Box of the rider tags (key cue, combo ring), placed before the floats (app/loop.mjs); null when
+// they show nothing.
+function tagsBox() {
+  const tags = $("rider-tags");
+  if (tags.hidden || ($("rider-cue").hidden && $("combo-badge").hidden)) return null;
+  return tags.getBoundingClientRect();
+}
+
+// Place of a float next to the rider tags (phase 5 part 2: a landing text lay over the combo ring
+// at 844×390): where it is, if apart from them; else above them, else behind them (to their left);
+// null where neither fits: the text gives way, the combo ring already shows its points.
+function clearOfTags(box, place, width, height, floor) {
+  const { left, bottom } = place;
+  if (!box) return place;
+  const apart =
+    left + width <= box.left ||
+    left >= box.right ||
+    bottom <= box.top ||
+    bottom - height >= box.bottom;
+  if (apart) return place;
+  const above = Math.min(bottom, box.top - FLOAT.gap / 2);
+  if (above - height >= floor) return { left, bottom: above };
+  const behind = box.left - FLOAT.gap - width;
+  if (behind >= FLOAT.edge) return { left: behind, bottom };
+  return null;
+}
+
 export function updateFloats() {
   const showing = ["playing", "paused"].includes(session.state);
+  const box = showing ? tagsBox() : null;
   // Oldest first: texts held at the band stack downwards instead of on top of each other.
   const ordered = [...slots].sort((a, b) => a.born - b.born);
   let floor = hudBand() + FLOAT.gap;
@@ -103,11 +131,14 @@ export function updateFloats() {
       1 - fade / (FLOAT.life - FLOAT.fadeFrom),
     );
     const { offsetWidth: width, offsetHeight: height } = slot.element;
-    const y = Math.max(floor + height, slot.y - seconds * FLOAT.risePerSecond);
-    floor = y + FLOAT.gap / 2;
     const anchor = edgeX(riderX ?? 0, slot.behind) - width;
     const left = Math.min(Math.max(FLOAT.edge, anchor), innerWidth - width - FLOAT.edge);
-    slot.element.style.transform = `translate(${Math.round(left)}px, ${Math.round(y - height)}px)`;
+    const risen = Math.max(floor + height, slot.y - seconds * FLOAT.risePerSecond);
+    const place = clearOfTags(box, { left, bottom: risen }, width, height, floor);
+    slot.element.hidden = place === null;
+    if (!place) continue;
+    floor = place.bottom + FLOAT.gap / 2;
+    slot.element.style.transform = `translate(${Math.round(place.left)}px, ${Math.round(place.bottom - height)}px)`;
   }
 }
 

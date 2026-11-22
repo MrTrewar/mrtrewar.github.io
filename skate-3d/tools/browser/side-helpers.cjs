@@ -45,7 +45,8 @@ async function guide(page, name) {
   await page.click('#help-close-top');
   assert.equal(await page.$eval('#world',e=>JSON.stringify(e.getBoundingClientRect())),canvas);
 }
-// Course bot for ride-v5: pushes and brakes where the markings ask (since gate C), jumps by
+// Course bot for ride-v5: pushes and brakes where the markings ask (since gate C, held through the
+// flight since its second showing), jumps by
 // geometry once the tempo has settled, and in every flight one trick in turn (kickflip tap,
 // grab, heelflip tap with ←, grab with →, then one plain jump that lets the ring bank the combo);
 // grabs are let go 0.15 s before the planned touchdown.
@@ -60,6 +61,9 @@ async function controller(page) {
     window.rideCourse = (frames, wild = true) => {
       for (let i = 0; i < frames; i++) {
         const r = inspect(); if (r.state !== 'playing') break;
+        // A pause releases every key (clearHeld); forget them here too, so they are pressed again.
+        if (held.has('ArrowRight') && r.axis <= 0) held.delete('ArrowRight');
+        if (held.has('ArrowLeft') && r.axis >= 0) held.delete('ArrowLeft');
         if(r.levelProgress.phase==='countdown'&&!countdownSeen.includes(r.levelProgress.seconds))countdownSeen.push(r.levelProgress.seconds);
         const support = r.surfaces.find(e => e.id === r.support);
         if (support) {
@@ -72,8 +76,11 @@ async function controller(page) {
           if (driven.jump) { press('Space'); release('Space'); plan = driven.plan; flights++; }
         } else if (r.air && plan) {
           const kind = flights % 5, time = r.air.time, end = plan.airtime - .15;
-          hold('ArrowLeft', kind === 2 && time < .1);
-          hold('ArrowRight', kind === 3 && time < .1);
+          // Since gate C, second showing: the key of the take-off stays held (air control carries
+          // push gaps and stones); only free flights tap ← or → for a variant.
+          const keep = Math.sign(r.launchPush - 1);
+          hold('ArrowLeft', keep < 0 || (!keep && kind === 2 && time < .1));
+          hold('ArrowRight', keep > 0 || (!keep && kind === 3 && time < .1));
           hold('KeyW', (kind === 0 || kind === 2) && time > .03 && time < .06);
           hold('KeyS', (kind === 1 || kind === 3) && time > .05 && time < end);
         }

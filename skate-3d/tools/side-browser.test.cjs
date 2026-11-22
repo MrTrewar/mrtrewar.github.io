@@ -28,17 +28,29 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     const startView=await inspect();assert.equal(startView.viewWidth,startView.grid.unitsWide,JSON.stringify(startView));assert.ok(startView.viewWidth>=34&&startView.viewWidth<=46,`landscape view of 34 to 46 units: ${startView.viewWidth}`);assert.ok(Number.isInteger(startView.grid.scale));assert.ok(startView.lookAhead>=startView.viewWidth*.69);assert.ok(startView.riderScreenX>.29&&startView.riderScreenX<.31);
     assert.ok(startView.renderCalls>0&&startView.renderCalls<=90,`draw calls per frame: ${startView.renderCalls}`);
     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
-    // ride-v5 (phase 3): → pushes, ← brakes, both with inertia; the rider stays at 30 percent (no offset).
-    await page.keyboard.down('ArrowLeft');await page.evaluate(()=>advanceFrames(30));
+    // Gate C, second showing (2026-11-22): ← and → move the rider in the frame at once (brake and
+    // push are his own speed against the calm camera); per frame the figure moves monotonically by
+    // whole game pixels (no flicker) and is visibly away within 0.2 s (12 frames).
+    const gamePixel=1/(startView.viewWidth*16);
+    const track=async(key,frames)=>{await page.keyboard.down(key);return page.evaluate(n=>{const xs=[];for(let i=0;i<n;i++){advanceFrames(1);xs.push(inspect().riderScreenX);}return xs;},frames);};
+    const steady=(xs,sign)=>xs.every((x,i)=>i===0||sign*(x-xs[i-1])>=-1e-9);
+    const left=await track('ArrowLeft',12);const startX=startView.riderScreenX;
+    assert.ok(steady(left,-1),`← moves steadily left: ${left}`);assert.ok(startX-left.at(-1)>=4*gamePixel,`← visible within 0.2 s: ${startX} → ${left.at(-1)}`);
+    assert.ok(left.findIndex(x=>startX-x>=gamePixel-1e-9)<=6,`← first game pixel within 0.1 s: ${left}`);
+    await page.evaluate(()=>advanceFrames(18));
     const braking=await inspect();assert.ok(braking.push<.86,JSON.stringify(braking.push));assert.equal(braking.axis,-1);assert.equal(braking.state,'playing');
-    assert.ok(braking.riderScreenX>.29&&braking.riderScreenX<.31);await shot('brake');
+    assert.ok(braking.riderScreenX<.28&&braking.riderScreenX>=.1,`braking rider behind his resting point: ${braking.riderScreenX}`);await shot('brake');
     await page.keyboard.up('ArrowLeft');await page.evaluate(()=>advanceFrames(12));assert.ok((await inspect()).push>braking.push);
-    await page.keyboard.down('ArrowRight');await page.evaluate(()=>advanceFrames(15));const pushing=await inspect();assert.ok(pushing.push>1.14&&pushing.speed>braking.speed);
-    await page.keyboard.down('Space');await page.evaluate(()=>advanceFrames(30));await page.keyboard.up('Space');await page.keyboard.up('ArrowRight');
+    const fromX=(await inspect()).riderScreenX;const right=await track('ArrowRight',12);
+    assert.ok(steady(right,1),`→ moves steadily right: ${right}`);assert.ok(right.at(-1)-fromX>=4*gamePixel,`→ visible within 0.2 s: ${fromX} → ${right.at(-1)}`);
+    await page.evaluate(()=>advanceFrames(3));const pushing=await inspect();assert.ok(pushing.push>1.14&&pushing.speed>braking.speed);
+    await page.keyboard.down('Space');await page.evaluate(()=>advanceFrames(30));await page.keyboard.up('Space');
     const spinning=await inspect();assert.equal(spinning.support,null);assert.ok(spinning.air.spin&&spinning.air.spin.halves>.5,JSON.stringify(spinning.air));
-    assert.ok(spinning.riderScreenX>.29&&spinning.riderScreenX<.31);await shot('spin');
+    // Air control: → held through the take-off adds to the push in the air, the rider keeps moving right.
+    assert.ok(spinning.push>pushing.push,`air control: ${spinning.push}`);assert.ok(spinning.riderScreenX>pushing.riderScreenX&&spinning.riderScreenX<=.66,`${pushing.riderScreenX} → ${spinning.riderScreenX}`);
+    await page.keyboard.up('ArrowRight');await shot('spin');
     await page.keyboard.press('p');await page.click('#pause-menu');
-    checks.push('push and brake with inertia','holding jump spins','rider keeps its screen position');
+    checks.push('← and → move the rider visibly within 0.2 s, without flicker','push and brake','holding jump spins','air control in the jump');
     await page.click('#help-toggle'); await page.keyboard.press('Escape'); assert.equal(await page.$eval('#help-detail', e => e.hidden), true);
     await page.click('#start'); await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50}); await page.evaluate(() => advanceFrames(15));
     await page.keyboard.down('d'); await page.evaluate(() => advanceFrames(10)); await page.keyboard.up('d');
@@ -173,10 +185,13 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       await guide(phone,'mobile-'+width);
       await phone.tap('#start');await phone.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.vignette')).opacity)<.2,{polling:50});
       const leftButton=await phone.$eval('[data-action="left"]',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
-      // Short brake so the following jump still lands on the start platform.
+      // Short brake so the following jump still lands on the start platform. Gate C, second
+      // showing: touch ← moves the rider left in the frame exactly like A.
+      const beforeBrake=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame());
       await phone.touchscreen.touchStart(leftButton.x,leftButton.y);await phone.evaluate(()=>advanceFrames(12));
       const mobileBrake=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame());await phone.touchscreen.touchEnd();
-      assert.ok(mobileBrake.push<.86,String(mobileBrake.push));assert.ok(mobileBrake.riderScreenX>=.1&&mobileBrake.riderScreenX<=.91);
+      assert.ok(mobileBrake.push<.86,String(mobileBrake.push));assert.ok(mobileBrake.riderScreenX>=.07&&mobileBrake.riderScreenX<=.91);
+      assert.ok(mobileBrake.offset<-.3&&mobileBrake.riderScreenX<beforeBrake.riderScreenX,`touch ← moves the rider left: ${beforeBrake.riderScreenX} → ${mobileBrake.riderScreenX}`);
       await phone.tap('[data-action="jump"]');await phone.evaluate(()=>advanceFrames(3));await phone.tap('[data-action="flip"]');await phone.evaluate(()=>advanceFrames(12));
       const progressBounds=await phone.$eval('#level-progress',e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,innerWidth,innerHeight];});
       assert.ok(progressBounds[0]>=0&&progressBounds[1]<=progressBounds[4]&&progressBounds[2]>=0&&progressBounds[3]<=progressBounds[5]);
@@ -259,7 +274,7 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     assert.deepEqual(steadyLamps.before,[.82,.82,.82,.82]);assert.deepEqual(steadyLamps.after,steadyLamps.before);assert.equal(steadyLamps.reduced,true);
     assert.equal(steadyLamps.pointLights,0);assert.ok(steadyLamps.transparent>0);assert.ok(steadyLamps.markers.count>4);assert.equal(steadyLamps.unchanged,true);
     checks.push('reduced-motion runway lights stay steady','depth-tested pixel halos without point lights','reduced-motion crash','pause and reset cancel pending blasts');
-    checks.push('mobile portrait / landscape / small screen','touch controls','reduced motion and blocked storage');assert.deepEqual(errors,[]);
+    checks.push('mobile portrait / landscape / small screen','touch controls (← moves the rider like A)','reduced motion and blocked storage');assert.deepEqual(errors,[]);
     console.log(JSON.stringify({result:'PASS',checks},null,2));
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

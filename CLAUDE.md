@@ -108,7 +108,7 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 - `render/` renderer and camera, surface meshes, rider model, ghost; since phase 1 also `pixel-grid.mjs` (integer scale, view width), `post-pass.mjs` (depth outline), `sky.mjs`/`sky-bands.mjs`, pools (`tiled-pool`, `particle-pool`, `halo-pool`), `blob-shadow.mjs` and `worlds/jungle*.mjs`
 - `app/query-options.mjs`: `?seed=<n>` fixes the run seed, `?backdrop=off` hides the jungle far plane; `app/settings.mjs`: reduced motion (default from `prefers-reduced-motion`)
 - `rider/` (since phase 2) rider v2 rig, baked clips (`clips.mjs`), clip state machine (`clip-state.mjs`, Node-testable) and trick layer; the figure is drawn as a 96×96 sprite (`render/rider-sprite.mjs`) and composed in `render/composite-shader.mjs`
-- `ui/` HUD, menus, help, result card, `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
+- `ui/` HUD, menus, help (incl. start-screen quick help), result card, floating points (`float-points.mjs`), live trick points (`live-points.mjs`), `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
 - `input/` keyboard and touch buttons → actions (`actions.mjs` table, `held-actions.mjs` records every change through the session's `ReplayRecorder`)
 - `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
 - `style/` tokens, hud, menus, touch (loaded in that order; order matters for equal-specificity rules)
@@ -121,7 +121,7 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 
 ```sh
 node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
-node --test skate-3d/tools/*.test.mjs               # unit tests (166 + 1 todo)
+node --test skate-3d/tools/*.test.mjs               # unit tests (176)
 node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
 node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
 node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
@@ -134,6 +134,8 @@ node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
 node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks]  # ride-v5 bots vs. spec section 11 (full run ≈ 6 min)
 node skate-3d/tools/replay-bot.mjs --golden                     # rewrite tools/fixtures/ride-v5-golden.json (only after a deliberate rule change, then update sim-golden.test.mjs)
 node skate-3d/tools/perf/run.mjs --size desk,land,phone --throttle 1,4   # render budget, spec section 7
+node skate-3d/tools/lab/camera-variants.mjs                             # preview at Fire per view width and anchor
+node skate-3d/tools/capture/gate-c.mjs --out <dir> [--scale desk=1,land=3,phone=3]  # juice and result card (gate C)
 ```
 
 Captures are deterministic (seeded `Math.random`, virtual clock, CSS motion off, run seed pinned with `?seed=3892833116`): two runs are pixel-identical, so refactors are checked with `compare.mjs` and the fingerprint. Pin the run seed whenever the scene changes: three.js draws from `Math.random` for every object UUID, so a different object count otherwise changes the course.
@@ -309,6 +311,14 @@ const LEVELS = [
 - **Code:** `sim/` replaces `simulation.mjs`; `input/actions.mjs` + `held-actions.mjs` replace `input/movement.mjs`; `ui/run-callouts.mjs`, `ui/trick-label.mjs`, `i18n/tricks.de.mjs`; `rider/trick-state-pose.mjs` (pose from the air state), `rider/clip-state.mjs` (push/brake, grind type, bail/sketchy); lab rewritten (`tools/lab/`: windows, survival, trick bots hold/release/push); golden test = fixed seed + input log (`tools/fixtures/ride-v5-golden.json`).
 - **Testing:** 166 node tests (+1 todo), side-browser and homepage-browser pass; lab: all section-11 targets met except preview at Fire (0.50 s vs 0.8 s, camera) and airtime share (phase 5). Jungle perf 23/29 draw calls, CPU p95 ≤ 1.8 ms at ×4.
 - **Open:** camera (look-ahead/zoom for the preview target), crash/restart, juice, start-screen help (second agent); new HUD (phase 4).
+
+### 2026-11-22 — Jungle Ride 3D relaunch, phase 3 part 2 (camera, crash/restart, juice, quick help; waiting for gate C)
+
+- **Broken:** at Fire the next edge was only 0.50 s in view (target 0.8 s); the crash was a chain of seven blasts and the card only came after it; landings had no feedback except a text line; the rail end was only a hint line; the combo showed "+0" during a trick; the start screen still explained ride-v4 and showed no help at 844×390.
+- **Values:** rider anchor 30 % → 30 %…22 % by tempo (9.5 → 18 m/s); landscape view width = narrowest integer step in 34–46 units (1440×900: 30 → 45 at DPR1, 36 at DPR2; 844×390@3: 31.6 → 39.5); portrait and 844×390@1 keep the phase-1 rule (24.4 / 26.4) until phase 4; vertical follow rate 18/s, snap 1/32. Crash 0.9 s (3 bursts), card from 0.15 s, restart from 0.4 s. Hit-stop 2–4 frames (1 with reduced motion), dust 12/18, speed lines 42/s from Fire, trail 50/s from Flow, rail end blinks 7.5 Hz in the last 0.6 s.
+- **Code:** `side-camera.mjs` (`ANCHOR`, `riderAnchor`, `followHeight`), `render/pixel-grid.mjs` (`VIEW_RANGE`), `render/scene.mjs`; `crash-sequence.mjs`, `app/states.mjs` (`settleRun`, `updateCrash`, `canRestart`), `input/keyboard.mjs` (restart keys); new `app/hit-stop.mjs`, `app/juice.mjs`, `render/ride-particles.mjs`, `render/rail-end-marker.mjs`, `ui/float-points.mjs`, `ui/live-points.mjs`; `render/particle-pool.mjs` takes tint/length/gravity/drag; quick help in `ui/help.mjs` (`renderQuickHelp`, texts `intro.quickKeys` / `intro.quickTouch`). Tools: `tools/lab/camera-variants.mjs`, `tools/capture/gate-c.mjs` + `trick-bot.mjs`. Simulation unchanged.
+- **Testing:** 176 node tests (todo resolved, `sim-golden` green), side-browser (camera range, crash → next run 0.43 s from the crash / 0.90 s from leaving the edge, tap restart, rail-end marker, live points, quick help) and homepage-browser pass. Lab (`docs/…/gate-c/labor-phase-3.md`): preview at Fire 0.50 → 0.87 s (desk) / 0.56 → 1.02 s (844×390), all other values unchanged; airtime share 54.8 % still open (phase 5). Perf jungle 24/27 draw calls, CPU p95 ≤ 1.0 ms at ×4. Gate C guide: `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-c/anleitung.md`.
+- **Open:** spin shows the head in profile (back of the head) at the 225° step for ~4 frames (180° is fine); rider under the score panel at 844×390, duplicated callouts, card button below the fold at 844×390 (phase 4).
 
 ---
 

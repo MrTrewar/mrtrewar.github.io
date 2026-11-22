@@ -1,0 +1,121 @@
+/* What hangs on the rider (spec 10): key cue, combo ring, rising trick names; plus the one-time
+   landscape hint in the handheld dock. Placed by ui/rider-tags.mjs and ui/float-points.mjs. */
+/* Rider tags: key cue and combo ring over the head (ui/rider-tags.mjs places them). */
+.rider-tags {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  pointer-events: none;
+  will-change: transform;
+}
+.rider-tags p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px var(--space-2) 3px 3px;
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  white-space: nowrap;
+}
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+#cue-text {
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+}
+.combo-badge {
+  position: relative;
+}
+.combo-ring {
+  width: 30px;
+  height: 30px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 3;
+}
+.ring-track {
+  stroke: var(--line);
+}
+#combo-ring {
+  stroke: var(--accent);
+}
+.combo-badge.open #combo-ring {
+  stroke: var(--paper);
+}
+#combo {
+  position: absolute;
+  left: 3px;
+  width: 30px;
+  text-align: center;
+  font-size: var(--text-s);
+  font-weight: 800;
+}
+#pending {
+  font-size: var(--text-l);
+  font-weight: 800;
+  color: var(--accent);
+}
+/* Rising trick names and points (ui/float-points.mjs places them behind the rider). */
+.float-points {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+.float-points > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  justify-items: end;
+  padding: 2px var(--space-2);
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+.float-points b {
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+.float-points small {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.float-points [data-kind="perfect"] b,
+.float-points [data-kind="bank"] b {
+  color: var(--accent);
+}
+.float-points [data-kind="bail"] small {
+  color: var(--paper);
+}
+.landscape-hint {
+  position: fixed;
+  z-index: 6;
+  top: calc(var(--field-h) + 64px);
+  left: var(--edge-left);
+  right: calc(var(--edge-right) + 156px);
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--paper);
+}

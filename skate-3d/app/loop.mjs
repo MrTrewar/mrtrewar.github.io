@@ -4,14 +4,10 @@ import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../sim/constants.mjs";
-import {
-  fadeCallouts,
-  showWorldArrival,
-  updateCallouts,
-  updateCoach,
-  updateHud,
-} from "../ui/hud.mjs";
+import { showWorldArrival, updateCallouts, updateHud } from "../ui/hud.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
+import { updateLandscapeHint } from "../ui/layout.mjs";
+import { updateRiderTags } from "../ui/rider-tags.mjs";
 import { angelView } from "../render/angel-scene.mjs";
 import {
   drawRisingAngel,
@@ -53,6 +49,9 @@ export function animate(time) {
   const dt = Math.min((time - session.lastTime) / 1000 || 0, MAX_FRAME_SECONDS);
   session.lastTime = time;
   if (session.state !== "paused") session.visualTime += dt;
+  // Style hook for the layout (style/hud.css places the tools by state).
+  if (document.body.dataset.state !== session.state)
+    document.body.dataset.state = session.state;
   // Angel section (spec 16): own scenes and grid once the skate frame has dissolved.
   if (angelView.active) {
     updateAngelFlow(dt);
@@ -103,11 +102,11 @@ export function animate(time) {
   updatePalette(visualDt);
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();
-    updateCoach();
     session.lastHud = time;
   }
-  fadeCallouts();
   updateFloats();
+  updateRiderTags();
+  updateLandscapeHint(session.visualTime, state === "playing");
   if (angelView.active) renderAngel(dt);
   else renderFrame((renderer) => drawRisingAngel(renderer) ?? renderRider(renderer));
   requestAnimationFrame(animate);

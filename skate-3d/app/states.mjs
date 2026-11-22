@@ -18,10 +18,12 @@ import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
 import { Run } from "../sim/run.mjs";
-import { updateHud } from "../ui/hud.mjs";
+import { resetBestCombo } from "../ui/best-combo.mjs";
+import { resetHud, updateHud } from "../ui/hud.mjs";
 import { clearFloats } from "../ui/float-points.mjs";
 import { onRunEvent } from "../ui/run-callouts.mjs";
 import { t } from "../ui/i18n.mjs";
+import { offerLandscapeHint } from "../ui/layout.mjs";
 import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
 import {
   qualifiesForBoard,
@@ -30,6 +32,7 @@ import {
 } from "../ui/result-card.mjs";
 import { afterCrashKey } from "../angel/transition.mjs";
 import { renderAngelResult } from "../ui/angel-card.mjs";
+import { resetRiderTags } from "../ui/rider-tags.mjs";
 import {
   angelEnabled,
   angelStep,
@@ -43,14 +46,7 @@ import { onJuiceEvent } from "./juice.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 import { settings } from "./settings.mjs";
 
-const RUN_PANELS = [
-  "end",
-  "hud",
-  "pause-panel",
-  "touch-controls",
-  "coach",
-  "run-strip",
-];
+const RUN_PANELS = ["end", "hud", "pause-panel", "touch-controls", "rider-tags"];
 
 export function showError(message) {
   session.state = "error";
@@ -67,8 +63,7 @@ export function resetRun() {
   view.effects.reset();
   session.lastBlastSound = 0;
   view.world.setLevel(0);
-  session.levelBannerUntil = 0;
-  $("level-banner").hidden = true;
+  resetHud();
   document.body.dataset.level = "jungle";
   updatePalette(0, true);
   session.runDaily = session.mode === "daily" ? dailyCourse() : null;
@@ -83,8 +78,6 @@ export function resetRun() {
   session.ghostCursor = 0;
   session.replayFrames = [[0, 0, 0, 0]];
   session.nextReplayTime = 0.1;
-  $("quality").textContent = "";
-  $("ghost-label").textContent = session.ghostData ? t("hud.ghost") : "";
   clearHeld();
   Object.assign(session, {
     finalResult: null,
@@ -96,14 +89,13 @@ export function resetRun() {
     crashAt: null,
   });
   clearFloats();
+  resetRiderTags();
+  resetBestCombo();
   updateHud();
   $("entry").hidden = true;
   $("entry").reset();
   $("save-status").textContent = "";
   $("open-entry").hidden = false;
-  $("trick").classList.remove("visible");
-  $("trick").textContent = "";
-  session.trickUntil = 0;
 }
 
 // Seconds since the crash (null outside a crash or the result card).
@@ -153,11 +145,11 @@ export function start() {
   session.crashAt = null;
   updateCamera(0, true);
   for (const id of ["intro", "end", "pause-panel"]) $(id).hidden = true;
-  for (const id of ["hud", "touch-controls", "coach"]) $(id).hidden = false;
+  for (const id of ["hud", "touch-controls"]) $(id).hidden = false;
   $("pause").disabled = false;
   $("pause").textContent = t("toolbar.pauseRunning");
   document.body.classList.add("playing");
-  $("run-strip").hidden = false;
+  offerLandscapeHint(safeStorage((storage) => storage), session.visualTime);
   document.activeElement?.blur();
   audio.hit("jump");
 }
@@ -172,7 +164,6 @@ export function pause() {
   session.accumulator = 0;
   $("pause-panel").hidden = false;
   $("touch-controls").hidden = true;
-  $("coach").hidden = true;
   updateHud();
   $("resume").focus({ preventScroll: true });
 }
@@ -208,7 +199,7 @@ function bookSkate() {
         false,
       )
     : false;
-  renderRunReport(run, {
+  renderRunReport({
     unlockedNew: session.progress.unlocked.length > previousUnlocks,
     ghostSaved,
     progressSaved,
@@ -226,7 +217,7 @@ function bookSkate() {
 function showResult(result) {
   const { run } = session;
   session.finalResult = result;
-  renderResult({ result, run, isBest: result.score > best() });
+  renderResult({ result, run, best: best() });
   renderAngelResult(result);
   renderRecords();
   // The name field appears only for a place in the local top 5 (spec 3.7), and only on request.
@@ -259,10 +250,7 @@ function onCrash() {
   session.lastBlastSound = 1;
   audio.hit("crash");
   $("touch-controls").hidden = true;
-  $("coach").hidden = true;
   $("pause").disabled = true;
-  $("trick").classList.remove("visible");
-  $("quality").textContent = "";
   // Keys go to the game, not to a focused button: Space and Enter restart from 0.4 s.
   document.activeElement?.blur();
   const skate = bookSkate();

@@ -15,9 +15,15 @@ import {
   sideCameraCenter,
 } from "../side-camera.mjs";
 import { LEVELS as BIOMES } from "../levels.mjs";
+import { cameraReserve, playField } from "../ui/layout.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
-import { chooseGrid, scrollRemainder, snapToGrid } from "./pixel-grid.mjs";
+import {
+  PIXELS_PER_UNIT,
+  chooseGrid,
+  scrollRemainder,
+  snapToGrid,
+} from "./pixel-grid.mjs";
 import { PostPass } from "./post-pass.mjs";
 import { skyTexture } from "./sky.mjs";
 
@@ -54,6 +60,8 @@ export const view = {
   cameraY: 0,
   // Height the camera follows the rising angel after a crash (spec 16.2).
   rise: 0,
+  // Units at the top kept free of the rider for the display band (phase 4, spec 10).
+  topReserve: 0,
   lights: [],
   lookTarget: new THREE.Vector3(),
 };
@@ -78,8 +86,8 @@ export const cameraState = () => ({
 
 export function resizeScene() {
   const grid = chooseGrid({
-    cssWidth: innerWidth,
-    cssHeight: innerHeight,
+    cssWidth: playField().width,
+    cssHeight: playField().height,
     devicePixelRatio: window.devicePixelRatio || 1,
   });
   const ratio = window.devicePixelRatio || 1;
@@ -98,6 +106,7 @@ export function resizeScene() {
   view.post.setSize(grid.gameWidth, grid.gameHeight, grid.scale);
   view.viewWidth = grid.unitsWide;
   view.viewHeight = grid.unitsHigh;
+  view.topReserve = (cameraReserve() * ratio) / grid.scale / PIXELS_PER_UNIT;
   view.sky?.dispose();
   view.sky = skyTexture(JUNGLE.sky, grid.gameWidth, grid.gameHeight);
   updateCamera(0, true);
@@ -135,7 +144,8 @@ export function updateCamera(dt, snap = false) {
   view.cameraY = followHeight(view.cameraY, restingY, dt, snap || intro);
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
   const centerY =
-    Math.max(view.cameraY, riderTop - viewHeight / 2) + view.rise;
+    Math.max(view.cameraY, riderTop + view.topReserve - viewHeight / 2) +
+    view.rise;
   const shake =
     session.kick > 0 && !settings.reducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick

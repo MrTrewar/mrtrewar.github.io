@@ -16,11 +16,29 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23173e34'/%3E%3Cpath d='M40 12v28q0 13-13 13T14 40h10q0 4 4 4t4-5V12Z' fill='%23e4ff75'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style/tokens.css?v=relaunch-0" />
-    <link rel="stylesheet" href="style/hud.css?v=relaunch-0" />
-    <link rel="stylesheet" href="style/menus.css?v=relaunch-0" />
-    <link rel="stylesheet" href="style/touch.css?v=relaunch-0" />
-    <link rel="stylesheet" href="style/angel.css?v=angel-1" />
+    <link
+      rel="preload"
+      href="vendor/fonts/sofia-sans-extra-condensed-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="vendor/fonts/jetbrains-mono-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style/tokens.css?v=phase-4" />
+    <link rel="stylesheet" href="style/frame.css?v=phase-4" />
+    <link rel="stylesheet" href="style/hud.css?v=phase-4" />
+    <link rel="stylesheet" href="style/rider.css?v=phase-4" />
+    <link rel="stylesheet" href="style/menus.css?v=phase-4" />
+    <link rel="stylesheet" href="style/dialogs.css?v=phase-4" />
+    <link rel="stylesheet" href="style/card.css?v=phase-4" />
+    <link rel="stylesheet" href="style/touch.css?v=phase-4" />
+    <link rel="stylesheet" href="style/angel.css?v=phase-4" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -137,220 +155,6 @@
         ></p>
       </section>
 
-      <section
-        id="hud"
-        class="hud"
-        data-i18n-attr="aria-label:hud.label"
-        hidden
-      >
-        <div class="score-block">
-          <span data-i18n="hud.score"></span><strong id="score">0000</strong>
-        </div>
-        <div class="hud-small">
-          <span data-i18n="hud.distance"></span
-          ><strong data-i18n-segments="hud.distanceSegments"
-            ><b id="distance">0</b></strong
-          >
-        </div>
-        <div class="hud-small">
-          <span data-i18n="hud.speed"></span
-          ><strong data-i18n-segments="hud.speedSegments"
-            ><b id="speed">0</b></strong
-          >
-        </div>
-        <div class="combo-block">
-          <span id="combo-label" data-i18n="hud.comboStart"></span
-          ><strong id="combo">×1</strong><b id="pending" class="pending">+0</b>
-          <div class="combo-track"><i id="combo-fill"></i></div>
-        </div>
-      </section>
-      <div id="run-strip" class="run-strip" hidden>
-        <span id="biome" data-i18n="hud.biomeInitial"></span
-        ><span id="run-challenge"></span><span id="ghost-label"></span>
-        <div id="level-progress" class="level-progress" data-phase="points">
-          <span id="next-level"></span>
-          <div class="level-countdown-row">
-            <strong
-              id="level-countdown"
-              aria-live="off"
-              data-i18n="hud.countdownInitial"
-            ></strong
-            ><span id="level-countdown-unit" data-i18n="hud.unitPoints"></span>
-          </div>
-          <div
-            id="level-track"
-            class="level-track"
-            role="progressbar"
-            data-i18n-attr="aria-label:hud.progressLabel"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <i id="level-fill"></i>
-          </div>
-        </div>
-      </div>
-      <aside id="level-banner" class="level-banner" aria-live="polite" hidden>
-        <span id="level-kicker"></span><strong id="level-name"></strong
-        ><small data-i18n="hud.levelArrival"></small>
-      </aside>
-      <div id="quality" class="quality" role="status"></div>
-      <div id="trick" class="trick" aria-live="polite"></div>
-      <div id="float-points" class="float-points" aria-hidden="true"></div>
-      <div id="coach" class="coach" hidden data-i18n="coach.initial"></div>
-
-      <section
-        id="pause-panel"
-        class="modal-layer"
-        hidden
-        data-i18n-attr="aria-label:pause.label"
-      >
-        <div class="dialog compact">
-          <p class="eyebrow" data-i18n="pause.eyebrow"></p>
-          <h2 data-i18n="pause.title"></h2>
-          <p data-i18n="pause.text"></p>
-          <button
-            id="resume"
-            class="primary"
-            data-i18n-segments="pause.resumeSegments"
-          >
-            <span aria-hidden="true">↗</span>
-          </button>
-          <button
-            id="pause-restart"
-            class="secondary"
-            data-i18n="pause.restart"
-          ></button>
-          <button
-            id="pause-menu"
-            class="secondary"
-            data-i18n="pause.menu"
-          ></button>
-        </div>
-      </section>
-
-      <section id="end" class="modal-layer" hidden aria-labelledby="end-title">
-        <div class="dialog">
-          <p id="end-eyebrow" class="eyebrow" data-i18n="result.eyebrow"></p>
-          <h2 id="end-title" data-i18n="result.titleNice"></h2>
-          <p id="end-reason" data-i18n="result.reasonInitial"></p>
-          <div class="results">
-            <div>
-              <span data-i18n="result.score"></span
-              ><strong
-                id="final-score"
-                data-i18n="result.scoreInitial"
-              ></strong>
-            </div>
-            <div>
-              <span data-i18n="result.distance"></span
-              ><strong
-                id="final-distance"
-                data-i18n="result.distanceInitial"
-              ></strong>
-            </div>
-            <div>
-              <span data-i18n="result.combo"></span
-              ><strong id="final-combo">×1</strong>
-            </div>
-          </div>
-          <p id="run-report" class="run-report"></p>
-          <p id="unlock-report" class="unlock-report" role="status"></p>
-          <button
-            id="open-entry"
-            class="secondary accent"
-            data-i18n="result.openEntry"
-          ></button>
-          <form id="entry" class="entry" hidden>
-            <label for="name" data-i18n-segments="result.nameSegments"
-              ><span data-i18n="result.nameHint"></span
-            ></label>
-            <div class="entry-row">
-              <input
-                id="name"
-                name="name"
-                maxlength="16"
-                autocomplete="nickname"
-                data-i18n-attr="placeholder:result.namePlaceholder"
-                required
-              /><button
-                class="primary"
-                type="submit"
-                data-i18n="result.submit"
-              ></button>
-            </div>
-          </form>
-          <p id="save-status" class="save-status" role="status"></p>
-          <div class="leaderboard-head">
-            <h3 data-i18n="result.boardTitle"></h3>
-            <span id="board-scope" data-i18n="result.scopeEndless"></span>
-          </div>
-          <ol id="leaderboard" class="leaderboard"></ol>
-          <button
-            id="retry"
-            class="primary"
-            data-i18n-segments="result.retrySegments"
-          >
-            <span aria-hidden="true">↗</span>
-          </button>
-          <button
-            id="back-menu"
-            class="secondary"
-            data-i18n="result.menu"
-          ></button>
-        </div>
-      </section>
-
-      <section
-        id="help-detail"
-        class="modal-layer"
-        hidden
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="help-title"
-      >
-        <div class="dialog help-dialog">
-          <div class="help-heading">
-            <div>
-              <p class="eyebrow" data-i18n="help.eyebrow"></p>
-              <h2 id="help-title" data-i18n-segments="help.title"><br /></h2>
-            </div>
-            <button
-              id="help-close-top"
-              class="help-dismiss"
-              type="button"
-              data-i18n-attr="aria-label:help.closeLabel"
-            >
-              ×
-            </button>
-          </div>
-          <p data-i18n="help.intro"></p>
-          <h3 data-i18n="help.controlsTitle"></h3>
-          <dl class="control-list" data-help-list="controls"></dl>
-          <h3 data-i18n="help.courseTitle"></h3>
-          <dl class="control-list" data-help-list="course"></dl>
-          <h3 data-i18n="help.boardsTitle"></h3>
-          <p data-i18n="help.boardsIntro"></p>
-          <ul id="challenges" class="challenges"></ul>
-          <p data-i18n="help.boardsOutro"></p>
-          <div
-            id="deck-options"
-            class="deck-options"
-            role="group"
-            data-i18n-attr="aria-label:boards.optionsLabel"
-          ></div>
-          <p id="deck-status" class="deck-status" role="status"></p>
-          <h3 data-i18n="help.recordsTitle"></h3>
-          <p data-i18n="help.recordsDaily"></p>
-          <p data-i18n="help.recordsLocal"></p>
-          <button
-            id="help-close"
-            class="primary"
-            type="button"
-            data-i18n="help.close"
-          ></button>
-        </div>
-      </section>
       <section id="error" class="modal-layer" hidden role="alert">
         <div class="dialog compact">
           <p class="eyebrow" data-i18n="error.eyebrow"></p>
@@ -369,42 +173,6 @@
         </div>
       </section>
 
-      <div
-        id="touch-controls"
-        class="touch-controls"
-        hidden
-        data-i18n-attr="aria-label:touch.label"
-      >
-        <div class="steer-controls">
-          <button data-action="left" data-i18n-attr="aria-label:touch.left">
-            ←</button
-          ><button data-action="right" data-i18n-attr="aria-label:touch.right">
-            →
-          </button>
-        </div>
-        <div class="trick-controls">
-          <button
-            data-action="grab"
-            class="touch-extra"
-            data-i18n="touch.grab"
-            data-i18n-attr="aria-label:touch.grabLabel"
-          ></button
-          ><button
-            data-action="flip"
-            class="touch-extra"
-            data-i18n="touch.flip"
-            data-i18n-attr="aria-label:touch.flipLabel"
-          ></button
-          ><button
-            data-action="jump"
-            class="touch-jump"
-            data-i18n-segments="touch.trickSegments"
-            data-i18n-attr="aria-label:touch.trickLabel"
-          >
-            <span>↑</span>
-          </button>
-        </div>
-      </div>
     </main>
 
     <footer class="footer">

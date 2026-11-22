@@ -13,6 +13,7 @@ import { buildScene, precompileShaders, resizeScene } from "../render/scene.mjs"
 import { buildAngelHud } from "../ui/angel-hud.mjs";
 import { renderHelpLists, renderQuickHelp } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
+import { applyLayout } from "../ui/layout.mjs";
 import {
   closeHelp,
   openHelp,
@@ -21,6 +22,7 @@ import {
   updateSoundButton,
 } from "../ui/menus.mjs";
 import { openEntry, submitEntry } from "../ui/result-card.mjs";
+import { buildViews } from "../ui/views/index.mjs";
 import { $ } from "./dom.mjs";
 import { animate } from "./loop.mjs";
 import { audio, session } from "./session.mjs";
@@ -75,9 +77,11 @@ function wireWindow() {
     if (document.hidden) pause();
   });
   window.addEventListener("blur", pause);
-  window.addEventListener("resize", () =>
-    angelView.active ? resizeAngelScene() : resizeScene(),
-  );
+  window.addEventListener("resize", () => {
+    applyLayout();
+    if (angelView.active) resizeAngelScene();
+    else resizeScene();
+  });
   // A lost GPU context pauses the run; three.js rebuilds its state once the context is back.
   $("world").addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
@@ -100,6 +104,8 @@ function precompileAll() {
 }
 
 async function init() {
+  buildViews();
+  applyLayout();
   applyStrings();
   renderHelpLists();
   renderQuickHelp();

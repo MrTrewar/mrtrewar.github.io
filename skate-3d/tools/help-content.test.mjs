@@ -17,8 +17,11 @@ import {
   TRICK,
 } from "../sim/constants.mjs";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const helpMarkup = html.slice(html.indexOf('id="help-detail"'), html.indexOf('id="error"'));
+// Phase 4: the help dialog is built from ui/views/dialog-view.mjs instead of index.html.
+const helpMarkup = readFileSync(
+  new URL("../ui/views/dialog-view.mjs", import.meta.url),
+  "utf8",
+);
 const flatten = (value) =>
   typeof value === "string" ? [value] : Object.values(value).flatMap(flatten);
 const help = flatten(STRINGS.help).join("\n");
@@ -60,9 +63,12 @@ test("help explains push gaps, brake stones, precision targets, cosmetics and lo
   for (const text of ["Gelbe Streifen", "Kurzes Ziel", "Push-Lücke", "Orange Pfeile", "Bremssteine", "Blaue Steine", "innerhalb eines einzigen Runs", "Freischaltung erfolgt am Run-Ende", "rein kosmetisch", "gleiche Sprungweite", "Kein globales Leaderboard"]) {
     assert.ok(help.includes(text), text);
   }
-  assert.match(helpMarkup, /id="deck-status"[^>]+role="status"/);
-  assert.match(helpMarkup, /id="help-close-top"[^>]+data-i18n-attr="aria-label:help.closeLabel"/);
+  assert.match(helpMarkup, /id: "deck-status"[^}]+role: "status"/);
+  assert.match(
+    helpMarkup,
+    /id: "help-close-top"[^}]+"data-i18n-attr": "aria-label:help.closeLabel"/,
+  );
   assert.equal(STRINGS.help.closeLabel, "Hilfe schließen");
   for (const list of ["controls", "course"])
-    assert.match(helpMarkup, new RegExp(`data-help-list="${list}"`));
+    assert.match(helpMarkup, new RegExp(`helpList\\("${list}"\\)`));
 });

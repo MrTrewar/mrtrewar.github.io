@@ -1,6 +1,6 @@
 // Screen text of the angel section (spec 16.1, 16.6): the skip hint during the transition, the
-// title as the picture turns vertical, the score line (skate + angel), the flight height and the
-// chain over the angel. The elements are built once and reused; every text comes from i18n/.
+// title as the picture turns vertical, the score block top left like the skate display (angel
+// points big, skate points and flight height small) and the chain over the angel. The elements are built once and reused; every text comes from i18n/.
 import { $, isMobile } from "../app/dom.mjs";
 import { t } from "./i18n.mjs";
 
@@ -24,8 +24,13 @@ export function buildAngelHud() {
   const title = element("div", "angel-title", "angel-title");
   element("strong", "angel-title-main", "", title).hidden = false;
   element("span", "angel-title-sub", "", title).hidden = false;
-  const hud = element("div", "angel-hud", "angel-hud");
-  for (const id of ["angel-skate", "angel-score", "angel-height"]) element("p", id, "", hud).hidden = false;
+  // Same block as the skate score (style/hud.css .score-block): big angel number, small meta.
+  const hud = element("div", "angel-hud", "angel-hud score-block");
+  element("strong", "angel-score", "num", hud).hidden = false;
+  const meta = element("p", "angel-meta", "score-meta", hud);
+  meta.hidden = false;
+  for (const id of ["angel-label", "angel-skate", "angel-height"])
+    element("span", id, "", meta).hidden = false;
   element("span", "angel-chain", "angel-chain");
 }
 
@@ -43,8 +48,9 @@ export function showAngelTitle(visible) {
 // skate: booked skate points; run: the AngelRun; point: CSS position over the angel's head.
 export function updateAngelHud(skate, run, point) {
   $("angel-hud").hidden = false;
+  $("angel-label").textContent = t("angel.angel");
   $("angel-skate").textContent = `${t("angel.skate")} ${skate}`;
-  $("angel-score").textContent = `${t("angel.angel")} ${run.score}`;
+  $("angel-score").textContent = String(run.score);
   $("angel-height").textContent = `${t("angel.height")} ${t("angel.heightValue", { height: Math.floor(run.altitude) })}`;
   const chain = $("angel-chain");
   chain.hidden = run.multiplier < 2 || !point;

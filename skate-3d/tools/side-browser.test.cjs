@@ -118,8 +118,10 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     // A grind: sparks, the 50-50 without direction, and the rail-end signal in the last 0.6 s.
     await page.evaluate(()=>{for(let i=0;i<2400&&inspect().state==='playing';i++){if(inspect().rail&&inspect().particles>0)break;rideCourse(1);}});
     const grinding=await inspect();assert.ok(grinding.rail);assert.ok(grinding.particles>0);assert.ok(grinding.grind.type,JSON.stringify(grinding.grind));await shot('grind');
-    const ending=await page.evaluate(()=>{for(let i=0;i<400&&inspect().rail;i++){const r=inspect();if(r.grind.ending){let marker=false;for(let j=0;j<6;j++){marker||=inspect().railEndMarker;advanceFrames(1);}return {ending:true,marker,coach:document.querySelector('#coach').textContent};}advanceFrames(1);}return {ending:false};});
-    assert.equal(ending.ending,true);assert.equal(ending.marker,true,'the rail end blinks at the rail');await page.evaluate(()=>advanceFrames(6));const coachText=await page.$eval('#coach',e=>e.hidden?'':e.textContent);assert.ok(coachText.includes('RAIL-ENDE'),coachText);await shot('rail-end');
+    const ending=await page.evaluate(()=>{for(let i=0;i<400&&inspect().rail;i++){const r=inspect();if(r.grind.ending){let marker=false;for(let j=0;j<6;j++){marker||=inspect().railEndMarker;advanceFrames(1);}return {ending:true,marker};}advanceFrames(1);}return {ending:false};});
+    assert.equal(ending.ending,true);assert.equal(ending.marker,true,'the rail end blinks at the rail');await page.evaluate(()=>advanceFrames(6));
+    // Phase 4: the rail end asks for the jump with a key symbol over the rider (was the coach line).
+    const cue=await page.$eval('#rider-cue',e=>e.hidden?'':e.dataset.cue+' '+e.textContent);assert.ok(cue.startsWith('jump')&&cue.includes('ABSPRINGEN'),cue);await shot('rail-end');
     checks.push('grind type and sparks','rail-end signal before the end','blinking marker at the rail end');
     await controller(page);
     const levelSeen=new Map(),levelShots=new Set(),specialShots=new Set();let countdownChecked=false,precisionShot=false;
@@ -129,12 +131,13 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       await page.evaluate(()=>rideCourse(30));const r=await inspect();assert.equal(r.state,'playing');
       if(!levelSeen.has(r.level))levelSeen.set(r.level,r.time);
       assert.deepEqual(r.precisionSurfaces.sort((a,b)=>a-b),r.surfaces.filter(e=>e.motif==='precision').map(e=>e.id).sort((a,b)=>a-b));
-      if(!precisionShot&&await page.$eval('#coach',e=>!e.hidden&&e.textContent.includes('KURZES ZIEL'))){await shot('precision-approach');precisionShot=true;}
+      if(!precisionShot&&r.surfaces.some(e=>e.motif==='precision'&&e.at>r.distance&&e.at-r.distance<r.speed*1.3)){await shot('precision-approach');precisionShot=true;}
       if(r.levelProgress.phase==='countdown'&&!countdownChecked){
         await page.keyboard.press('p');const frozen=await inspect();
-        assert.equal(await page.$eval('#level-progress',e=>e.dataset.phase),'countdown');
-        const seconds=await page.$eval('#level-countdown',e=>Number(e.textContent));assert.equal(seconds,frozen.levelProgress.seconds);
+        // Phase 4: the stage line replaced the countdown panel; pause freezes both.
+        const stageText=await page.$eval('#stage-line',e=>e.getAttribute('aria-valuetext'));
         await page.evaluate(()=>advanceFrames(240));assert.deepEqual((await inspect()).levelProgress,frozen.levelProgress);assert.equal((await inspect()).level,frozen.level);
+        assert.equal(await page.$eval('#stage-line',e=>e.getAttribute('aria-valuetext')),stageText);
         await page.keyboard.press('p');await shot('level-countdown');countdownChecked=true;
       }
       if(specials.includes(r.trick)&&r.jumpTime>.18&&r.jumpTime<.75&&!specialShots.has(r.trick)){await shot('special-'+r.trick);specialShots.add(r.trick);}
@@ -161,9 +164,9 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
     checks.push('specials during SPECIAL from grab and flip keys');
     assert.ok(levelShots.has(1)&&levelShots.has(2),JSON.stringify(await page.evaluate(()=>{const r=inspect();return {score:r.score,level:r.level,time:r.time,stats:r.stats,seen};})));checks.push('score unlocks city and egypt','neon signs and pharaoh scenery','surface reskin preserves collision route');
     const later=await inspect();console.log('Run',JSON.stringify({distance:later.distance,state:later.state,stats:later.stats,calls:later.renderCalls}));
-    assert.equal(later.levelProgress.phase,'endless');assert.equal(await page.$eval('#level-countdown',e=>e.textContent),'MAX');
+    assert.equal(later.levelProgress.phase,'endless');
     assert.equal(later.viewWidth,startView.viewWidth);assert.ok(later.lookAhead>=startView.viewWidth*.4);checks.push('fixed zoom at top speed keeps the rider large');
-    assert.equal(later.state,'playing');assert.ok(later.speed>=13*.5&&later.speed<=19*1.1*1.08*1.45+1e-6,String(later.speed));assert.ok(Math.abs(await page.$eval('#speed',e=>Number(e.textContent))-later.speed*3.6)<4);
+    assert.equal(later.state,'playing');assert.ok(later.speed>=13*.5&&later.speed<=19*1.1*1.08*1.45+1e-6,String(later.speed));
     assert.ok(later.stats.rails>=3);assert.ok(later.stats.perfect>=3);assert.ok(later.stats.specials>=1);assert.ok(later.stats.banks>0);
     // Since gate C precision targets sit in one cycle of five, so the ~700 m of this run hold fewer of them.
     assert.ok(await page.evaluate(()=>seen.tricks.length>=4&&seen.wild>=2&&seen.sparks>5&&seen.precision>=1),JSON.stringify(await page.evaluate(()=>seen)));checks.push('variable timing lands short precision platforms','precision target markings match collision surfaces');
@@ -195,18 +198,23 @@ const { virtualClock, guide, controller } = require('./browser/side-helpers.cjs'
       assert.ok(mobileBrake.push<.86,String(mobileBrake.push));assert.ok(mobileBrake.riderScreenX>=.07&&mobileBrake.riderScreenX<=.91);
       assert.ok(mobileBrake.offset<-.3&&mobileBrake.riderScreenX<beforeBrake.riderScreenX,`touch ← moves the rider left: ${beforeBrake.riderScreenX} → ${mobileBrake.riderScreenX}`);
       await phone.tap('[data-action="jump"]');await phone.evaluate(()=>advanceFrames(3));await phone.tap('[data-action="flip"]');await phone.evaluate(()=>advanceFrames(12));
-      const progressBounds=await phone.$eval('#level-progress',e=>{const r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom,innerWidth,innerHeight];});
-      assert.ok(progressBounds[0]>=0&&progressBounds[1]<=progressBounds[4]&&progressBounds[2]>=0&&progressBounds[3]<=progressBounds[5]);
+      // Phase 4: score, stage line and flow bar stay on screen and never overlap a touch button.
       assert.equal(await phone.evaluate(()=>{
-        const p=document.querySelector('#level-progress').getBoundingClientRect();
-        return [...document.querySelectorAll('#touch-controls button'),document.querySelector('#coach')].every(e=>{
-          if(e.hidden)return true;const b=e.getBoundingClientRect();return p.right<=b.left||p.left>=b.right||p.bottom<=b.top||p.top>=b.bottom;
-        });
-      }),true,'countdown must not overlap touch controls or coaching');
+        const parts=['#stage-line','.score-block','#flow-meter'].map(s=>document.querySelector(s).getBoundingClientRect());
+        const inside=parts.every(p=>p.left>=0&&p.top>=0&&p.right<=innerWidth&&p.bottom<=innerHeight);
+        return inside&&parts.every(p=>[...document.querySelectorAll('#touch-controls button')].every(e=>{
+          const b=e.getBoundingClientRect();return p.right<=b.left||p.left>=b.right||p.bottom<=b.top||p.top>=b.bottom;
+        }));
+      }),true,'display must stay on screen and off the touch controls');
       const touchTrick=await phone.evaluate(async()=>(await import('./app/main.mjs')).inspectGame().trick);
       assert.equal(touchTrick,'kickflip');
       assert.equal(await phone.$eval('#touch-controls',e=>getComputedStyle(e).display),'flex');
-      const bounds=await phone.$eval('#touch-controls',e=>{const a=e.querySelector('.steer-controls').getBoundingClientRect(),b=e.querySelector('.trick-controls').getBoundingClientRect();return [a.right,b.left,b.right,innerWidth];});assert.ok(bounds[0]<=bounds[1]&&bounds[2]<=bounds[3]);
+      // Phase 4: in the handheld layout GRAB and FLIP sit one row above SPRUNG, so the two groups
+      // may share columns; every button stays on screen, 64 px (SPRUNG 96 px) and 12 px apart.
+      const buttonCheck=await phone.$$eval('#touch-controls button',list=>{const boxes=list.map(e=>({action:e.dataset.action,r:e.getBoundingClientRect()}));const issues=[];
+        for(const {action,r} of boxes){const least=action==='jump'?96:64;if(r.width<least||r.height<least)issues.push(action+' '+r.width+'x'+r.height);if(r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)issues.push(action+' outside');}
+        boxes.forEach((a,i)=>boxes.slice(i+1).forEach(b=>{const gap=Math.max(a.r.left-b.r.right,b.r.left-a.r.right,a.r.top-b.r.bottom,b.r.top-a.r.bottom);if(gap<12)issues.push(a.action+'/'+b.action+' '+gap);}));return issues;});
+      assert.deepEqual(buttonCheck,[]);
       await phone.screenshot({path:`/tmp/jungle-side-mobile-${width}.jpg`,type:'jpeg',quality:78});
       if(width===844){
         // Tap restart: a tap on the card (not on its buttons) starts the next run from 0.4 s.

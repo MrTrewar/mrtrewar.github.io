@@ -1,0 +1,127 @@
+/* Page frame: top bar (word mark, sound, pause) and footer. In a run the word mark and footer
+   give way to the display; on handheld screens the tools move into the dock below the field. */
+/* Top bar: word mark and tools; in a run only the tools stay, inside the band. */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--edge-top) var(--edge-right) 0 var(--edge-left);
+  pointer-events: none;
+}
+.topbar > * {
+  pointer-events: auto;
+}
+.wordmark {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--paper);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-l);
+  letter-spacing: 0.04em;
+}
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--text-l);
+}
+.edition {
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+  border-left: var(--hairline) solid var(--line);
+  padding-left: var(--space-2);
+}
+.toolbar {
+  display: flex;
+  gap: var(--space-2);
+}
+.tool {
+  min-height: 40px;
+  white-space: nowrap;
+  padding: 0 var(--space-3);
+  border: var(--hairline) solid var(--line);
+  background: var(--chip);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+}
+.tool:hover {
+  border-color: var(--accent);
+}
+.playing .wordmark {
+  visibility: hidden;
+}
+.playing .topbar {
+  padding-top: calc(var(--edge-top) + 11px);
+}
+@media (max-width: 400px) {
+  .tool {
+    padding: 0 var(--space-2);
+    letter-spacing: 0;
+  }
+}
+/* Handheld: in a run the tools move into the dock below the field (top right), so the band
+   keeps the score alone; in the angel section (full window, no buttons) to the bottom right. */
+body[data-layout="handheld"].playing .toolbar {
+  position: fixed;
+  top: calc(var(--field-h) + var(--space-3));
+  right: var(--edge-right);
+}
+body[data-layout="handheld"][data-state="angel"] .toolbar {
+  top: auto;
+  bottom: var(--edge-bottom);
+}
+/* Footer: start screen only. */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--edge-right) var(--edge-bottom) var(--edge-left);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+  pointer-events: none;
+  z-index: 4;
+}
+.footer > span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.footer i {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.footer b {
+  font-weight: 400;
+  color: var(--accent);
+  padding-left: var(--space-3);
+  border-left: var(--hairline) solid var(--line);
+}
+.playing .footer {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 600px) {
+  .footer,
+  .edition {
+    display: none;
+  }
+}

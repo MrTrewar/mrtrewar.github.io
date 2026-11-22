@@ -1,7 +1,14 @@
-// End-of-run card and the local leaderboard entry form.
+// Result card (spec 10): score and gap to the record, best combo with its tricks, the fall as one
+// sentence with a tip in the current keys, mission progress (the three board challenges until
+// phase 7 brings missions), and the local leaderboard entry. Skate and angel: ui/angel-card.mjs.
 import { $, isMobile } from "../app/dom.mjs";
 import { readLocalRecords, scope, session } from "../app/session.mjs";
+import { STRINGS } from "../i18n/strings.de.mjs";
+import { actionEntry } from "../input/actions.mjs";
+import { actionKeyLabel } from "../input/bindings.mjs";
 import { writeTotalRecord } from "../meta/records.mjs";
+import { CHALLENGES } from "../progress.mjs";
+import { bestCombo } from "./best-combo.mjs";
 import { t } from "./i18n.mjs";
 import { renderRecords } from "./menus.mjs";
 
@@ -14,37 +21,70 @@ export function qualifiesForBoard(score) {
   return records.length < BOARD_SIZE || score > records.at(-1).score;
 }
 
-export function renderResult({ result, run, isBest }) {
+function gapText(score, best) {
+  if (best <= 0) return t("result.bestFirst");
+  if (score === best) return t("result.bestEqual");
+  if (score > best) return t("result.bestAbove", { gap: score - best });
+  return t("result.bestBelow", { gap: best - score, best });
+}
+
+const keyFor = (action) =>
+  isMobile ? actionEntry(action).symbol : actionKeyLabel(action);
+
+// The fall as one sentence with a tip; unknown causes keep the simulation's text.
+function deathText(reason) {
+  const cause = Object.keys(STRINGS.death).find(
+    (key) => STRINGS.death[key] === reason,
+  );
+  if (!cause) return reason;
+  return t(`deathTips.${cause}`, {
+    push: keyFor("push"),
+    brake: keyFor("brake"),
+  });
+}
+
+function renderCombo() {
+  const best = bestCombo();
+  $("final-combo").textContent = best
+    ? t("result.comboValue", { points: best.points, links: best.links })
+    : t("result.comboNone");
+  $("final-line").textContent = best
+    ? best.labels.join(t("result.comboJoin"))
+    : "";
+}
+
+function missionRow(challenge, stats) {
+  const count = Math.min(challenge.target, stats[challenge.stat] || 0);
+  const done = session.progress.unlocked.includes(challenge.id);
+  const row = document.createElement("li");
+  row.classList.toggle("done", done);
+  row.style.setProperty("--share", String(count / challenge.target));
+  const name = document.createElement("span");
+  name.textContent = challenge.label;
+  const value = document.createElement("b");
+  value.textContent = done
+    ? t("result.missionDone")
+    : t("result.missionValue", { count, target: challenge.target });
+  row.append(name, value);
+  return row;
+}
+
+export function renderResult({ result, run, best }) {
   $("final-score").textContent = result.score;
-  $("final-distance").textContent = t("result.distanceValue", {
-    distance: result.distance,
-  });
-  $("final-combo").textContent = t("result.comboValue", {
-    combo: result.combo,
-  });
-  $("end-title").textContent = isBest
-    ? t("result.titleBest")
-    : t("result.titleNice");
-  $("end-reason").textContent = run.deathReason;
-  // The retry button can sit below the fold at 844×390; the restart hint is on top of the card.
+  $("final-gap").textContent = gapText(result.score, best);
+  $("end-title").textContent =
+    result.score > best ? t("result.titleBest") : t("result.titleNice");
+  $("end-reason").textContent = deathText(run.deathReason);
   $("end-eyebrow").textContent = t(
     isMobile ? "result.restartTouch" : "result.restartKeys",
   );
+  renderCombo();
+  $("final-missions").replaceChildren(
+    ...CHALLENGES.map((challenge) => missionRow(challenge, run.stats)),
+  );
 }
 
-export function renderRunReport(
-  run,
-  { unlockedNew, ghostSaved, progressSaved },
-) {
-  const report = t("result.report", {
-    line: run.bestLine,
-    rails: run.stats.rails,
-    perfect: run.stats.perfect,
-    specials: run.stats.specials,
-  });
-  $("run-report").textContent =
-    report +
-    (run.lostCombo ? t("result.reportLost", { lost: run.lostCombo }) : "");
+export function renderRunReport({ unlockedNew, ghostSaved, progressSaved }) {
   $("unlock-report").textContent =
     (unlockedNew ? t("result.unlocked") : "") +
     (ghostSaved ? t("result.ghostSaved") : "") +

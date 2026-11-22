@@ -51,7 +51,7 @@ const SEED_MIX = 0x5bd1e995;
 const FLAP = Object.freeze({ rise: 0.36, flight: 0.5, calm: 0.8 });
 const BLINK = 0.1;
 // Skate panels that make no sense over the angel sky.
-const SKATE_PANELS = Object.freeze(["hud", "run-strip", "level-progress", "coach", "level-banner"]);
+const SKATE_PANELS = Object.freeze(["hud", "rider-tags"]);
 const START = Object.freeze({ glide: 0.45, climbSpeed: 6 });
 
 export const flight = {
@@ -146,7 +146,6 @@ function switchToAngel() {
   });
   flight.switched = true;
   for (const id of SKATE_PANELS) $(id).hidden = true;
-  $("quality").textContent = "";
 }
 
 function updateTransition() {

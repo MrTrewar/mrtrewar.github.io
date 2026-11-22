@@ -27,7 +27,6 @@ export const session = {
   kick: 0,
   hitStop: 0,
   crashAt: null,
-  trickUntil: 0,
   lastHud: 0,
   levelBannerUntil: 0,
   lastBlastSound: 0,

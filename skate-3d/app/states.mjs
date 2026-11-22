@@ -261,8 +261,8 @@ function onCrash() {
   session.crashAt = session.visualTime;
   session.kick = settings.reducedMotion ? 0 : 0.3;
   view.effects.crash(run.y, 0);
-  // Phase 5: in the jungle every fall ends in the river.
-  if (view.world.index === 0) view.effects.splashWater(0);
+  // Phase 5: every fall ends on the ground of the world (river, wet street, sand).
+  view.effects.splashGround(view.world.index, 0);
   session.lastBlastSound = 1;
   audio.hit("crash");
   buzz("crash");

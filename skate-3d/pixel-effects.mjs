@@ -12,7 +12,7 @@ import {
 import { ParticlePool } from "./render/particle-pool.mjs";
 import { RailEndMarker } from "./render/rail-end-marker.mjs";
 import { RideParticles } from "./render/ride-particles.mjs";
-import { WaterSplash } from "./render/water-splash.mjs";
+import { GroundSplash } from "./render/ground-splash.mjs";
 
 export { CRASH_DURATION, explosionFrame } from "./crash-sequence.mjs";
 
@@ -74,7 +74,7 @@ export class PixelEffects {
     this.pool = new ParticlePool(overlay, POOL_SIZE);
     this.ride = new RideParticles(this.pool, reducedMotion);
     this.railEnd = new RailEndMarker(overlay, reducedMotion);
-    this.splash = new WaterSplash(this.pool);
+    this.splash = new GroundSplash(this.pool);
     const atlas = burstAtlas();
     // All bursts are built; with reduced motion only the first fires (switchable at runtime).
     this.bursts = crashSequence(false).map((spec) => {
@@ -208,9 +208,10 @@ export class PixelEffects {
     this.updateBursts();
   }
 
-  // The jungle's fall ends in the river (render/water-splash.mjs); call right after crash().
-  splashWater(z = 0) {
-    this.splash.start(z, this.reducedMotion);
+  // A fall ends on the ground of the world: river, wet street or sand (render/ground-splash.mjs);
+  // call right after crash().
+  splashGround(world = 0, z = 0) {
+    this.splash.start(z, this.reducedMotion, world);
   }
 
   updateBursts() {

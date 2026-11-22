@@ -28,14 +28,14 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 14854,
-  points: 13318,
-  distance: 1536832654,
-  y: 854737,
-  speed: 23200000,
+  score: 17262,
+  points: 15795,
+  distance: 1467752975,
+  y: 497125,
+  speed: 16000000,
   flow: 0,
   boost: 0,
-  offset: 3938396,
+  offset: -14194,
   links: 0,
   pending: 0,
   stance: 0,
@@ -47,9 +47,9 @@ const REFERENCE_RIDE_V5 = Object.freeze({
     bails: 3,
     rails: 3,
     specials: 0,
-    banks: 15,
-    airTime: 37283333,
-    grindTime: 5550000,
+    banks: 12,
+    airTime: 37316667,
+    grindTime: 5566667,
     longestGrind: 2183333,
     beats: 40,
     cassettes: 3,
@@ -61,7 +61,7 @@ test("the fixture is a valid input log for the capture seed", () => {
   assert.equal(fixture.seed, GOLDEN.seed);
   assert.equal(fixture.ticks, GOLDEN.ticks);
   assert.ok(isValidLog(fixture.log));
-  // Phase 5: longer platforms, fewer jumps in 90 s (141 log entries, before about 200).
+  // Phase 5: longer platforms, fewer jumps in 90 s (138 log entries, before about 200).
   assert.ok(fixture.log.length > 120);
 });
 

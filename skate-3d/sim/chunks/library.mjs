@@ -37,12 +37,12 @@ export const SHARED_CHUNKS = Object.freeze([
   chunk("push-rail-brake", "build", 2, ["push", "brake"], [
     "push", "rail", "brake", "rest",
   ]),
-  chunk("rail-between", "build", 3, ["push"], ["rail", "push", "rest"]),
-  chunk("fork-line", "build", 3, ["push"], ["push", "fork", "rest"], {
+  chunk("rail-between", "build", 3, ["push"], ["rail", "push", "push"]),
+  chunk("fork-line", "build", 3, ["push"], ["push", "fork", "push"], {
     tags: ["fork"],
   }),
-  chunk("precision-line", "build", 3, ["push"], ["push", "precision", "rest"]),
-  chunk("kicker-push", "build", 2, ["push"], ["kicker", "push", "rest"]),
+  chunk("precision-line", "build", 3, ["push"], ["push", "precision", "push"]),
+  chunk("kicker-push", "build", 2, ["push"], ["kicker", "push", "push"]),
   chunk("box-push", "build", 2, ["push"], [pushed("block"), "push", "rest"]),
   chunk("box-stones", "build", 3, ["push", "brake"], [
     pushed("block"), "brake2", "rest",

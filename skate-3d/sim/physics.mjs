@@ -26,17 +26,19 @@ export function baseTarget(time, distance) {
   return Math.min(stage, ramp);
 }
 
-// Expected base tempo at a course position, for the generator (run-in solved exactly).
-export function expectedBase(distance) {
-  const acceleration = (TEMPO.stageBase - TEMPO.rampFrom) / TEMPO.rampSeconds;
+// Expected base tempo at a course position, for the generator (run-in solved exactly). `scale` is
+// the assist factor of the run (sim/run.mjs tempoScale): every tempo and the run-in scale with it.
+export function expectedBase(distance, scale = 1) {
+  const acceleration =
+    ((TEMPO.stageBase - TEMPO.rampFrom) * scale) / TEMPO.rampSeconds;
+  const from = TEMPO.rampFrom * scale;
   const rampEnd =
-    TEMPO.rampFrom * TEMPO.rampSeconds +
+    from * TEMPO.rampSeconds +
     (acceleration * TEMPO.rampSeconds * TEMPO.rampSeconds) / 2;
-  if (distance >= rampEnd) return stageBase(stageAt(distance));
-  const speed = Math.sqrt(
-    TEMPO.rampFrom * TEMPO.rampFrom + 2 * acceleration * Math.max(0, distance),
-  );
-  return Math.min(stageBase(stageAt(distance)), speed);
+  const stage = stageBase(stageAt(distance)) * scale;
+  if (distance >= rampEnd) return stage;
+  const speed = Math.sqrt(from * from + 2 * acceleration * Math.max(0, distance));
+  return Math.min(stage, speed);
 }
 
 // Push factor with inertia on the ground: follows the keys over the full range.

@@ -65,7 +65,8 @@ const WIDTHS = Object.freeze({ rail: 0.18, log: 1.1, fork: 1.6, stone: 1.4 });
 
 export function startCourse(run) {
   run.section = 0;
-  run.upcoming = [];
+  // A scripted run (tutorial) lays its motifs in order and rests after the last one.
+  run.upcoming = run.script ? [...run.script] : [];
   const start = run.addSurface("platform", {
     at: COURSE.startAt,
     length: COURSE.startLength,
@@ -80,7 +81,8 @@ const spread = ([low, range], random) => low + range * random();
 
 function upcoming(run, end) {
   if (run.upcoming.length) return run.upcoming;
-  if (end < COURSE.warmupMeters)
+  if (run.script) run.upcoming.push("rest");
+  else if (end < COURSE.warmupMeters)
     run.upcoming.push(WARMUP[run.section % WARMUP.length]);
   else {
     const pool =
@@ -157,10 +159,13 @@ function addSection(run) {
   const motif = upcoming(run, end).shift();
   const following = upcoming(run, end)[0];
   const cue = following === "push" ? "push" : undefined;
-  const cruise = expectedBase(end);
+  const cruise = expectedBase(end, run.tempoScale);
   const middle = cruise * TEMPO.flowFactors[1];
   const top =
-    stageBase(stageAt(end)) * TEMPO.flowFactors.at(-1) * (1 + BOOST.max);
+    stageBase(stageAt(end)) *
+    run.tempoScale *
+    TEMPO.flowFactors.at(-1) *
+    (1 + BOOST.max);
   const groundY = previous.y;
   const y = nextHeight(run, groundY);
   run.section += 1;
@@ -212,12 +217,21 @@ function addSection(run) {
 }
 
 // Extends the course ahead of the rider and forgets what lies far behind.
+// Surfaces of a scripted run carry the index of their motif in the script (`step`).
+function addScriptedSection(run) {
+  const serial = run.serial;
+  const step = run.section;
+  addSection(run);
+  for (const entity of run.entities) if (entity.id > serial) entity.step = step;
+}
+
 export function extendCourse(run) {
   while (
     run.lastRoute.at + run.lastRoute.length / 2 <
     run.distance + COURSE.aheadMeters
   )
-    addSection(run);
+    if (run.script) addScriptedSection(run);
+    else addSection(run);
   run.entities = run.entities.filter(
     (entity) =>
       entity.at + entity.length / 2 > run.distance - COURSE.behindMeters,

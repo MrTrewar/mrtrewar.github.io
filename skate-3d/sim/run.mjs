@@ -28,14 +28,19 @@ import { newAir, updateTricks } from "./tricks.mjs";
 
 const LONG_AGO = 1e9;
 
+// options.script: fixed motif order instead of the random cycles (tutorial "Erste Line", spec 10).
+// options.tempoScale: assist mode (spec 10: tempo 80 %); the course scales with it, so every window
+// keeps its length in seconds. Both default to the normal run.
 export class Run {
-  constructor(seed = 1, onEvent = () => {}) {
+  constructor(seed = 1, onEvent = () => {}, options = {}) {
     this.seed = seed >>> 0 || 1;
     this.initialSeed = this.seed;
     this.onEvent = onEvent;
+    this.script = options.script ? [...options.script] : null;
+    this.tempoScale = options.tempoScale ?? 1;
     this.ticks = 0;
     this.time = this.distance = this.y = this.vy = 0;
-    this.base = TEMPO.rampFrom;
+    this.base = TEMPO.rampFrom * this.tempoScale;
     this.flowFactor = TEMPO.flowFactors[0];
     this.push = this.launchBail = this.launchPush = 1;
     // Rider ahead (+) or behind (−) his resting point in the frame, world units (sim/frame.mjs).

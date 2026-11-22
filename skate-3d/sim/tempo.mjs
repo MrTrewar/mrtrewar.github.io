@@ -29,8 +29,8 @@ export function tempoBase(run) {
 export function updateTempo(run, dt) {
   run.base = approach(
     run.base,
-    baseTarget(run.time, run.distance),
-    TEMPO.baseRate * dt,
+    baseTarget(run.time, run.distance) * run.tempoScale,
+    TEMPO.baseRate * run.tempoScale * dt,
   );
   run.flowFactor = approach(
     run.flowFactor,

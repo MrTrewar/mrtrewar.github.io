@@ -1,20 +1,41 @@
-import { PHYSICS, FIXED_STEP } from '../simulation.mjs';
+// QA only: plans the take-off from the visible geometry for ride-v5 (no push or brake input).
+// Works on a Run and on inspectGame() data (surfaces instead of entities).
+import { FIXED_STEP } from "../sim/constants.mjs";
+import { airtime } from "../sim/physics.mjs";
 
-// QA only: plan takeoff from visible geometry, without using authored motif labels.
-export function planJump(run, wild = true) {
+const nearEdge = (surface) => surface.at - surface.length / 2;
+const farEdge = (surface) => surface.at + surface.length / 2;
+
+export function nextTarget(run, wild = true) {
   const surfaces = run.entities || run.surfaces;
-  const support = surfaces.find(e => e.id === run.support);
+  const support = surfaces.find((surface) => surface.id === run.support);
   if (!support) return null;
-  const end = support.at + support.length / 2;
-  const next = surfaces.filter(e => !e.optional && e.at - e.length / 2 >= end - .01).sort((a,b) => a.at - b.at)[0];
+  const end = farEdge(support);
+  const next = surfaces
+    .filter((surface) => !surface.optional && nearEdge(surface) >= end - 0.01)
+    .sort((a, b) => a.at - b.at)[0];
   if (!next) return null;
-  const target = (wild && surfaces.find(e => e.optional && Math.abs(e.at + e.length / 2 - next.at - next.length / 2) < .01)) || next;
-  const v = PHYSICS.jumpVelocity - PHYSICS.gravity * FIXED_STEP / 2;
-  const discriminant = v * v - 2 * PHYSICS.gravity * (target.y - run.y);
-  if (discriminant < 0) return null;
-  const airtime = (v + Math.sqrt(discriminant)) / PHYSICS.gravity;
-  const accelerating = Math.min(airtime, Math.max(0, (PHYSICS.maxSpeed - run.speed) / PHYSICS.acceleration));
-  const travel = run.speed * accelerating + .5 * PHYSICS.acceleration * accelerating ** 2 + PHYSICS.maxSpeed * (airtime - accelerating);
-  const aim = target.at - target.length / 2 + Math.min(target.length * .25, run.speed * (target.optional ? .025 : .1));
-  return { jump: run.distance + run.x + travel >= aim, target, airtime, aim };
+  const upper =
+    wild &&
+    surfaces.find(
+      (surface) =>
+        surface.optional && Math.abs(farEdge(surface) - farEdge(next)) < 0.01,
+    );
+  return { support, target: upper || next };
+}
+
+// Jump when the arc lands at the aim point, at the latest just before the edge.
+export function planJump(run, wild = true) {
+  const plan = nextTarget(run, wild);
+  if (!plan) return null;
+  const { support, target } = plan;
+  const flight = airtime(target.y - run.y);
+  if (flight === null) return null;
+  const travel = run.speed * flight;
+  const aim = target.optional
+    ? nearEdge(target) + Math.min(target.length * 0.2, run.speed * 0.2)
+    : Math.min(target.at, nearEdge(target) + run.speed * 0.45);
+  const lastChance = farEdge(support) - run.speed * FIXED_STEP * 2;
+  const jump = run.distance + travel >= aim || run.distance >= lastChance;
+  return { jump, target, airtime: flight, aim };
 }

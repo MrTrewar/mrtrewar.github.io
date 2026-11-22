@@ -1,46 +1,53 @@
-// Guards the ride-v4 rules while phase 1 rebuilds the rendering: a fixed seed and a scripted bot
-// must reach exactly the state recorded at commit 76c9a0c (before phase 1). Phase 3 replaces
-// the rules on purpose and records a new reference with the ride-v5 replay tests.
+// Guards the ride-v5 rules: a fixed seed and a fixed input log (tools/fixtures/ride-v5-golden.json,
+// 90 s of jumps, pushes, flips, grabs and spins with perfect, clean, sketchy and bail landings,
+// grinds, one SPECIAL and the first stage goal) must reach exactly the state recorded when the
+// rules were set in phase 3. Until phase 3 this test pinned the ride-v4 state of commit 76c9a0c;
+// phase 3 changed the rules on purpose, so the reference is now a replay of the input log.
+// Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { FIXED_STEP, Run } from "../simulation.mjs";
-import { planJump } from "./course-driver.mjs";
+import { isValidLog, playReplay, stateDigest } from "../sim/replay.mjs";
+import { GOLDEN } from "./replay-bot.mjs";
 
-// Run seed of the phase-0 captures (Math.random seed 7 at 76c9a0c).
-const CAPTURE_SEED = 3892833116;
-const TICKS = 60 * 45;
+const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 
-function rideScripted(seed, ticks) {
-  const run = new Run(seed);
-  let checksum = 0;
-  for (let tick = 0; tick < ticks && !run.dead; tick++) {
-    if (planJump(run, true)?.jump) run.jump();
-    run.steer(-run.x > 0.13 ? 1 : -run.x < -0.13 ? -1 : 0);
-    run.tick(FIXED_STEP);
-    if (tick % 30 === 0)
-      checksum = (checksum * 31 + Math.round((run.score + run.y * 97 + run.x * 13) * 1000)) % 2147483647;
-  }
-  return {
-    ticks: Math.round(run.time / FIXED_STEP),
-    dead: run.dead,
-    score: run.score,
-    distance: Number(run.distance.toFixed(6)),
-    stats: { ...run.stats },
-    checksum,
-  };
-}
-
-const REFERENCE_76C9A0C = Object.freeze({
-  ticks: 2700,
+const REFERENCE_RIDE_V5 = Object.freeze({
+  ticks: 5400,
   dead: false,
-  score: 20598,
-  distance: 1368.145833,
-  stats: { lands: 23, perfect: 0, rails: 9, risky: 13, transfers: 1, banks: 8 },
-  checksum: 655255206,
+  score: 42396,
+  points: 41389,
+  distance: 1007486153,
+  y: 755091,
+  speed: 10918000,
+  flow: 29875000,
+  links: 2,
+  pending: 1594,
+  stance: 0,
+  stats: {
+    lands: 33,
+    perfect: 7,
+    clean: 18,
+    sketchy: 4,
+    bails: 4,
+    rails: 15,
+    specials: 1,
+    banks: 8,
+    airTime: 45950000,
+    grindTime: 25966667,
+    longestGrind: 2766667,
+  },
 });
 
-test("same seed and inputs give the state of commit 76c9a0c", () => {
-  assert.deepEqual(rideScripted(CAPTURE_SEED, TICKS), REFERENCE_76C9A0C);
+test("the fixture is a valid input log for the capture seed", () => {
+  assert.equal(fixture.seed, GOLDEN.seed);
+  assert.equal(fixture.ticks, GOLDEN.ticks);
+  assert.ok(isValidLog(fixture.log));
+  assert.ok(fixture.log.length > 150);
 });
 
+test("same seed and input log give the recorded ride-v5 state", () => {
+  const run = playReplay(fixture.seed, fixture.log, fixture.ticks);
+  assert.deepEqual(stateDigest(run), REFERENCE_RIDE_V5);
+});

@@ -1,212 +1,126 @@
-// Q2 jump timing windows and Q3 preview time (how early the target is on screen).
+// Jump windows per flow stage without push or brake, and how early the next target is in view
+// (spec 4.2 guarantees, section 11 "kleinstes Sprungfenster" and "Nahkante im Bild").
 import {
-  Run,
   FIXED_STEP,
   MS_PER_TICK,
-  SPEED_BANDS,
-  TOP_BAND,
-  bandOf,
+  RIDER_ANCHOR,
+  Run,
+  VIEW_WIDTHS,
+  cloneRun,
   farEdge,
+  forceFlow,
   nearEdge,
   nextRequired,
-  planJump,
-  recentre,
-  REFERENCE_SCREENS,
-  VIEW_WIDTHS,
-  chooseGrid,
   supportOf,
-} from "./course.mjs";
-import { firstVisibleTick, jumpWindow } from "./jump-window.mjs";
-import {
-  dispersedSeeds,
-  formatSummary,
-  markdownTable,
-  percent,
-  quantile,
-} from "./stats.mjs";
+} from "./run-copy.mjs";
+import { planTakeoff } from "./plan.mjs";
+import { dispersedSeeds, formatSummary, markdownTable, quantile } from "./stats.mjs";
+import { TEMPO } from "../../sim/constants.mjs";
 
-const RIDER_UNITS = 1.92 * 1.65;
+const FLIGHT_TICKS = 200;
+const FLOW_NAMES = ["Cruise", "Flow", "Fire"];
 
-function windowRow(run, tick, surface, target) {
-  const window = jumpWindow(run, [0, -1, 1]);
-  const straight = window.filter((entry) => entry.ok[0]);
-  const any = window.filter(
-    (entry) => entry.ok[0] || entry.ok[-1] || entry.ok[1],
-  );
-  const row = {
-    speed: run.speed,
-    motif: target.motif,
-    straightMs: straight.length * MS_PER_TICK,
-    anyMs: any.length * MS_PER_TICK,
-    surfaceMs: window.length * MS_PER_TICK,
-  };
-  if (!straight.length) return row;
-  const ideal = straight[Math.floor(straight.length / 2)];
-  const latest = straight.at(-1);
-  const latestTick = tick + latest.offset;
-  row.idealBeforeEdge = farEdge(surface) - ideal.position;
-  row.latestBeforeEdge = farEdge(surface) - latest.position;
-  row.preview = Object.fromEntries(
-    Object.entries(VIEW_WIDTHS).map(([name, aspect]) => [
-      name,
-      {
-        near:
-          (latestTick -
-            firstVisibleTick(nearEdge(target), aspect, latestTick)) /
-          60,
-        far:
-          (latestTick - firstVisibleTick(farEdge(target), aspect, latestTick)) /
-          60,
-      },
-    ]),
-  );
-  return row;
-}
-
-export function collectWindows(seedCount, seconds) {
-  const rows = [];
-  for (const seed of dispersedSeeds(seedCount)) {
-    const run = new Run(seed);
-    let current = run.support;
-    let tick = 0;
-    while (!run.dead && run.time < seconds) {
-      if (planJump(run, false)?.jump) run.jump(false);
-      run.steer(recentre(run));
-      run.tick(FIXED_STEP);
-      tick++;
-      if (run.support === null || run.support === current) continue;
-      current = run.support;
-      const surface = supportOf(run);
-      const target = nextRequired(run, surface);
-      if (target) rows.push(windowRow(run, tick, surface, target));
+function landsForward(walker, support, stage) {
+  const probe = cloneRun(walker);
+  probe.setAction("jump", true);
+  for (let tick = 0; tick < FLIGHT_TICKS && !probe.dead; tick++) {
+    forceFlow(probe, stage);
+    probe.tick(FIXED_STEP);
+    if (tick === 0) probe.setAction("jump", false);
+    if (probe.support !== null && tick > 2) {
+      const surface = supportOf(probe);
+      return nearEdge(surface) >= farEdge(support) - 0.01;
     }
   }
-  return rows;
+  return false;
 }
 
-const defined = (rows, key) =>
-  rows.filter((row) => row[key] !== undefined).map((row) => row[key]);
-
-function bandTable(rows) {
-  return markdownTable(
-    [
-      "speed m/s",
-      "jumps",
-      "window no steering ms",
-      "window with best air steer ms",
-      "no straight window at all",
-      "ideal press: m before edge",
-      "latest press: m before edge",
-      "time on surface ms",
-    ],
-    SPEED_BANDS.map(({ label }) => {
-      const band = rows.filter((row) => bandOf(row.speed) === label);
-      return [
-        label,
-        band.length,
-        formatSummary(band.map((row) => row.straightMs)),
-        formatSummary(band.map((row) => row.anyMs)),
-        percent(band.filter((row) => !row.straightMs).length, band.length),
-        formatSummary(defined(band, "idealBeforeEdge"), 1),
-        formatSummary(defined(band, "latestBeforeEdge"), 1),
-        formatSummary(band.map((row) => row.surfaceMs)),
-      ];
-    }),
-  );
+// Longest run of press ticks (no push, no brake) that carries the rider to a forward surface.
+export function jumpWindowMs(run, stage) {
+  const support = supportOf(run);
+  const walker = cloneRun(run);
+  const scanFrom = farEdge(support) - walker.speed * 1.8;
+  let longest = 0;
+  let current = 0;
+  for (let tick = 0; tick < 600 && !walker.dead; tick++) {
+    const stillThere = walker.support === support.id || (walker.support === null && walker.coyote > 0);
+    if (!stillThere) break;
+    if (walker.distance >= scanFrom) {
+      current = landsForward(walker, support, stage) ? current + 1 : 0;
+      longest = Math.max(longest, current);
+    }
+    forceFlow(walker, stage);
+    walker.tick(FIXED_STEP);
+  }
+  return longest * MS_PER_TICK;
 }
 
-function motifTable(topRows) {
-  return markdownTable(
-    [
-      "target motif",
-      "jumps",
-      "window no steering ms",
-      "with best air steer ms",
-      "no straight window",
-    ],
-    [...new Set(topRows.map((row) => row.motif))].sort().map((motif) => {
-      const rows = topRows.filter((row) => row.motif === motif);
-      return [
-        motif,
-        rows.length,
-        formatSummary(rows.map((row) => row.straightMs)),
-        formatSummary(rows.map((row) => row.anyMs)),
-        percent(rows.filter((row) => !row.straightMs).length, rows.length),
-      ];
-    }),
-  );
+// Seconds before the take-off edge at which the near and the far edge of the target come into view.
+function preview(run, support, target, viewWidth) {
+  const ahead = (1 - RIDER_ANCHOR) * viewWidth;
+  const edge = farEdge(support);
+  return {
+    near: (ahead - (nearEdge(target) - edge)) / run.speed,
+    far: (ahead - (farEdge(target) - edge)) / run.speed,
+  };
 }
 
-function previewTable(rows) {
-  return markdownTable(
-    [
-      "speed m/s",
-      "near edge 16:10",
-      "far edge 16:10",
-      "near edge phone landscape",
-      "near edge phone portrait",
-    ],
-    SPEED_BANDS.map(({ label }) => {
-      const band = rows.filter(
-        (row) => bandOf(row.speed) === label && row.preview,
-      );
-      const pick = (aspect, edge) =>
-        formatSummary(
-          band.map((row) => row.preview[aspect][edge]),
-          2,
-        );
-      return [
-        label,
-        pick("desk", "near"),
-        pick("desk", "far"),
-        pick("land", "near"),
-        pick("phone", "near"),
-      ];
-    }),
-  );
+function measureRun(seed, stage, stages) {
+  const run = new Run(seed);
+  const jumps = [];
+  let measured = null;
+  while (!run.dead && run.distance < TEMPO.stageLength * stages) {
+    forceFlow(run, stage);
+    const support = supportOf(run);
+    if (support && measured !== support.id && run.landingTime > 0.05) {
+      measured = support.id;
+      const target = nextRequired(run, support);
+      if (target && support.motif !== "start")
+        jumps.push({
+          stage: run.stage,
+          window: jumpWindowMs(run, stage),
+          preview: Object.fromEntries(
+            Object.entries(VIEW_WIDTHS).map(([name, width]) => [name, preview(run, support, target, width)]),
+          ),
+        });
+    }
+    const plan = support ? planTakeoff(run) : null;
+    run.setAction("jump", Boolean(plan && run.distance >= plan.pressAt));
+    run.tick(FIXED_STEP);
+  }
+  return { jumps, died: run.dead };
 }
 
-function riderHeightTable() {
-  return markdownTable(
-    ["screen", "device pixels per game pixel", "view width", "rider height"],
-    Object.entries(REFERENCE_SCREENS).map(([name, screen]) => {
-      const grid = chooseGrid(screen);
-      const riderGamePixels = RIDER_UNITS * 16;
-      return [
-        `${name} ${screen.cssWidth}x${screen.cssHeight} @${screen.devicePixelRatio}x`,
-        grid.scale,
-        `${grid.unitsWide} u`,
-        `${riderGamePixels.toFixed(0)} game px = ${((riderGamePixels * grid.scale) / screen.devicePixelRatio).toFixed(0)} CSS px`,
-      ];
-    }),
-  );
-}
-
-export function measureWindows({ seeds = 60, seconds = 60 } = {}) {
-  const rows = collectWindows(seeds, seconds);
-  const top = rows.filter((row) => row.speed >= TOP_BAND.low);
-  const topPreview = top
-    .filter((row) => row.preview)
-    .map((row) => row.preview.desk.near);
-  const markdown = [
-    `### Q2 jump-press windows (bot on lower route, ${rows.length} jumps)`,
-    bandTable(rows),
-    `\n### Q2 by target motif at top speed band ${TOP_BAND.label}`,
-    motifTable(top),
-    "\n### Q3 preview: seconds between the landing surface entering the screen and the LATEST viable press (median, p10-p90)",
-    previewTable(rows),
-    `\n### Q3 rider height on screen (fixed zoom), model 1.92 x scale 1.65 = ${RIDER_UNITS.toFixed(2)} units`,
-    riderHeightTable(),
-  ].join("\n");
-  const straightWindows = rows.map((row) => row.straightMs);
+export function measureWindows({ seeds, stages = 6 }) {
+  const byStage = [0, 1, 2].map((stage) => {
+    const runs = dispersedSeeds(seeds).map((seed) => measureRun(seed, stage, stages));
+    return { stage, jumps: runs.flatMap((result) => result.jumps), deaths: runs.filter((result) => result.died).length };
+  });
+  const windows = byStage.flatMap((entry) => entry.jumps.map((jump) => jump.window));
+  const top = byStage[2].jumps.filter((jump) => jump.stage === stages - 1);
+  const screens = Object.keys(VIEW_WIDTHS);
+  const nearP10 = Object.fromEntries(screens.map((name) => [name, quantile(top.map((jump) => jump.preview[name].near), 0.1)]));
+  const farP10 = Object.fromEntries(screens.map((name) => [name, quantile(top.map((jump) => jump.preview[name].far), 0.1)]));
+  const rows = byStage.map((entry) => [
+    FLOW_NAMES[entry.stage],
+    entry.jumps.length,
+    formatSummary(entry.jumps.map((jump) => jump.window)),
+    Math.round(Math.min(...entry.jumps.map((jump) => jump.window))),
+    entry.deaths,
+  ]);
+  const previewRows = screens.map((name) => [name, VIEW_WIDTHS[name].toFixed(1), nearP10[name].toFixed(2), farP10[name].toFixed(2)]);
   return {
     id: "windows",
-    markdown,
     metrics: {
-      minJumpWindowMs: Math.min(...straightWindows),
-      jumpWindowP10Ms: quantile(straightWindows, 0.1),
-      previewNearTopP10: quantile(topPreview, 0.1),
-      previewNearTopP50: quantile(topPreview, 0.5),
+      minJumpWindowMs: Math.min(...windows),
+      previewNearTopP10: Math.min(...Object.values(nearP10)),
+      previewFarTopP10: Math.min(...Object.values(farP10)),
     },
+    markdown: [
+      `### Sprungfenster ohne Pushen oder Bremsen (${seeds} Seeds, ${stages} Etappen)`,
+      markdownTable(["Flow-Stufe", "Sprünge", "Fenster ms Median (p10-p90)", "Kleinstes ms", "Stürze des Bots"], rows),
+      `### Vorschau bei Fire in Etappe ${stages} (p10, Sekunden vor der Absprungkante)`,
+      markdownTable(["Bildschirm", "Sichtbreite", "Nahkante", "Fernkante"], previewRows),
+    ].join("\n\n"),
   };
 }

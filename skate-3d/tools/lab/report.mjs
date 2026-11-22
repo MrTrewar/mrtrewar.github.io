@@ -1,11 +1,9 @@
 // Balancing lab: measures the current rules and compares them with the goals of spec section 11.
-// node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks,rhythm,economy] [--out datei.md]
+// node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks] [--out datei.md]
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
-import { RULESET } from "../../simulation.mjs";
-import { measureEconomy } from "./measure-economy.mjs";
-import { measureRhythm } from "./measure-rhythm.mjs";
+import { RULESET } from "../../sim/constants.mjs";
 import { measureSurvival } from "./measure-survival.mjs";
 import { measureTricks } from "./measure-tricks.mjs";
 import { measureWindows } from "./measure-windows.mjs";
@@ -17,27 +15,21 @@ import {
   formatMetric,
 } from "./targets.mjs";
 
-// Seed counts as used for the evidence of 2026-11-14; --quick is for smoke tests only.
+// Seed counts of the ride-v5 evidence (spec 4.2: 200 seeds, six stages); --quick for smoke tests.
 const MEASUREMENTS = Object.freeze({
   windows: {
     run: measureWindows,
-    full: { seeds: 60, seconds: 60 },
-    quick: { seeds: 4, seconds: 30 },
+    full: { seeds: 200, stages: 6 },
+    quick: { seeds: 3, stages: 6 },
   },
-  survival: { run: measureSurvival, full: { seeds: 80 }, quick: { seeds: 4 } },
+  survival: {
+    run: measureSurvival,
+    full: { seeds: 200 },
+    quick: { seeds: 10 },
+  },
   tricks: {
     run: measureTricks,
-    full: { seeds: 300, seconds: 120 },
-    quick: { seeds: 6, seconds: 40 },
-  },
-  rhythm: {
-    run: measureRhythm,
-    full: { seeds: 300, seconds: 60 },
-    quick: { seeds: 6, seconds: 30 },
-  },
-  economy: {
-    run: measureEconomy,
-    full: { seeds: 300, seconds: 120 },
+    full: { seeds: 100, seconds: 300 },
     quick: { seeds: 4, seconds: 60 },
   },
 });

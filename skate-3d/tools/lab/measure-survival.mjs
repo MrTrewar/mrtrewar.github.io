@@ -1,148 +1,55 @@
-// Q4 human-like survival: the bot presses at the ideal tick plus Gaussian timing noise.
-import {
-  Run,
-  FIXED_STEP,
-  MS_PER_TICK,
-  cloneRun,
-  nextRequired,
-  recentre,
-  supportOf,
-} from "./course.mjs";
-import { jumpWindow } from "./jump-window.mjs";
-import {
-  countBy,
-  dispersedSeeds,
-  formatSummary,
-  gaussianSource,
-  markdownTable,
-  percent,
-  quantile,
-  shareList,
-} from "./stats.mjs";
+// Survival of a bot that aims at the middle of every take-off interval with a Gaussian timing
+// error (σ in ms), taps a flip in every flight and never pushes (section 11 "Überleben").
+import { TEMPO } from "../../sim/constants.mjs";
+import { FIXED_STEP, Run, supportOf } from "./run-copy.mjs";
+import { planTakeoff } from "./plan.mjs";
+import { dispersedSeeds, gaussianSource, markdownTable, quantile } from "./stats.mjs";
 
-export const SIGMAS_MS = Object.freeze([40, 80, 120, 160]);
-const CAP_SECONDS = 90;
-const AIR_CORRECTION_TICKS = 15;
+export const SIGMAS = Object.freeze([80, 120, 160]);
+const FLIP_TICK = 3;
 
-// Steer axis (0, -1, 1 in that order) that still lands somewhere, or 0.
-function correctingAxis(run) {
-  for (const candidate of [0, -1, 1]) {
-    const probe = cloneRun(run);
-    for (let tick = 0; tick < 200 && !probe.dead; tick++) {
-      probe.steer(candidate);
-      probe.tick(FIXED_STEP);
-      if (probe.support !== null) return candidate;
-    }
-  }
-  return 0;
-}
-
-function plannedPressTick(run, tick, ground, noise, sigmaMs) {
-  const offsets = jumpWindow(run, [0], ground, 2)
-    .filter((entry) => entry.ok[0])
-    .map((entry) => entry.offset);
-  const ideal = offsets.length ? offsets[Math.floor(offsets.length / 2)] : 0;
-  return (
-    tick + Math.max(0, Math.round(ideal + (noise() * sigmaMs) / MS_PER_TICK))
-  );
-}
-
-export function humanRun(seed, sigmaMs, airCorrection) {
-  const noise = gaussianSource((seed ^ 0x51ed27) >>> 0);
+export function survive(seed, sigmaMs, limitSeconds) {
   const run = new Run(seed);
-  const ground = airCorrection ? recentre : () => 0;
-  let current = null;
-  let plannedTick = null;
-  let tick = 0;
-  let jumpedAt = null;
-  let airAxis = 0;
-  let lastSurface = supportOf(run);
-  while (!run.dead && run.time < CAP_SECONDS) {
-    if (run.support !== null && run.support !== current) {
-      current = run.support;
-      lastSurface = supportOf(run);
-      jumpedAt = null;
-      airAxis = 0;
-      plannedTick = plannedPressTick(run, tick, ground, noise, sigmaMs);
+  const noise = gaussianSource(seed ^ (sigmaMs * 7919));
+  let planned = null;
+  let airTicks = 0;
+  while (!run.dead && run.time < limitSeconds) {
+    const support = supportOf(run);
+    if (support && planned?.support !== support.id) {
+      const plan = planTakeoff(run, false, (noise() * sigmaMs) / 1000);
+      planned = { support: support.id, pressAt: plan?.pressAt ?? Infinity };
     }
-    if (plannedTick !== null && tick >= plannedTick) {
-      run.jump(false);
-      plannedTick = null;
-      jumpedAt = tick;
-    }
-    const correcting =
-      airCorrection &&
-      run.support === null &&
-      jumpedAt !== null &&
-      tick === jumpedAt + AIR_CORRECTION_TICKS;
-    if (correcting) airAxis = correctingAxis(run);
-    run.steer(run.support !== null && !correcting ? ground(run) : airAxis);
+    const onGround = run.support !== null || run.coyote > 0;
+    run.setAction("jump", onGround && planned !== null && run.distance >= planned.pressAt);
+    airTicks = run.support === null ? airTicks + 1 : 0;
+    run.setAction("flip", run.didJump && airTicks === FLIP_TICK);
     run.tick(FIXED_STEP);
-    tick++;
   }
-  const killer =
-    run.dead && lastSurface
-      ? nextRequired(run, lastSurface)?.motif || "unknown"
-      : "";
-  return {
-    survived: run.time,
-    dead: run.dead,
-    speed: run.speed,
-    killer,
-    score: run.score,
-  };
+  return { seconds: run.time, metres: run.distance, dead: run.dead };
 }
 
-export function measureSurvival({ seeds = 80 } = {}) {
-  const seedList = dispersedSeeds(seeds);
-  const rows = [];
-  const metrics = {};
-  for (const airCorrection of [false, true]) {
-    for (const sigma of SIGMAS_MS) {
-      const results = seedList.map((seed) =>
-        humanRun(seed, sigma, airCorrection),
-      );
-      const deaths = results.filter((result) => result.dead);
-      if (!airCorrection)
-        metrics[`survivalSigma${sigma}`] = quantile(
-          results.map((result) => result.survived),
-          0.5,
-        );
-      rows.push([
-        airCorrection ? "air correction after 250 ms" : "no steering",
-        sigma,
-        formatSummary(
-          results.map((result) => result.survived),
-          1,
-        ),
-        percent(results.length - deaths.length, results.length, 0),
-        deaths.length
-          ? formatSummary(
-              deaths.map((result) => result.speed),
-              1,
-            )
-          : "-",
-        formatSummary(results.map((result) => result.score)),
-        deaths.length
-          ? shareList(countBy(deaths, (result) => result.killer))
-          : "",
-      ]);
-    }
-  }
-  const markdown = [
-    `### Q4 human-like survival (cap ${CAP_SECONDS} s, ${seeds} seeds)`,
-    markdownTable(
-      [
-        "bot",
-        "timing sigma ms",
-        "survival s",
-        `reached ${CAP_SECONDS} s`,
-        "speed at death m/s",
-        "score",
-        "killed while aiming at",
-      ],
-      rows,
-    ),
-  ].join("\n");
-  return { id: "survival", markdown, metrics };
+export function measureSurvival({ seeds, limitSeconds = 300 }) {
+  const results = SIGMAS.map((sigma) => {
+    const runs = dispersedSeeds(seeds).map((seed) => survive(seed, sigma, limitSeconds));
+    const times = runs.map((run) => run.seconds);
+    const firstStage = runs.filter((run) => run.metres >= TEMPO.stageLength).length / runs.length;
+    return { sigma, median: quantile(times, 0.5), p10: quantile(times, 0.1), p90: quantile(times, 0.9), firstStage };
+  });
+  const bySigma = Object.fromEntries(results.map((result) => [result.sigma, result]));
+  return {
+    id: "survival",
+    metrics: {
+      survivalSigma80: bySigma[80].median,
+      survivalSigma120: bySigma[120].median,
+      survivalSigma160: bySigma[160].median,
+      firstStageSigma120: bySigma[120].firstStage,
+    },
+    markdown: [
+      `### Überleben (${seeds} Seeds, höchstens ${limitSeconds} s, Flip in jedem Flug, kein Push)`,
+      markdownTable(
+        ["σ", "Median s", "p10 s", "p90 s", "Erste Etappe geschafft"],
+        results.map((result) => [`${result.sigma} ms`, result.median.toFixed(1), result.p10.toFixed(1), result.p90.toFixed(1), `${Math.round(result.firstStage * 100)} %`]),
+      ),
+    ].join("\n\n"),
+  };
 }

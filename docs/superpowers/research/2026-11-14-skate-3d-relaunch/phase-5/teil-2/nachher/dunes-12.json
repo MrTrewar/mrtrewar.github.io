@@ -1,0 +1,119 @@
+[
+ {
+  "size": "desk",
+  "taken": [
+   "desk-dunes-start.png",
+   "desk-dunes-flight.png",
+   "desk-dunes-post.png",
+   "desk-dunes-kicker.png",
+   "desk-dunes-beats.png",
+   "desk-dunes-signature.png",
+   "desk-dunes-slope.png",
+   "desk-dunes-push.png",
+   "desk-dunes-cassette.png",
+   "desk-dunes-gate.png",
+   "desk-dunes-gate-dissolve.png",
+   "desk-dunes-brake.png",
+   "desk-dunes-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "crumble",
+   "crumble-shake",
+   "spring",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4713,
+   "state": "crashing",
+   "environment": {
+    "id": "egypt",
+    "visibleWorlds": 1,
+    "pyramids": 9,
+    "obelisks": 2,
+    "sphinxes": 1,
+    "plumes": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "land",
+  "taken": [
+   "land-dunes-start.png",
+   "land-dunes-flight.png",
+   "land-dunes-post.png",
+   "land-dunes-kicker.png",
+   "land-dunes-beats.png",
+   "land-dunes-signature.png",
+   "land-dunes-slope.png",
+   "land-dunes-push.png",
+   "land-dunes-cassette.png",
+   "land-dunes-gate.png",
+   "land-dunes-gate-dissolve.png",
+   "land-dunes-brake.png",
+   "land-dunes-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "crumble",
+   "crumble-shake",
+   "spring",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4713,
+   "state": "crashing",
+   "environment": {
+    "id": "egypt",
+    "visibleWorlds": 1,
+    "pyramids": 9,
+    "obelisks": 2,
+    "sphinxes": 1,
+    "plumes": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "taken": [
+   "phone-dunes-start.png",
+   "phone-dunes-flight.png",
+   "phone-dunes-post.png",
+   "phone-dunes-kicker.png",
+   "phone-dunes-beats.png",
+   "phone-dunes-signature.png",
+   "phone-dunes-slope.png",
+   "phone-dunes-push.png",
+   "phone-dunes-cassette.png",
+   "phone-dunes-gate.png",
+   "phone-dunes-gate-dissolve.png",
+   "phone-dunes-brake.png",
+   "phone-dunes-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "crumble",
+   "crumble-shake",
+   "spring",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4713,
+   "state": "crashing",
+   "environment": {
+    "id": "egypt",
+    "visibleWorlds": 1,
+    "pyramids": 9,
+    "obelisks": 2,
+    "sphinxes": 1,
+    "plumes": true
+   }
+  },
+  "errors": []
+ }
+]

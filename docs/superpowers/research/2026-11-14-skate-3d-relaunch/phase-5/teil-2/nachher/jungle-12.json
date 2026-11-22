@@ -1,0 +1,113 @@
+[
+ {
+  "size": "desk",
+  "taken": [
+   "desk-jungle-start.png",
+   "desk-jungle-flight.png",
+   "desk-jungle-post.png",
+   "desk-jungle-kicker.png",
+   "desk-jungle-beats.png",
+   "desk-jungle-push.png",
+   "desk-jungle-cassette.png",
+   "desk-jungle-signature.png",
+   "desk-jungle-crumble.png",
+   "desk-jungle-crumble-shake.png",
+   "desk-jungle-gate.png",
+   "desk-jungle-gate-dissolve.png",
+   "desk-jungle-spring.png",
+   "desk-jungle-brake.png",
+   "desk-jungle-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "slope",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "jungle",
+    "visibleWorlds": 1,
+    "ruins": true,
+    "river": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "land",
+  "taken": [
+   "land-jungle-start.png",
+   "land-jungle-flight.png",
+   "land-jungle-post.png",
+   "land-jungle-kicker.png",
+   "land-jungle-beats.png",
+   "land-jungle-push.png",
+   "land-jungle-cassette.png",
+   "land-jungle-signature.png",
+   "land-jungle-crumble.png",
+   "land-jungle-crumble-shake.png",
+   "land-jungle-gate.png",
+   "land-jungle-gate-dissolve.png",
+   "land-jungle-spring.png",
+   "land-jungle-brake.png",
+   "land-jungle-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "slope",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "jungle",
+    "visibleWorlds": 1,
+    "ruins": true,
+    "river": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "taken": [
+   "phone-jungle-start.png",
+   "phone-jungle-flight.png",
+   "phone-jungle-post.png",
+   "phone-jungle-kicker.png",
+   "phone-jungle-beats.png",
+   "phone-jungle-push.png",
+   "phone-jungle-cassette.png",
+   "phone-jungle-signature.png",
+   "phone-jungle-crumble.png",
+   "phone-jungle-crumble-shake.png",
+   "phone-jungle-gate.png",
+   "phone-jungle-gate-dissolve.png",
+   "phone-jungle-spring.png",
+   "phone-jungle-brake.png",
+   "phone-jungle-crash.png"
+  ],
+  "missing": [
+   "grind",
+   "slope",
+   "mover",
+   "block"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "jungle",
+    "visibleWorlds": 1,
+    "ruins": true,
+    "river": true
+   }
+  },
+  "errors": []
+ }
+]

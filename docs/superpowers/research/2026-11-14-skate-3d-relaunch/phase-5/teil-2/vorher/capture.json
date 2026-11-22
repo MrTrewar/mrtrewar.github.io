@@ -1,0 +1,177 @@
+{
+  "seed": 7,
+  "runSeed": "3892833116",
+  "scale": 1,
+  "query": "",
+  "entryPath": "./app/main.mjs",
+  "sessions": [
+    {
+      "size": "desk",
+      "world": "city",
+      "files": [
+        {
+          "file": "desk-city-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "desk-city-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt city: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    },
+    {
+      "size": "land",
+      "world": "city",
+      "files": [
+        {
+          "file": "land-city-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "land-city-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt city: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    },
+    {
+      "size": "phone",
+      "world": "city",
+      "files": [
+        {
+          "file": "phone-city-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "phone-city-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt city: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    },
+    {
+      "size": "desk",
+      "world": "egypt",
+      "files": [
+        {
+          "file": "desk-egypt-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "desk-egypt-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt egypt: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    },
+    {
+      "size": "land",
+      "world": "egypt",
+      "files": [
+        {
+          "file": "land-egypt-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "land-egypt-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt egypt: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    },
+    {
+      "size": "phone",
+      "world": "egypt",
+      "files": [
+        {
+          "file": "phone-egypt-start.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        },
+        {
+          "file": "phone-egypt-crash.png",
+          "time": 16.43333333333368,
+          "score": 2494,
+          "runSeed": 3892833116,
+          "level": 0,
+          "state": "crashing"
+        }
+      ],
+      "notes": [
+        "Welt egypt: nicht erreicht ({\"reached\":false,\"frame\":947,\"state\":\"crashing\"})",
+        "air: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})",
+        "grind: nicht erreicht ({\"reached\":false,\"frame\":0,\"state\":\"crashing\"})"
+      ],
+      "errors": []
+    }
+  ]
+}

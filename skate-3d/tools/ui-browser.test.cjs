@@ -110,6 +110,26 @@ async function tutorialRuns(browser, errors, checks) {
   );
 }
 
+// Phase 5 (2026-11-22): the jump and push lessons get through from the cues alone with a reaction
+// of 0.1, 0.3 and 0.45 s (before: 0.15 to 0.25 s), without a fall.
+async function pushLessonReactions(browser, errors, checks) {
+  const results = [];
+  for (const reaction of [6, 18, 27]) {
+    // Own context: the first run of a fresh browser is the tutorial again.
+    const context = await browser.createBrowserContext();
+    const page = await open(context, DESK, errors, { seen: false });
+    await page.click("#start");
+    const played = await page.evaluate(cuePlayer, 60 * 60, null, reaction, 2);
+    const lesson = await page.evaluate(() => game.tutorial?.lesson);
+    assert.equal(played.restarts, 0, `reaction ${reaction} frames: ${JSON.stringify(played)}`);
+    assert.equal(lesson, 2, `reaction ${reaction} frames reached lesson ${lesson}`);
+    assert.ok(played.cues.includes("hop-push"), played.cues.join());
+    results.push(`${(reaction / 60).toFixed(2)} s: ${played.seconds} s`);
+    await context.close();
+  }
+  checks.push(`jump and push lessons from the cues without a fall: ${results.join(", ")}`);
+}
+
 async function fallRestartsLesson(browser, errors, checks) {
   const page = await open(browser, DESK, errors);
   await page.click("#tutorial-toggle");
@@ -248,6 +268,7 @@ async function reboundKey(browser, errors, checks) {
   const checks = [];
   try {
     await tutorialRuns(browser, errors, checks);
+    await pushLessonReactions(browser, errors, checks);
     await fallRestartsLesson(browser, errors, checks);
     await pauseFlow(browser, errors, checks);
     await reboundKey(browser, errors, checks);

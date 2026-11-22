@@ -31,7 +31,8 @@ const HOLDS = Object.freeze({
 });
 
 // Plays a tutorial run from lesson `from`, reacting to each cue REACTION_TICKS late.
-function rideCues(from = 0, { reaction = REACTION_TICKS } = {}) {
+// only: stop when the rider reaches the next lesson (one lesson on its own).
+function rideCues(from = 0, { reaction = REACTION_TICKS, only = false } = {}) {
   const landings = [];
   const run = new Run(
     TUTORIAL_SEED,
@@ -49,6 +50,7 @@ function rideCues(from = 0, { reaction = REACTION_TICKS } = {}) {
     const support = run.entities.find((entity) => entity.id === run.support);
     if (support?.step === last) break;
     lesson = currentLesson(run, from, lesson);
+    if (only && lesson > from) break;
     const cue = tutorialCue(run, lesson);
     cues.push(cue);
     if (cue) seen.add(`${LESSONS[lesson].id}:${cue}`);
@@ -123,14 +125,23 @@ test("ignoring the push cue fails the push lesson", () => {
   assert.equal(run.dead, true);
 });
 
+// Since phase 5 (2026-11-22): every reaction from 0.1 to 0.45 s (6 to 27 ticks) gets through the
+// jump, push, brake and grind lessons and the line (was 0.15 to 0.25 s). Push gaps, stones and the
+// brake target of the tutorial are laid more leniently (sim/obstacles.mjs `lenient…`), its rests
+// are longer and the jump cue comes 0.1 s ahead. The flip lesson asks for a release within the
+// 1.05 s flight, so a reaction above 0.33 s bails there (no fall); it is checked up to 0.33 s,
+// and so is the whole line in one go.
 test("every lesson can be restarted on its own and finished from its cues", () => {
-  for (const reaction of [9, 12, 15])
+  for (let reaction = 6; reaction <= 27; reaction++)
     for (let from = 0; from < LESSONS.length; from++) {
-      const { run } = rideCues(from, { reaction });
+      if (LESSONS[from].trick && reaction > 20) continue;
+      const { run } = rideCues(from, { reaction, only: true });
       assert.equal(
         run.dead,
         false,
         `lesson ${LESSONS[from].id}, reaction ${reaction} ticks`,
       );
     }
+  for (let reaction = 6; reaction <= 20; reaction++)
+    assert.equal(rideCues(0, { reaction }).run.dead, false, `line, ${reaction} ticks`);
 });

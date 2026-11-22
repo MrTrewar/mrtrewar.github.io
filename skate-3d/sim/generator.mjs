@@ -38,6 +38,7 @@ export const COURSE = Object.freeze({
   // Longer targets count with this length in the gap rule, so the landing stays reachable.
   ruleLengthCap: 0.9,
   upperInset: 0.1,
+  scriptRest: 1.4,
   heightStep: 0.35,
   low: -0.3,
   high: 1.2,
@@ -121,9 +122,14 @@ const nextHeight = (run, from) =>
 // Stones and a short target: brake before the first stone, then quick jumps from stone to stone.
 function addBrakeRun(run, place, hops) {
   const { end, cruise, groundY, y, cue } = place;
-  const stoneLength = cruise * OBSTACLE.stone;
+  const lenient = Boolean(run.script);
+  const stoneLength = cruise * (lenient ? OBSTACLE.lenientStone : OBSTACLE.stone);
   let near =
-    end + Math.max(COURSE.minGap, stoneGap(cruise, y - groundY, stoneLength));
+    end +
+    Math.max(
+      COURSE.minGap,
+      stoneGap(cruise, y - groundY, stoneLength, lenient ? OBSTACLE.lenientAim : undefined),
+    );
   let stone = run.addSurface("platform", {
     y,
     at: near + stoneLength / 2,
@@ -134,9 +140,11 @@ function addBrakeRun(run, place, hops) {
   for (let hop = 1; hop <= hops; hop++) {
     const last = hop === hops;
     const nextY = nextHeight(run, stone.y);
-    const far = near + brakeSpan(cruise, nextY - stone.y);
+    // The tutorial's brake target reaches a bit further, so a slow reaction still has time on it.
+    const extra = lenient && last ? cruise * OBSTACLE.lenientTarget : 0;
+    const far = near + brakeSpan(cruise, nextY - stone.y, lenient) + extra;
     const wanted = last
-      ? cruise * spread(OBSTACLE.brakeTarget, () => run.random())
+      ? cruise * spread(OBSTACLE.brakeTarget, () => run.random()) + extra
       : stoneLength;
     const nextNear = Math.max(near + stone.length + COURSE.minGap, far - wanted);
     stone = run.addSurface("platform", {
@@ -181,15 +189,19 @@ function addSection(run) {
     motif === "push" || cue === "push" || following?.startsWith("brake");
   const lengthMotif = roomy && motif !== "rail" ? "rest" : motif;
   // Roomy targets keep their length; the others tighten per stage.
-  const length = targetLength(lengthMotif, middle, top, roomy ? 0 : stageAt(end), () =>
-    run.random(),
-  );
+  // The tutorial stretches rest platforms, so a slow reaction (0.45 s) still has time to push.
+  const stretch = run.script && lengthMotif === "rest" ? COURSE.scriptRest : 1;
+  const length =
+    stretch *
+    targetLength(lengthMotif, middle, top, roomy ? 0 : stageAt(end), () =>
+      run.random(),
+    );
   // After a brake target the gap is sized for a rider who still brakes (edge jump lands early on
   // the long target); without braking the rider just jumps earlier.
   const braked = previous.motif === "brake";
   const gap =
     motif === "push"
-      ? pushGap(cruise, y - groundY)
+      ? pushGap(cruise, y - groundY, Boolean(run.script))
       : ruleGap(braked ? cruise * PUSH.min : middle, top, length, y - groundY);
   const at = end + gap + length / 2;
   const fork = motif === "fork" || motif === "fork-exit";

@@ -17,8 +17,11 @@ export const OBSTACLE = Object.freeze({
   // Stone and brake target in seconds of cruise tempo.
   stone: 0.3,
   brakeTarget: Object.freeze([0.46, 0.04]),
-  // A braking rider jumping at the edge lands this share into the stone.
+  // A braking rider jumping at the edge lands this share into the stone (tutorial: lenientAim).
   stoneAim: 0.4,
+  lenientAim: 0.6,
+  lenientStone: 0.4,
+  lenientTarget: 0.2,
 });
 
 const OVERLAP = PHYSICS.overlap;
@@ -46,24 +49,30 @@ export function airReach(travel, seconds) {
 
 // Gap of a push obstacle: the near edge lies beyond every landing without push on the ground, air
 // control included (a coyote jump starts its correction at the jump).
-export const pushGap = (cruise, rise) =>
+// `lenient` (the tutorial "Erste Line"): without the air reach, so the window with push is about
+// 0.1 s longer and a reaction of 0.1 to 0.45 s after the cue still clears it; D only in the air
+// may then clear it too, which the tutorial accepts.
+export const pushGap = (cruise, rise, lenient = false) =>
   reachBeyondEdge(cruise, rise) +
-  airReach(cruise, flight(rise + COYOTE_DROP)) +
+  (lenient ? 0 : airReach(cruise, flight(rise + COYOTE_DROP))) +
   OVERLAP +
   OBSTACLE.pushMargin * cruise;
 
 // Gap from the deck to the stone: a braking rider jumping at the edge lands near the stone's start.
 // He keeps A held in the air, so the air correction shortens his flight too.
-export const stoneGap = (cruise, rise, stone) =>
+// `aim`: share of the stone a braked edge jump lands in (the tutorial lands deeper, so the jump
+// window onto the stone is longer).
+export const stoneGap = (cruise, rise, stone, aim = OBSTACLE.stoneAim) =>
   cruise * PUSH.min * flight(rise) -
   airReach(cruise, flight(rise)) -
-  stone * OBSTACLE.stoneAim;
+  stone * aim;
 
 // Distance from the stone's near edge to the far edge of the brake target: the earliest jump from
 // the stone (landed at its very start, jumped one tick later) without braking flies past it.
 // A only in the air shortens that jump by airReach, so the span is that much shorter.
-export const brakeSpan = (cruise, rise) =>
+// `lenient` (tutorial): without the air reach, so stones and the target leave more room.
+export const brakeSpan = (cruise, rise, lenient = false) =>
   cruise * (FIXED_STEP + flight(rise)) -
-  airReach(cruise, flight(rise)) -
+  (lenient ? 0 : airReach(cruise, flight(rise))) -
   2 * OVERLAP -
   OBSTACLE.brakeMargin * cruise;

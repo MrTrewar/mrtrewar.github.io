@@ -3,8 +3,10 @@
 // appears. Runs inside the page with the virtual clock (side-helpers.cjs virtualClock).
 // Returns the end state, the seconds played, the cues seen and the lesson restarts. With stopCue
 // it stops as soon as that cue shows (screenshots and the audit measure it), before reacting.
-function cuePlayer(limitFrames, stopCue = null) {
-  const REACTION = 12;
+// reaction: frames between cue and key (12 = 0.2 s); untilLesson: stop once the tutorial reaches
+// that lesson index (phase 5: the push lesson is checked for 0.1 to 0.45 s).
+function cuePlayer(limitFrames, stopCue = null, reaction = 12, untilLesson = null) {
+  const REACTION = reaction;
   const HOLDS = {
     push: "KeyD",
     "hop-push": "KeyD",
@@ -47,6 +49,7 @@ function cuePlayer(limitFrames, stopCue = null) {
     if (crashing && !wasCrashing) restarts += 1;
     wasCrashing = crashing;
     if (game.state === "finished") break;
+    if (untilLesson !== null && (game.tutorial?.lesson ?? 0) >= untilLesson) break;
   }
   for (const code of held) send("keyup", code);
   return {

@@ -5,7 +5,7 @@
 import { airReach } from "../sim/obstacles.mjs";
 import { PUSH } from "../sim/constants.mjs";
 import { airtime } from "../sim/physics.mjs";
-import { CUE_LEAD_SECONDS, actionCue } from "../ui/cue.mjs";
+import { CUE_LEAD_SECONDS, actionCue, cueTempo } from "../ui/cue.mjs";
 
 export const TUTORIAL_SEED = 2026;
 export const TUTORIAL_DONE_KEY = "jungle-ride:ride-v5:tutorial";
@@ -35,11 +35,12 @@ export const LESSONS = Object.freeze(
 // The jump key shows once a jump now would land this many seconds of tempo past the target's near
 // edge, or when the edge is this close (last chance, coyote time still helps).
 // Push and brake count as settled this close to their end of the range.
-// ahead: the cue comes this much before the jump would reach, so a reaction of 0.15–0.25 s still
-// takes off inside the window (push gaps and stones leave about 0.3 s, spec 4.2; tools/tutorial.test).
+// ahead: the cue comes this much before the jump would reach, so a reaction of 0.1–0.45 s still
+// takes off inside the window (the tutorial's push gaps and stones are laid leniently and leave
+// about 0.42 s; tools/tutorial.test.mjs checks every tick from 0.1 to 0.45 s).
 export const HOP = Object.freeze({
-  into: 0.08,
-  ahead: 0.05,
+  into: 0.02,
+  ahead: 0.1,
   lastChance: 0.12,
   settled: 0.1,
 });
@@ -110,7 +111,10 @@ function airCue(run, lesson) {
     if (!air.flip && run.vy > 0) return "flip";
     return null;
   }
-  // Push gaps and stones: keep the key through the flight (air control).
+  // Push gaps and stones: keep the key of the take-off through the flight (air control). Right
+  // after the take-off the first surface ahead is still the support, so the held key decides.
+  if (run.launchPush > 1 + HOP.settled) return "push";
+  if (run.launchPush < 1 - HOP.settled) return "brake";
   const target = flightTarget(run);
   if (target?.demand === "push") return "push";
   if (target?.demand === "brake" || target?.motif === "stone") return "brake";
@@ -118,7 +122,7 @@ function airCue(run, lesson) {
 }
 
 const secondsToEdge = (run, support) =>
-  (farEdge(support) - run.distance) / Math.max(1, run.speed);
+  (farEdge(support) - run.distance) / Math.max(1, cueTempo(run));
 
 // True once a jump now lands at least HOP.into seconds of tempo inside the next surface. The held
 // key adds its air correction like in the flight (sim/obstacles.mjs airReach).
@@ -139,7 +143,9 @@ function jumpReaches(run, support) {
 function settled(run, tempo) {
   if (tempo === "push") return run.push >= PUSH.max - HOP.settled;
   if (tempo === "brake") return run.push <= PUSH.min + HOP.settled;
-  return true;
+  // A free jump: wait until a late released push or brake has rolled back, else the cue shows
+  // for a jump at the wrong tempo.
+  return Math.abs(run.push - 1) <= HOP.settled;
 }
 
 // Cue over the rider in the tutorial: the key exactly when it is needed. Ids: push, brake (hold

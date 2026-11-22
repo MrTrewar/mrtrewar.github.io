@@ -4,6 +4,10 @@
 // markings on the surfaces stay. Pure: works on a Run (or the same shape) without the DOM.
 export const CUE_LEAD_SECONDS = 1.3;
 
+// Tempo without push or brake: the lead must not shrink while the rider brakes, or the cue
+// switches off, he lets go, speeds up and it comes back (it flickered).
+export const cueTempo = (run) => run.speed / (run.push || 1);
+
 const farEdge = (surface) => surface.at + surface.length / 2;
 const nearEdge = (surface) => surface.at - surface.length / 2;
 
@@ -18,7 +22,7 @@ export function actionCue(run) {
   if (run.grind?.ending) return "jump";
   const support = run.entities.find((entity) => entity.id === run.support);
   if (!support) return null;
-  const lead = Math.max(1, run.speed) * CUE_LEAD_SECONDS;
+  const lead = Math.max(1, cueTempo(run)) * CUE_LEAD_SECONDS;
   if (farEdge(support) - run.distance >= lead) return null;
   // Off the stones only after the brake target: its gap is sized for braking.
   if (support.motif === "brake") return "brake";

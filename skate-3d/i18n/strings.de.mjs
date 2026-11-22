@@ -53,12 +53,12 @@ export const STRINGS = deepFreeze({
     // Start-screen quick help (three lines per device); [key] is drawn as a key cap.
     quickLabel: "Kurzanleitung",
     quickKeys: [
-      "Pfeile: [D] pushen · Steine: [A] bremsen",
+      "[A] [D] bewegen, auch in der Luft · Pfeile: [D] · Steine: [A]",
       "[SPACE] springt · halten = Spin · auf Rail landen = Grind",
       "Luft: [W] Flip / [S] Grab halten, vor dem Landen loslassen",
     ],
     quickTouch: [
-      "Pfeile: [→] pushen · Steine: [←] bremsen",
+      "[←] [→] bewegen, auch in der Luft",
       "[SPRUNG] springt · halten = Spin · Rail = Grind",
       "Luft: [FLIP] / [GRAB] halten, vor dem Landen loslassen",
     ],
@@ -185,8 +185,8 @@ export const STRINGS = deepFreeze({
   },
   touch: {
     label: "Touch-Steuerung",
-    left: "Bremsen, in der Luft Rücklage",
-    right: "Pushen, in der Luft Vorlage",
+    left: "Nach links und bremsen, auch in der Luft",
+    right: "Nach rechts und pushen, auch in der Luft",
     grab: "GRAB",
     grabLabel: "Grab halten",
     flip: "FLIP",
@@ -207,7 +207,7 @@ export const STRINGS = deepFreeze({
     },
   },
   death: {
-    gap: "In die Schlucht gestürzt. Vor dem Absprung mit D pushen oder mit A bremsen, dann passt die Weite.",
+    gap: "In die Schlucht gestürzt. Vor dem Absprung mit D pushen oder mit A bremsen, in der Luft mit A/D nachkorrigieren.",
   },
   help: HELP,
   tricks: TRICKS,

@@ -5,6 +5,7 @@ import { STRINGS } from "../i18n/strings.de.mjs";
 import { levelForScore } from "../levels.mjs";
 import { ACTIONS, PHYSICS, TEMPO } from "./constants.mjs";
 import { flowStage, newFlow, specialActive, tickFlow } from "./flow.mjs";
+import { updateFrame } from "./frame.mjs";
 import { extendCourse, startCourse } from "./generator.mjs";
 import {
   applyLanding,
@@ -36,8 +37,9 @@ export class Run {
     this.time = this.distance = this.y = this.vy = 0;
     this.base = TEMPO.rampFrom;
     this.flowFactor = TEMPO.flowFactors[0];
-    this.push = this.launchBail = 1;
-    this.launchAxis = 0;
+    this.push = this.launchBail = this.launchPush = 1;
+    // Rider ahead (+) or behind (−) his resting point in the frame, world units (sim/frame.mjs).
+    this.offset = 0;
     this.boost = 0;
     this.speed = this.launchTempo = this.base;
     this.sinceBail = LONG_AGO;
@@ -143,6 +145,7 @@ export class Run {
 
   updateTempo(dt) {
     updateTempo(this, dt);
+    updateFrame(this, dt);
   }
 
   launch(jumpHeld) {

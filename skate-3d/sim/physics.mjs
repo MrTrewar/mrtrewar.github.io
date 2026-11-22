@@ -1,5 +1,5 @@
 // Tempo, push/brake with inertia and the jump arc. Pure functions over plain numbers.
-import { BOOST, PHYSICS, PUSH, TEMPO } from "./constants.mjs";
+import { AIR, BOOST, PHYSICS, PUSH, TEMPO } from "./constants.mjs";
 
 export const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -39,13 +39,16 @@ export function expectedBase(distance) {
   return Math.min(stageBase(stageAt(distance)), speed);
 }
 
-// Push factor with inertia. On the ground it follows the keys over the full range; in the air only
-// for PUSH.airSeconds after the take-off (a late push or brake still counts), then it stays.
-export function nextPush(push, axis, airTime, dt) {
-  if (airTime !== null && airTime >= PUSH.airSeconds) return push;
+// Push factor with inertia on the ground: follows the keys over the full range.
+export function nextPush(push, axis, dt) {
   const target = axis > 0 ? PUSH.max : axis < 0 ? PUSH.min : 1;
   return clamp(approach(push, target, PUSH.rate * dt), PUSH.min, PUSH.max);
 }
+
+// Air control in a jump: the factor moves by at most AIR.span around its take-off value `launch`
+// at AIR.rate and returns there without a key.
+export const airPush = (push, axis, launch, dt) =>
+  approach(push, launch + axis * AIR.span, AIR.rate * dt);
 
 // Trick boost after a tick: fades slowly, fast while braking.
 export const nextBoost = (boost, braking, dt) =>
@@ -55,9 +58,10 @@ export const nextBoost = (boost, braking, dt) =>
     (braking ? BOOST.brakeDecayPerSecond : BOOST.decayPerSecond) * dt,
   );
 
-// Push and bail together never slow the rider below TEMPO.minFactor of the tempo.
+// A bail on top of push or brake never slows the rider below TEMPO.minFactor of the tempo (air
+// control may go lower on its own: a braked jump with A held).
 export const pushAndBail = (push, bail) =>
-  Math.max(TEMPO.minFactor, push * bail);
+  Math.max(Math.min(push, TEMPO.minFactor), push * bail);
 
 // Bail slowdown: bailFactor for bailSeconds, then a short linear recovery.
 export function bailFactor(sinceBail) {

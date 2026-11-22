@@ -1,8 +1,11 @@
 // Which jump presses land on a target, for a rider who holds one input (constant speed) on a
 // support. Exact per-tick model of sim/run.mjs (move, leave the edge, coyote jump, arc, landing
 // check), in closed form, so the lab can ask it for every jump of 200 seeds. tools/sim-obstacles
-// .test.mjs checks it against the real simulation.
+// .test.mjs checks it against the real simulation. Since the second showing of gate C the held
+// input also acts in the air (air control): `air` = { travel, push, axis } gives the travel tempo,
+// the push factor at the take-off and the axis held in the flight.
 import { FIXED_STEP, PHYSICS } from "../../sim/constants.mjs";
+import { airPush, pushAndBail } from "../../sim/physics.mjs";
 
 const { gravity, jumpVelocity, coyoteTime, overlap } = PHYSICS;
 const STEP = FIXED_STEP;
@@ -29,23 +32,37 @@ function touchdownTick(y0, surfaceY) {
   return tick;
 }
 
+// Distance flown after `ticks` air ticks that move (the ticks after the take-off tick).
+export function flightPath(speed, air = null) {
+  if (!air || !air.axis) return (ticks) => ticks * speed * STEP;
+  const travelled = [0];
+  let push = air.push;
+  let sum = 0;
+  return (ticks) => {
+    while (travelled.length <= ticks) {
+      push = airPush(push, air.axis, air.push, STEP);
+      sum += air.travel * pushAndBail(push, 1) * STEP;
+      travelled.push(sum);
+    }
+    return travelled[ticks];
+  };
+}
+
 // Air tick at which a flight touches down on `surface`, or null when it misses it.
-function touchdownOn(position, y0, speed, surface) {
+function touchdownOn(position, y0, path, surface) {
   const tick = touchdownTick(y0, surface.y);
   if (tick === null) return null;
   if (heightAt(y0, tick - 1) < surface.y - 0.001) return null;
-  return overlapsAt(surface, position + (tick - 1) * speed * STEP)
-    ? tick
-    : null;
+  return overlapsAt(surface, position + path(tick - 1)) ? tick : null;
 }
 
-// True when a take-off at `position` and height `y0` with `speed` touches down on `target`
+// True when a take-off at `position` and height `y0` along `path` touches down on `target`
 // (and not first back on `support`, when given).
-export function landsOn(position, y0, speed, target, support = null) {
-  const tick = touchdownOn(position, y0, speed, target);
+export function landsOn(position, y0, path, target, support = null) {
+  const tick = touchdownOn(position, y0, path, target);
   if (tick === null) return false;
   if (!support) return true;
-  const back = touchdownOn(position, y0, speed, support);
+  const back = touchdownOn(position, y0, path, support);
   return back === null || back > tick;
 }
 
@@ -66,9 +83,11 @@ export function takeoffFor(start, support, speed, press) {
   return { position, y0: support.y - drop };
 }
 
-// Longest run of presses (from `start`, rider on `support` at constant `speed`) that land on
-// `target`: { ticks, ms, first, last } with first/last as press indices, or ticks 0.
-export function pressWindow(start, support, target, speed) {
+// Longest run of presses (from `start`, rider on `support` at constant `speed`, `air` as in
+// flightPath) that land on `target`: { ticks, ms, first, last } with first/last as press indices,
+// or ticks 0.
+export function pressWindow(start, support, target, speed, air = null) {
+  const path = flightPath(speed, air);
   const reach = support.at + support.length / 2 + overlap - start;
   const presses = Math.ceil(reach / (speed * STEP)) + COYOTE_TICKS + 1;
   let best = { ticks: 0, ms: 0, first: -1, last: -1 };
@@ -77,7 +96,7 @@ export function pressWindow(start, support, target, speed) {
     const takeoff = takeoffFor(start, support, speed, press);
     const hit =
       takeoff !== null &&
-      landsOn(takeoff.position, takeoff.y0, speed, target, support);
+      landsOn(takeoff.position, takeoff.y0, path, target, support);
     if (hit && runFirst < 0) runFirst = press;
     if (hit && press - runFirst + 1 > best.ticks)
       best = {

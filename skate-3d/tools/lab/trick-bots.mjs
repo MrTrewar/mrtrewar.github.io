@@ -1,6 +1,7 @@
 // Lab bots for ride-v5 tricks (task item 10): every bot plans its flight time from the geometry
 // and lets go of all trick keys RELEASE_LEAD seconds before the planned touchdown. Since gate C
-// (2026-11-22) all of them push and brake where the markings ask (TakeoffPlanner).
+// (2026-11-22) all of them push and brake where the markings ask (TakeoffPlanner), since the
+// second showing they keep that key held in the flight.
 //   hold:    holds flip for as many turns as fit, holds jump for a spin on every second flight
 //   release: taps a flip, or holds a grab and lets go in time, alternately
 //   push:    taps a flip; before gate C it chose push or brake itself for a late take-off, now the
@@ -71,7 +72,11 @@ export function runTrickBot(name, seed, seconds) {
         plan.flights += 1;
         plan.spinHeld = true;
       }
-      for (const action of ["push", "brake", "jump"]) run.setAction(action, false);
+      // The key of the take-off stays held through the flight (air control, gate C second
+      // showing); the flip variant follows it.
+      run.setAction("push", axis > 0);
+      run.setAction("brake", axis < 0);
+      run.setAction("jump", false);
       bot.air(run, current.flight, plan);
     }
     run.tick(FIXED_STEP);

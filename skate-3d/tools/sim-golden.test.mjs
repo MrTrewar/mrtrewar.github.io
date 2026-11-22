@@ -5,6 +5,11 @@
 // changed the rules on purpose, so the reference is a replay of the input log. Re-recorded after
 // gate C (2026-11-22): faster tempo, stronger push/brake, trick boost, push gaps and stones; the
 // bot now pushes and brakes where the markings ask, and its run has no SPECIAL any more.
+// Re-recorded after the second showing of gate C (2026-11-22): push rate 3.5 → 5/s, air control
+// (±0.15 around the take-off factor while A/D stay held, instead of 0.25 s of the take-off key),
+// push gaps and brake spans count the air reach, the bot keeps its key held through the flight, and
+// the digest carries the rider's offset in the frame. Same landings and banks as before; the grind
+// time and the distance differ because the course and the flights moved.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -18,15 +23,16 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 25193,
-  points: 24075,
-  distance: 1118905413,
+  score: 25169,
+  points: 24086,
+  distance: 1083317538,
   y: 4557025,
-  speed: 17304000,
-  flow: 51800000,
-  boost: 0,
+  speed: 17364564,
+  flow: 46983333,
+  boost: 3500,
+  offset: 499567,
   links: 1,
-  pending: 279,
+  pending: 151,
   stance: 0,
   stats: {
     lands: 38,
@@ -38,8 +44,8 @@ const REFERENCE_RIDE_V5 = Object.freeze({
     specials: 0,
     banks: 13,
     airTime: 53633333,
-    grindTime: 4533333,
-    longestGrind: 3300000,
+    grindTime: 3350000,
+    longestGrind: 3333333,
   },
 });
 

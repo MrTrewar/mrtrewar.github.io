@@ -6,6 +6,7 @@ import test from "node:test";
 
 import { STRINGS } from "../i18n/strings.de.mjs";
 import {
+  AIR,
   BOOST,
   COMBO,
   FLOW,
@@ -29,7 +30,10 @@ test("help states the ride-v5 controls and timing", () => {
     assert.ok(help.includes(key), key);
   assert.ok(help.includes(`bis ${percent(PUSH.max)} über`));
   assert.ok(help.includes(`bis ${percent(PUSH.min)} unter`));
-  assert.ok(help.includes(`${decimal(PUSH.airSeconds)} Sekunden nach dem Absprung`));
+  // Gate C, second showing: A/D move the rider in the frame and correct the flight in the air.
+  assert.ok(help.includes("A/D fährst du im Bild nach vorn und zurück, auch in der Luft"));
+  assert.ok(help.includes(`streckt den Sprung um bis zu ${Math.round(AIR.span * 100)} %`));
+  assert.ok(help.includes(`kürzt den Sprung um bis zu ${Math.round(AIR.span * 100)} %`));
   assert.ok(help.includes(`${decimal(TRICK.grabPointsFrom)} Sekunden`));
   assert.ok(help.includes(`letzten ${decimal(LANDING.perfectRelease)} Sekunden`));
   assert.ok(help.includes(`${decimal(COMBO.ringSeconds.toFixed(1))} Sekunden nach einer Landung`));
@@ -44,6 +48,11 @@ test("help states the ride-v5 controls and timing", () => {
   assert.ok(help.includes(`PERFECT ${share(BOOST.perfect)}, sauber ${share(BOOST.clean)}, SKETCHY ${share(BOOST.sketchy)}, höchstens ${share(BOOST.max)}`));
   assert.ok(help.includes(`um ${FLOW.decayPerSecond} pro Sekunde`));
   assert.ok(help.includes("R startet niemals neu"));
+});
+
+test("the quick help says that A/D move the rider, also in the air", () => {
+  assert.ok(STRINGS.intro.quickKeys[0].includes("[A] [D] bewegen, auch in der Luft"));
+  assert.ok(STRINGS.intro.quickTouch[0].includes("[←] [→] bewegen, auch in der Luft"));
 });
 
 // Gate C (2026-11-22): "Weiter Transfer" became "Push-Lücke" (orange arrows); "Bremssteine" is new.

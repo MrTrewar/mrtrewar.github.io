@@ -2,6 +2,7 @@
 // input the markings ask for (push gap: push, stones and brake targets: brake).
 // Works on a Run and on inspectGame() data (surfaces instead of entities).
 import { FIXED_STEP, PUSH, TEMPO } from "../sim/constants.mjs";
+import { airReach } from "../sim/obstacles.mjs";
 import { airtime } from "../sim/physics.mjs";
 
 const nearEdge = (surface) => surface.at - surface.length / 2;
@@ -34,7 +35,10 @@ export function planJump(run, wild = true) {
   const { support, target } = plan;
   const flight = airtime(target.y - run.y);
   if (flight === null) return null;
-  const travel = run.speed * flight;
+  // The key held through the flight adds the air correction (travel tempo = speed / push factor).
+  const axis = Math.sign(run.push - 1);
+  const travel =
+    run.speed * flight + axis * airReach(run.speed / run.push, flight);
   const aim = target.optional
     ? nearEdge(target) + Math.min(target.length * 0.2, run.speed * 0.2)
     : Math.min(target.at, nearEdge(target) + run.speed * 0.45);
@@ -44,12 +48,12 @@ export function planJump(run, wild = true) {
   return { jump, late, target, airtime: flight, aim };
 }
 
-// Axis the markings ask for: +1 push, -1 brake, 0 none. In the air the axis of the take-off is
-// held while it still acts (PUSH.airSeconds), then released.
-// After a bail the rider pushes until the slowdown is gone (pushing shakes it off faster).
+// Axis the markings ask for: +1 push, -1 brake, 0 none. In the air the key of the take-off stays
+// held through the flight (air control adds its reach, since gate C second showing); a free jump
+// flies without a key. After a bail the rider pushes until the slowdown is gone (pushing shakes it
+// off faster).
 export function planTempo(run, wild = true) {
-  if (run.support === null)
-    return run.air && run.air.time < PUSH.airSeconds ? run.axis : 0;
+  if (run.support === null) return Math.sign(run.launchPush - 1);
   const plan = nextTarget(run, wild);
   if (!plan || plan.target.optional) return 0;
   const { support, target } = plan;

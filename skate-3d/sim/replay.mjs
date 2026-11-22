@@ -76,6 +76,7 @@ export function stateDigest(run) {
     speed: micro(run.speed),
     flow: micro(run.flow.value),
     boost: micro(run.boost),
+    offset: micro(run.offset),
     links: run.combo.links,
     pending: run.pending,
     stance: run.stance,

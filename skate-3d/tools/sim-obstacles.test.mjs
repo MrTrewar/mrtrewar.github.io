@@ -6,10 +6,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { FIXED_STEP, PHYSICS, PUSH, TEMPO } from "../sim/constants.mjs";
+import { travelTempo } from "../sim/frame.mjs";
 import { COURSE } from "../sim/generator.mjs";
 import { stageAt, stageBase } from "../sim/physics.mjs";
 import { Run } from "../sim/run.mjs";
 import {
+  cruiseWindow,
   courseOf,
   jumpsOf,
   needsInput,
@@ -44,7 +46,8 @@ function placed(seed, support, start, input) {
 }
 
 // Press ticks (from the placed state) whose jump lands on `target`, simulated tick by tick.
-function simulatedHits(run, target) {
+// `airAction`: a key pressed only after the take-off (air control alone).
+function simulatedHits(run, target, airAction = null) {
   const hits = [];
   for (let press = 0; press < 240; press++) {
     const probe = cloneRun(run);
@@ -53,6 +56,7 @@ function simulatedHits(run, target) {
     probe.setAction("jump", true);
     probe.tick(FIXED_STEP);
     probe.setAction("jump", false);
+    if (airAction) probe.setAction(airAction, true);
     for (let tick = 0; tick < 200 && probe.support === null && !probe.dead; tick++)
       probe.tick(FIXED_STEP);
     if (probe.support === target.id) hits.push(press);
@@ -81,6 +85,11 @@ test("a push gap cannot be cleared without pushing, and with pushing it can", ()
     const start = nearEdge(support) - PHYSICS.overlap;
     assert.deepEqual(simulatedHits(placed(seed, support, start, "none"), target), []);
     assert.deepEqual(simulatedHits(placed(seed, support, start, "brake"), target), []);
+    // Gate C, second showing: D pressed only in the air (air control) does not clear it either.
+    assert.deepEqual(
+      simulatedHits(placed(seed, support, start, "none"), target, "push"),
+      [],
+    );
     const pushed = simulatedHits(placed(seed, support, start, "push"), target);
     assert.ok(longestRun(pushed) * FIXED_STEP >= 0.3, `seed ${seed}: ${pushed}`);
   }
@@ -93,6 +102,10 @@ test("a brake pair cannot be cleared without braking, and with braking it can", 
     const earliest = nearEdge(support) - PHYSICS.overlap;
     assert.deepEqual(simulatedHits(placed(seed, support, earliest, "none"), target), []);
     assert.deepEqual(simulatedHits(placed(seed, support, earliest, "push"), target), []);
+    assert.deepEqual(
+      simulatedHits(placed(seed, support, earliest, "none"), target, "brake"),
+      [],
+    );
     const aimed = nearEdge(support) + support.length / 2;
     const braked = simulatedHits(placed(seed, support, aimed, "brake"), target);
     assert.ok(longestRun(braked) * FIXED_STEP >= 0.3, `seed ${seed}: ${braked}`);
@@ -107,7 +120,12 @@ test("the lab's press window matches the simulation tick for tick", () => {
       const run = placed(seed, support, start, input);
       for (let warm = 0; warm < 2; warm++) run.tick(FIXED_STEP);
       const hits = simulatedHits(run, target);
-      const window = pressWindow(run.distance, support, target, run.speed);
+      const air = {
+        travel: travelTempo(run),
+        push: run.push,
+        axis: input === "push" ? 1 : -1,
+      };
+      const window = pressWindow(run.distance, support, target, run.speed, air);
       assert.equal(window.ticks, longestRun(hits), `seed ${seed} ${demand}`);
       assert.equal(window.first, hits[0], `seed ${seed} ${demand}`);
     }
@@ -154,4 +172,20 @@ test("the warm-up needs no input, and every push gap is marked on its take-off",
       if (target.demand === "brake") assert.equal(support.motif, "stone");
     }
   }
+});
+
+// Gate C, second showing: air control alone (D or A pressed only after the take-off) never clears a
+// push gap or a brake pair, over 60 seeds and six stages, from the earliest landing on.
+test("air control alone clears no push gap and no brake pair", () => {
+  let checked = 0;
+  for (const seed of SEEDS) {
+    for (const jump of jumpsOf(courseOf(seed, TEMPO.stageLength * STAGES))) {
+      const { demand } = jump.target;
+      if (!demand) continue;
+      const where = `seed ${seed} ${jump.target.motif} at ${jump.target.at.toFixed(1)}`;
+      assert.equal(cruiseWindow(jump, `air-${demand}`).ticks, 0, where);
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 500, String(checked));
 });

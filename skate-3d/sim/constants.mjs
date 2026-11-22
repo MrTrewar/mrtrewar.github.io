@@ -40,13 +40,48 @@ export const TEMPO = Object.freeze({
 });
 
 // Push (forward) and brake: a factor on the tempo, changed with inertia. Since gate C three times
-// the old range and four times the rate; in the air the key held through the take-off keeps acting
-// for airSeconds, then the factor stays (keys pressed only in the air are trick modifiers).
+// the old range; since the second showing of gate C (2026-11-22) rate 3.5 → 5 per second (full
+// push after 0.09 s, full brake after 0.1 s), and the factor shows as the rider's own speed in the
+// frame (FRAME). In the air AIR applies instead of the ground rate.
 export const PUSH = Object.freeze({
   min: 0.5,
   max: 1.45,
-  rate: 3.5,
-  airSeconds: 0.25,
+  rate: 5,
+});
+
+// Air control (since gate C, second showing): in a jump A/D move the push factor by at most
+// `span` around its value at the take-off, at `rate` per second, and it returns there once the key
+// is released. A third of the ground effect: a full correction moves a flight by about 1.9 m at
+// 13 m/s (a ground push about 6 m). Rolling off an edge without a jump keeps the factor. Push gaps
+// and brake spans count the full correction (sim/obstacles.mjs), so air control alone never
+// clears them.
+export const AIR = Object.freeze({
+  span: 0.15,
+  rate: 1,
+});
+
+// Rider in the frame (spec 5, since gate C, second showing). The camera travels with the travel
+// tempo (stage base × flow × trick boost × grind, no push, no bail); the rider with his own ground
+// speed, so A/D move him visibly. A spring pulls the camera after him (`follow` per second, from
+// `followSlow` at anchor.slowTempo to `followFast` at anchor.fastTempo, so at Fire he stays near
+// his resting point and keeps the preview), soft walls at `behind` and `ahead` of the frame width
+// (reference `width`: the narrowest landscape view, render/pixel-grid.mjs VIEW_RANGE.min) catch
+// him in the last `soft` share of the way with `edgeRate`. Resting point: `anchor` by tempo
+// (moved here from side-camera.mjs). The frame is drawn only; nothing in the physics reads it.
+export const FRAME = Object.freeze({
+  anchor: Object.freeze({
+    slow: 0.3,
+    fast: 0.15,
+    slowTempo: 13,
+    fastTempo: 20.9,
+  }),
+  width: 34,
+  behind: 0.1,
+  ahead: 0.65,
+  soft: 0.3,
+  edgeRate: 6,
+  followSlow: 0.8,
+  followFast: 2.4,
 });
 
 // Tempo boost of a landed trick, added to the tempo factor; it fades and braking removes it.

@@ -4,16 +4,16 @@ export const HELP = {
   title: ["STEUERUNG", "& BOARDS."],
   closeLabel: "Hilfe schließen",
   intro:
-    "Automatisch vorwärts. Tempo, Absprung und jeden Trick steuerst du: halten baut auf, loslassen fängt.",
+    "Automatisch vorwärts. Mit A/D fährst du im Bild nach vorn und zurück, auch in der Luft. Tempo, Absprung und jeden Trick steuerst du: halten baut auf, loslassen fängt.",
   controlsTitle: "01 / DIE STEUERUNG",
   controls: [
     {
       term: ["D / Pfeil rechts", "Touch: →"],
-      text: "Pushen: halten beschleunigt in einer Viertelsekunde bis 45 % über das Grundtempo, loslassen rollt zurück. Wirkt noch 0,25 Sekunden nach dem Absprung. Auf einer Rail: Nosegrind. Mit Flip: Pop Shuvit, mit Grab: Nosegrab.",
+      text: "Nach vorn und pushen: halten bewegt dich sofort im Bild nach rechts, bis 45 % über das Grundtempo, loslassen rollt aus und die Kamera holt dich zurück. In der Luft: streckt den Sprung um bis zu 15 % (solange du hältst). Auf einer Rail: Nosegrind. Mit Flip: Pop Shuvit, mit Grab: Nosegrab.",
     },
     {
       term: ["A / Pfeil links", "Touch: ←"],
-      text: "Bremsen: halten bremst bis 50 % unter das Grundtempo und verbraucht den Trick-Schub. Auf einer Rail: 5-0. Mit Flip: Heelflip, mit Grab: Melon.",
+      text: "Zurück und bremsen: halten bewegt dich im Bild nach links, bis 50 % unter das Grundtempo, und verbraucht den Trick-Schub. In der Luft: kürzt den Sprung um bis zu 15 %. Auf einer Rail: 5-0. Mit Flip: Heelflip, mit Grab: Melon.",
     },
     {
       term: ["SPACE", "Touch: SPRUNG"],

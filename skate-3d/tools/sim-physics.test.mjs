@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { PHYSICS, PUSH, TEMPO } from "../sim/constants.mjs";
+import { AIR, PHYSICS, PUSH, TEMPO } from "../sim/constants.mjs";
 import { airtime, expectedBase, stageBase } from "../sim/physics.mjs";
 import { Run } from "../sim/run.mjs";
 import {
@@ -93,51 +93,88 @@ test("pushing and braking span 0.5 to 1.45 of the tempo and react within 0.3 s",
   near(run.push, 1, 1e-9, "back to neutral");
 });
 
-// Gate C: in the air only the key held through the take-off keeps acting, for 0.25 s; arrow keys
-// pressed in the air are trick modifiers (heelflip, pop shuvit, melon, nosegrab) and leave the tempo.
-test("a push held through the take-off keeps building for 0.25 s of flight, then the tempo stays", () => {
-  const run = emptyRun();
-  seconds(run, 3);
-  run.setAction("push", true);
-  step(run, 2);
+// Gate C, second showing (2026-11-22): air control. In a jump A/D move the push factor by at most
+// AIR.span around its take-off value at AIR.rate (a third of a ground push); on release it returns
+// there, so a short tap for a trick variant (heelflip, melon …) barely changes the flight.
+const takeOff = (run) => {
   run.setAction("jump", true);
   step(run, 1);
   run.setAction("jump", false);
   assert.equal(run.support, null);
-  const atTakeoff = run.push;
-  assert.ok(atTakeoff < PUSH.max, String(atTakeoff));
-  seconds(run, 0.15);
-  near(run.push, PUSH.max, 1e-9, "the held push still builds");
-  seconds(run, 0.3);
-  near(run.push, PUSH.max, 1e-12);
+};
+
+test("in a jump D raises the factor by at most the air span, at the air rate", () => {
+  const run = emptyRun();
+  seconds(run, 3);
+  takeOff(run);
+  run.setAction("push", true);
+  seconds(run, 0.05);
+  near(run.push, 1 + AIR.rate * 0.05, 1e-9, "air rate");
+  seconds(run, 0.5);
+  near(run.push, 1 + AIR.span, 1e-9, "air span");
   near(run.speed, run.launchTempo * run.push, 1e-12);
 });
 
-test("an arrow key pressed only in the air does not change the tempo", () => {
-  for (const action of ["push", "brake"]) {
-    const run = emptyRun();
-    seconds(run, 3);
-    run.setAction("jump", true);
-    step(run, 1);
-    run.setAction("jump", false);
-    run.setAction(action, true);
-    seconds(run, 0.2);
-    near(run.push, 1, 1e-12, action);
-  }
-});
-
-test("releasing a held brake in the air keeps the braked tempo", () => {
+test("in a jump A lowers the factor by the air span, also below the ground brake", () => {
   const run = emptyRun();
   seconds(run, 3);
   run.setAction("brake", true);
+  seconds(run, 0.3);
+  takeOff(run);
   seconds(run, 0.5);
-  run.setAction("jump", true);
-  step(run, 1);
-  run.setAction("jump", false);
+  near(run.push, PUSH.min - AIR.span, 1e-9);
+  near(run.speed, run.launchTempo * run.push, 1e-12);
+});
+
+test("a push held through the take-off adds the air span to the full push", () => {
+  const run = emptyRun();
+  seconds(run, 3);
+  run.setAction("push", true);
+  seconds(run, 0.3);
+  takeOff(run);
+  seconds(run, 0.5);
+  near(run.push, PUSH.max + AIR.span, 1e-9);
+});
+
+test("released in the air, the factor returns to its take-off value", () => {
+  const run = emptyRun();
+  seconds(run, 3);
+  takeOff(run);
+  run.setAction("brake", true);
+  seconds(run, 0.1);
   run.setAction("brake", false);
-  const braked = run.push;
+  assert.ok(run.push < 1);
   seconds(run, 0.2);
-  near(run.push, braked, 1e-12);
+  near(run.push, 1, 1e-12);
+});
+
+test("air control moves a flight by about a third of a ground push", () => {
+  const landingAfter = (ground, air) => {
+    const run = emptyRun();
+    seconds(run, 3);
+    if (ground) run.setAction(ground, true);
+    seconds(run, 0.3);
+    const start = run.distance;
+    takeOff(run);
+    if (air) run.setAction(air, true);
+    untilLanded(run);
+    return run.distance - start;
+  };
+  const plain = landingAfter(null, null);
+  const air = landingAfter(null, "push") - plain;
+  const ground = landingAfter("push", "push") - plain;
+  const brake = plain - landingAfter(null, "brake");
+  assert.ok(air > 1.5 && air < ground / 2.5, `air ${air}, ground ${ground}`);
+  near(brake, air, 1e-6, "symmetric");
+});
+
+test("rolling off an edge without a jump keeps the factor", () => {
+  const run = emptyRun({ length: 60 });
+  seconds(run, 3);
+  while (run.support !== null) step(run, 1);
+  run.setAction("push", true);
+  step(run, 5);
+  assert.equal(run.push, 1);
 });
 
 test("a full jump on the same height flies 1.05 s and rises 4.4 units", () => {

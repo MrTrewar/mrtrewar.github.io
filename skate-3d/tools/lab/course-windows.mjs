@@ -39,10 +39,25 @@ export function jumpsOf(route) {
 
 // Ground tempo of a rider who holds `input` long enough: braking spends the boost.
 export function inputTempo(base, stage, input) {
+  return inputFlight(base, stage, input).speed;
+}
+
+// Ground speed and air control of a rider who holds `input` on the ground and through the flight
+// (since gate C, second showing). "air-push" and "air-brake" hold nothing on the ground and press
+// D or A only in the air (the inputs that must not clear a push gap or a brake pair).
+export function inputFlight(base, stage, input) {
   const flow = base * TEMPO.flowFactors[stage];
-  if (input === "brake") return flow * PUSH.min;
   const boosted = flow * (1 + STAGE_BOOST[stage]);
-  return input === "push" ? boosted * PUSH.max : boosted;
+  if (input === "brake")
+    return { speed: flow * PUSH.min, air: { travel: flow, push: PUSH.min, axis: -1 } };
+  if (input === "push")
+    return { speed: boosted * PUSH.max, air: { travel: boosted, push: PUSH.max, axis: 1 } };
+  if (input === "air-push" || input === "air-brake")
+    return {
+      speed: boosted,
+      air: { travel: boosted, push: 1, axis: input === "air-push" ? 1 : -1 },
+    };
+  return { speed: boosted, air: null };
 }
 
 // Where the rider stands when the window opens: the middle of the support (the bots aim there).
@@ -53,8 +68,14 @@ const baseAt = (support) => stageBase(stageAt(farEdge(support)));
 
 // Without any input at the cruise tempo (Cruise, no boost), from the earliest possible landing.
 export function needsInput({ support, target }) {
+  return cruiseWindow({ support, target }, "none").ticks === 0;
+}
+
+// Window at the cruise tempo from the earliest possible landing, for `input` (see inputFlight).
+export function cruiseWindow({ support, target }, input) {
   const start = nearEdge(support) - PHYSICS.overlap;
-  return pressWindow(start, support, target, baseAt(support)).ticks === 0;
+  const { speed, air } = inputFlight(baseAt(support), 0, input);
+  return pressWindow(start, support, target, speed, air);
 }
 
 // Window in ms per input at a flow stage, and the best of them.
@@ -62,10 +83,10 @@ export function stageWindows({ support, target }, stage) {
   const base = baseAt(support);
   const windows = Object.fromEntries(
     INPUTS.map((input) => {
-      const speed = inputTempo(base, stage, input);
+      const { speed, air } = inputFlight(base, stage, input);
       return [
         input,
-        pressWindow(landingPoint(support), support, target, speed).ms,
+        pressWindow(landingPoint(support), support, target, speed, air).ms,
       ];
     }),
   );

@@ -68,15 +68,17 @@ test("trick input changes neither the course nor the flight path", () => {
   assert.deepEqual(tricky.entities, plain.entities);
 });
 
-// ride-v4 corrected the range in the air with A/D; ride-v5 sets it before the take-off.
-// Gate C: push and brake span 0.5…1.45 instead of 0.85…1.15, so the ratio is about 2.9 instead of 1.35.
+// ride-v5 sets the range before the take-off. Gate C: push and brake span 0.5…1.45 instead of
+// 0.85…1.15, so the ratio is about 2.9 instead of 1.35. Since the second showing of gate C air
+// control adds AIR.span while the key stays held (sim-physics.test.mjs), so the key is released
+// right after the take-off here: the factor then stays at its take-off value.
 test("pushing before the take-off flies almost three times as far as braking", () => {
   const range = (action) => {
     const run = emptyRun({ length: 200 });
     run.setAction(action, true);
     step(run, 30);
     const takeoff = run.distance;
-    jumpAndLand(run, (rider) => rider.setAction(action, true));
+    jumpAndLand(run, (rider) => rider.setAction(action, false));
     return run.distance - takeoff;
   };
   const ratio = range("push") / range("brake");

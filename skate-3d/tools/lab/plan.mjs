@@ -2,6 +2,7 @@
 // stones, brake target) for the tempo input, and aim at the middle of the exact press window at
 // the current speed. `shiftSeconds` moves the press by a timing error.
 import { PUSH } from "../../sim/constants.mjs";
+import { travelTempo } from "../../sim/frame.mjs";
 import { airtime } from "../../sim/physics.mjs";
 import { planTempo } from "../course-driver.mjs";
 import { pressDistance, pressWindow } from "./press-window.mjs";
@@ -32,11 +33,13 @@ export function tempoSettled(run, axis) {
 
 // Plan for the current support: where to press (distance) and the expected flight time. The
 // window is taken from `from` (where the rider reached the support), so its middle stays put.
-export function planTakeoff(run, wild = false, shiftSeconds = 0, from = run.distance) {
+export function planTakeoff(run, wild = false, shiftSeconds = 0, from = run.distance, axis = 0) {
   const planned = plannedTarget(run, wild);
   if (!planned) return null;
   const { support, target } = planned;
-  const window = pressWindow(from, support, target, run.speed);
+  // The bot keeps its key held through the flight (air control, since gate C second showing).
+  const air = axis ? { travel: travelTempo(run), push: run.push, axis } : null;
+  const window = pressWindow(from, support, target, run.speed, air);
   const middle = pressDistance(from, window, run.speed);
   const lastChance = farEdge(support) - run.speed * FIXED_STEP * 2;
   return {
@@ -77,7 +80,8 @@ export class TakeoffPlanner {
       grounded &&
       (!this.plan ||
         Math.abs(run.speed - this.plan.speed) > this.tolerance * this.plan.speed);
-    if (stale) this.plan = planTakeoff(run, this.wild, this.shift, this.from);
+    if (stale)
+      this.plan = planTakeoff(run, this.wild, this.shift, this.from, axis);
     if (!this.plan) return { axis, press: false, plan: null };
     const late =
       coyote ||

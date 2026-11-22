@@ -1,11 +1,11 @@
 // Tempo of a Run per tick (spec 3.2): stage base, flow factor, trick boost, push or brake, bail.
-// In the air the tempo of the take-off stays; only the push factor may still change for
-// PUSH.airSeconds, and only while the key held at the take-off stays held (arrow keys pressed in
-// the air are trick modifiers and leave the tempo alone; without a key the factor stays as well). Push and bail together never drop below
-// TEMPO.minFactor.
+// In the air the tempo of the take-off stays; in a jump A/D still correct it by AIR.span (air
+// control, since gate C second showing), rolling off an edge keeps it. Push and bail together
+// never drop below TEMPO.minFactor.
 import { BOOST, TEMPO } from "./constants.mjs";
 import { flowStage } from "./flow.mjs";
 import {
+  airPush,
   approach,
   bailFactor,
   baseTarget,
@@ -39,9 +39,9 @@ export function updateTempo(run, dt) {
   );
   run.sinceBail += run.axis > 0 ? dt * TEMPO.bailPushRecovery : dt;
   run.boost = nextBoost(run.boost, run.axis < 0, dt);
-  const held = run.axis !== 0 && run.axis === run.launchAxis;
-  const airTime = run.airborne ? (held ? (run.air?.time ?? Infinity) : Infinity) : null;
-  run.push = nextPush(run.push, run.axis, airTime, dt);
+  if (!run.airborne) run.push = nextPush(run.push, run.axis, dt);
+  else if (run.didJump)
+    run.push = airPush(run.push, run.axis, run.launchPush, dt);
   run.speed = run.airborne
     ? run.launchTempo * pushAndBail(run.push, run.launchBail)
     : tempoBase(run) * pushAndBail(run.push, bailFactor(run.sinceBail));
@@ -52,7 +52,7 @@ export function updateTempo(run, dt) {
 export function holdLaunchTempo(run) {
   run.launchTempo = tempoBase(run);
   run.launchBail = bailFactor(run.sinceBail);
-  run.launchAxis = run.axis;
+  run.launchPush = run.push;
 }
 
 // A landed trick adds its boost (PERFECT most, SKETCHY least); a bail removes it.

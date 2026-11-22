@@ -95,6 +95,9 @@ export async function installPhase4Bot() {
     "#angel-chain",
     "[data-hud]",
     ".float-points span",
+    "#rider-cue",
+    "#combo-badge",
+    "#landscape-hint",
     ".touch-controls button",
     "#end .dialog",
   ];

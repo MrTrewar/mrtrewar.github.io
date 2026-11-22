@@ -21,13 +21,17 @@
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
-| 3     | Spielregeln v5, Kamera, Neustart                        | zweite Überarbeitung (freie Bewegung) fertig, wartet auf Gate C (3. Vorlage) | **Gate C: Spielgefühl**      |
+| 3     | Spielregeln v5, Kamera, Neustart                        | fertig, Gate C freigegeben 2026-11-22 (3. Vorlage) | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
 | 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | offen  | **Gate D: Veröffentlichung** |
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
+
+**Gate C freigegeben (2026-11-22, Nutzer, 3. Vorlage).** Freie Bewegung, Tempo und Pflicht-Eingaben bleiben so. σ 80 (267 s statt 60–150 s) bleibt vorerst; offen für Phase 9 (Feinschliff, erneut im Labor messen).
+
+**Entscheidungen des Nutzers zum Engel-Modus (2026-11-22).** Neue Idee, wörtlich: „wenn man stirbt dann wird das spiel zu einem Spiel werden, wo man ein Engel ist, die gleiche Figur, aber man mit seinen Armen wie mit Flügeln schlägt und man fliegt und dann geht das Spiel in die Vertikale und man fliegt nach oben und dann wird das zu so einem Jetfighter-Spiel, also wo man so dauerhaft schießt und Sachen zerstören muss.“ Festgelegt: (1) Ende „endlos bis Treffer“: Der Engel-Abschnitt läuft, bis die Figur getroffen wird; danach Ergebniskarte, Skate- und Engel-Punkte zählen zusammen. (2) Häufigkeit: einmal pro Lauf; weil der Engel-Abschnitt den Lauf beendet, kommt er nach jedem Sturz genau einmal. (3) Lesart des Advisors: Damit „Sturz bis nächster Lauf ≤ 1,5 s“ (Leitsatz 5) erhalten bleibt, lässt sich der Engel-Abschnitt im Übergang per Leertaste, Enter oder Tippen überspringen; dann kommt sofort die Ergebniskarte und der schnelle Neustart wie bisher. Der Übergang zeigt diese Möglichkeit als Text an (aus `i18n/`). Entwurf: Spezifikation Abschnitt 16, Umsetzung: Phase 3b, Freigabe: Gate E.
 
 **Gate C, 2. Vorlage, nicht freigegeben (2026-11-22, Nutzer).** Urteil wörtlich: „Der Spieler ist nicht frei beweglich, sondern das stoppt so merkwürdig. Also wenn ich A drücke, dann habe ich eigentlich gar keine Bewegung. Und D. Und bei D ist dieses Anpuschen ist auch relativ unbeweglich.“ Diagnose (belegt im Code): (1) `side-camera.mjs` setzt die Figur fest auf den Vorhalt-Anker, der nur dem Reisetempo folgt; A/D ändern nur die Scroll-Geschwindigkeit der Welt, die Figur bewegt sich im Bild nicht. (2) `sim/physics.mjs` `nextPush`: nach 0,25 s in der Luft friert die Eingabe ein, es gibt keine Luftsteuerung. (3) Push wirkt über einen Faktor mit Trägheit (3,5/s).
 

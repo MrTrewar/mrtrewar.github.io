@@ -85,12 +85,14 @@ export const FRAME = Object.freeze({
 });
 
 // Tempo boost of a landed trick, added to the tempo factor; it fades and braking removes it.
+// Phase 5 part 2 (2026-11-22): decay 3 → 1.2 %/s. The chunk course has one jump every ~2.7 s
+// (gate C: ~1.8 s), so at 3 %/s a CLEAN boost was gone before the next take-off (mean 1.3 %).
 export const BOOST = Object.freeze({
   perfect: 0.08,
   clean: 0.05,
   sketchy: 0.02,
   max: 0.08,
-  decayPerSecond: 0.03,
+  decayPerSecond: 0.012,
   brakeDecayPerSecond: 0.6,
 });
 
@@ -135,13 +137,17 @@ export const COMBO = Object.freeze({
   bankFlowLinks: 3,
 });
 
+// Phase 5 part 2 (2026-11-22): CLEAN 10 → 16, PERFECT 18 → 28. With the chunk course a trick
+// rider lands ~0.36 tricks/s (gate C: 0.54) and grinds a third as often, so +10 per landing stayed
+// below the decay of 5/s: Cruise 82 % of the time, SPECIAL almost never. The decay stays (gate C:
+// "Flow fällt schneller"); without tricks the bar still empties in 20 s.
 export const FLOW = Object.freeze({
   max: 100,
   flowAt: 34,
   fireAt: 67,
   decayPerSecond: 5,
-  perfect: 18,
-  clean: 10,
+  perfect: 28,
+  clean: 16,
   sketchy: -15,
   bail: -45,
   bankBonus: 12,

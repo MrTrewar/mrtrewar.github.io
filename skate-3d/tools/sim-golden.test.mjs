@@ -15,6 +15,9 @@
 // Re-recorded in phase 5 (2026-11-22): the course is now laid from the chunk library with stage
 // gates (sim/chunks/), longer platforms (airtime share 61 % -> 46 %), rails of 2.4 to 3.2 s; the
 // bot drives the same rules and rides 90 s without a fall, collecting 40 beats (every chunk opens with an arc) and three cassettes.
+// Re-recorded in phase 5 part 2 (2026-11-22): flow per CLEAN/PERFECT landing 10/18 -> 16/28 and
+// trick boost decay 3 -> 1.2 %/s (tricks bring tempo again on the chunk course). Same course and
+// the same bot; it now ends the 90 s faster (flow 23, boost 6.9 %), one more PERFECT landing.
 // Change the reference only together with a deliberate rule change (node tools/replay-bot.mjs --golden).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,30 +31,30 @@ const fixture = JSON.parse(readFileSync(GOLDEN.file, "utf8"));
 const REFERENCE_RIDE_V5 = Object.freeze({
   ticks: 5400,
   dead: false,
-  score: 17262,
-  points: 15795,
-  distance: 1467752975,
-  y: 497125,
-  speed: 16000000,
-  flow: 0,
-  boost: 0,
-  offset: -14194,
-  links: 0,
-  pending: 0,
+  score: 17270,
+  points: 15736,
+  distance: 1534358330,
+  y: 653607,
+  speed: 24805440,
+  flow: 23416667,
+  boost: 69200,
+  offset: 3882603,
+  links: 1,
+  pending: 675,
   stance: 0,
   stats: {
-    lands: 26,
-    perfect: 8,
+    lands: 27,
+    perfect: 9,
     clean: 12,
     sketchy: 3,
     bails: 3,
     rails: 3,
     specials: 0,
     banks: 12,
-    airTime: 37316667,
-    grindTime: 5566667,
-    longestGrind: 2183333,
-    beats: 40,
+    airTime: 38366667,
+    grindTime: 5100000,
+    longestGrind: 1950000,
+    beats: 38,
     cassettes: 3,
     gaps: 1,
   },

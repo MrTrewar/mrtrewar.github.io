@@ -93,7 +93,7 @@ Es gibt keine PRO-Taste und keine LAND-Taste mehr. Alle Eingaben laufen über ei
 - Schwerkraft 32, Absprunggeschwindigkeit 16,8 (Startwerte). Flugzeit auf gleicher Höhe 1,05 s, Sprunghöhe 4,4. Grund: kürzere Flüge bringen das Ziel früher ins Bild (Abschnitt 5).
 - **Grundtempo je Etappe**, nicht je Sekunde: `min(19, 13 + 1,5 × Etappe)` m/s (vorher `min(16, 9,5 + 1,1 × Etappe)`). Die ersten 2 s eines Laufs rollen von 10 auf 13 an (vorher 6 s von 7,5 auf 9,5).
 - **Flow-Stufe** multipliziert: Cruise ×1,00, Flow ×1,05, Fire ×1,10 (vorher ×1,12 / ×1,25), weil gelandete Tricks jetzt eigenes Tempo geben.
-- **Trick-Schub:** Jede gelandete Trick-Landung legt einen Schub auf das Tempo: PERFECT +8 %, CLEAN +5 %, SKETCHY +2 %, zusammen höchstens +8 %. Er klingt mit 3 % pro Sekunde ab, Bremsen verbraucht ihn (60 % pro Sekunde), ein BAIL löscht ihn. **Untergrenze:** Ohne Tricks fällt das Tempo auf das Etappen-Grundtempo zurück, nie darunter (außer durch Bremsen oder Bail). Höchsttempo damit 19 × 1,10 × 1,08 ≈ 22,6 m/s (vorher 20 m/s); mit Push bis ≈ 32 m/s.
+- **Trick-Schub:** Jede gelandete Trick-Landung legt einen Schub auf das Tempo: PERFECT +8 %, CLEAN +5 %, SKETCHY +2 %, zusammen höchstens +8 %. Er klingt mit 1,2 % pro Sekunde ab (Phase 5 Teil 2, vorher 3 %: auf der Chunk-Strecke liegt etwa alle 2,7 s ein Absprung, ein CLEAN-Schub war vorher schon vor dem nächsten verbraucht), Bremsen verbraucht ihn (60 % pro Sekunde), ein BAIL löscht ihn. **Untergrenze:** Ohne Tricks fällt das Tempo auf das Etappen-Grundtempo zurück, nie darunter (außer durch Bremsen oder Bail). Höchsttempo damit 19 × 1,10 × 1,08 ≈ 22,6 m/s (vorher 20 m/s); mit Push bis ≈ 32 m/s.
 - **Pushen und Bremsen** ersetzt den freien Seitenversatz: Faktor 0,5 bis 1,45 (vorher 0,85 bis 1,15), am Boden mit 5 pro Sekunde änderbar (volle Wirkung nach 0,09 s bei D und 0,10 s bei A; nach Gate C, 2. Vorlage, vorher 3,5 pro Sekunde und 0,13 s, Grund: „relativ unbeweglich“). Push × Bail fällt nie unter 0,5 (eine Luftsteuerung mit A darf allein darunter). Pushen löst einen Bail dreimal so schnell. Die Figur hat eine echte Weltposition, die Kamera folgt ihr. `run.x` entfällt.
 - **Bodentempo = Fahrtempo + Eigentempo** (seit Gate C, 2. Vorlage): Das Fahrtempo ist Etappe × Flow × Trick-Schub × Grind (in der Luft das Absprungtempo), damit fährt die Kamera. Push, Bremse, Luftsteuerung und Bail sind das Eigentempo der Figur; die Differenz bewegt sie im Bild (Abschnitt 5). Push-Lücken und Bremssteine brauchen weiter ihre Eingabe, die Markierungen bleiben.
 - **Luftsteuerung** (seit Gate C, 2. Vorlage; vorher wirkte nur die beim Absprung gehaltene Taste noch 0,25 s, in der Luft gedrückte Pfeile waren nur Trick-Varianten): Nach einem Sprung verschiebt A/D den Faktor um höchstens ±0,15 um den Absprungwert, mit 1 pro Sekunde (volle Wirkung nach 0,15 s); ohne Taste kehrt er dorthin zurück. Ein Sprung wird so um bis zu rund 15 % länger oder kürzer. Beim Abrollen von einer Kante bleibt der Faktor (keine Luftsteuerung ohne Sprung), damit die Coyote-Weite der Push-Lücken stimmt. Die Pfeile bleiben zugleich Trick-Varianten (mit Flip: Pop Shuvit / Heelflip, mit Grab: Nosegrab / Melon). Luftsteuerung allein schafft keine Push-Lücke und keinen Bremsstein (Abschnitt 4.2).
@@ -122,8 +122,8 @@ Beim Aufsetzen wird geprüft, ob jede Trickkomponente sicher ist: Brett höchste
 
 | Ergebnis | Bedingung                                                                                    | Folge                                                             |
 | -------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| PERFECT  | Alles sicher und die letzte Trick-Taste wurde in den letzten 0,20 s vor dem Aufsetzen gelöst | +50 % auf die Punkte dieses Flugs, Flow +18, kurzer Treffer-Stopp |
-| CLEAN    | Alles sicher                                                                                 | Punkte zählen, Flow +10                                           |
+| PERFECT  | Alles sicher und die letzte Trick-Taste wurde in den letzten 0,20 s vor dem Aufsetzen gelöst | +50 % auf die Punkte dieses Flugs, Flow +28 (vorher +18), kurzer Treffer-Stopp |
+| CLEAN    | Alles sicher                                                                                 | Punkte zählen, Flow +16 (vorher +10)                                           |
 | SKETCHY  | Genau eine Komponente knapp daneben (Flip oder Spin bis ±60°, Grab zu spät gelöst)           | Halbe Punkte, kein neues Combo-Glied, Flow −15                    |
 | BAIL     | Sonst                                                                                        | Offene Combo weg, Trick-Schub weg, Tempo ×0,7 für 0,8 s, Flow −45. Kein Tod |
 
@@ -141,7 +141,7 @@ Ein Sprung ohne Trick wird nicht bewertet. Eine Landung nach 180° (oder 540°) 
 
 - **Combo:** `Wert = Summe der Grundpunkte × Anzahl der Glieder` (Deckel 12). Derselbe Trick in derselben Combo zählt 100, 75, 50, 25 %.
 - **Sichern:** Nach der Landung auf einer Plattform läuft ein Ring um die Figur 1,0 s ab. Ein neuer Trick oder Grind vorher verlängert die Combo, sonst wird sie gutgeschrieben. Die Regel „ruhig rollen" entfällt.
-- **Flow-Leiste 0 bis 100:** gefüllt durch saubere und perfekte Landungen, Grind-Sekunden und gesicherte Combos mit mindestens drei Gliedern (+12). Sie sinkt über die ganze Leiste um 5 pro Sekunde bis 0 (vorher 2,5 pro Sekunde nur über 34). Stufen bei 34 (Flow) und 67 (Fire). Bei 100 startet **SPECIAL** für 8 s (Specials frei, Punkte ×2), danach steht die Leiste auf 60.
+- **Flow-Leiste 0 bis 100** (Gewinne geändert in Phase 5 Teil 2, 2026-11-22: CLEAN +10 → +16, PERFECT +18 → +28, Grund: auf der Chunk-Strecke landet ein Trick-Fahrer nur noch rund 0,36 Tricks pro Sekunde statt 0,54 und grindet ein Drittel so oft, die Leiste blieb unter dem Abfall von 5 pro Sekunde, SPECIAL kam fast nie; Nutzerentscheid Gate C „Tricks bringen Tempo“): gefüllt durch saubere und perfekte Landungen, Grind-Sekunden und gesicherte Combos mit mindestens drei Gliedern (+12). Sie sinkt über die ganze Leiste um 5 pro Sekunde bis 0 (vorher 2,5 pro Sekunde nur über 34). Stufen bei 34 (Flow) und 67 (Fire). Bei 100 startet **SPECIAL** für 8 s (Specials frei, Punkte ×2), danach steht die Leiste auf 60.
 - **Distanz:** 1 Punkt pro Meter. **Etappenziel:** 500 × Etappennummer.
 - **Tod:** nur durch Sturz in die Tiefe. Niedrige Hindernisse verursachen einen Bail.
 
@@ -330,7 +330,8 @@ Geändert nach Gate C am 2026-11-22 (Grund siehe Abschnitt 3): „Heute“ ist d
 | Überleben, Bot der nur springt (Median) | kam überall durch | unter 20 s | 16,8 s | 16,8 s |
 | Anteil Sprünge, die Push oder Bremse brauchen | 0 % | 40 bis 60 % | 44,6 % | 44,6 % |
 | Kleinstes Sprungfenster mit der richtigen Eingabe | 317 ms (ohne Eingabe) | mindestens 300 ms in jeder Flow-Stufe | 317 ms | 300 ms |
-| Tempo ohne Tricks gegenüber Trick-Bot | gleich | messbar langsamer (höchstens 95 %) | 82 % | 81 % |
+| Tempo ohne Tricks gegenüber Trick-Bot | gleich | messbar langsamer (höchstens 95 %; seit Phase 5 Teil 2 höchstens 85 %) | 82 % | 81 % (Phase 5 Teil 1: 94 %, Teil 2: siehe `phase-5/teil-2/labor-teil-2.md`) |
+| SPECIAL je Etappe, Trick-Bots mit σ 120 ms (Median, seit Phase 5 Teil 2) | – | mindestens 1 | – | Teil 1: 0 (Ø 0,0–0,5 je Lauf) |
 | Nahkante im Bild vor der Absprungkante (Fire), freie Sprünge und Bremssteine | 0,87 s | mindestens 0,8 s | 0,89 s | 0,89 s |
 | Push-Pfeile im Bild vor der Absprungkante (Fire) | entfällt | mindestens 0,8 s | 0,93 s | 0,93 s |
 | Vom Spieler unverschuldete Trick-Abbrüche | 0 % | 0 | 0 % | 0 % |

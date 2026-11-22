@@ -15,7 +15,7 @@ import {
   sideCameraCenter,
 } from "../side-camera.mjs";
 import { LEVELS as BIOMES } from "../levels.mjs";
-import { cameraReserve, playField } from "../ui/layout.mjs";
+import { cameraReserve, introRiderShare, playField } from "../ui/layout.mjs";
 import { WorldScene } from "../world-scene.mjs";
 import { JUNGLE } from "./palettes.mjs";
 import {
@@ -123,7 +123,9 @@ export function updateCamera(dt, snap = false) {
   camera.bottom = -viewHeight / 2;
   const intro = session.state === "intro";
   const anchor = riderAnchor(cruiseTempo(session.run));
-  const targetZ = intro ? viewWidth * 0.18 : sideCameraCenter(viewWidth, anchor);
+  const targetZ = intro
+    ? viewWidth * (introRiderShare() - 0.5)
+    : sideCameraCenter(viewWidth, anchor);
   // Only the resting point is eased; the offset is the rider's own movement and is drawn as the
   // simulation has it (easing it would delay every A/D press).
   view.cameraZ = snap

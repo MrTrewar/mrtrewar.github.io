@@ -39,6 +39,9 @@
 .load-status {
   grid-area: status;
 }
+.rider-slot {
+  display: none;
+}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -229,11 +232,20 @@
     top: calc(var(--edge-top) + 48px);
     transform: none;
     width: calc(100vw - var(--edge-left) - var(--edge-right) - 7vw);
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    /* The middle column stays free for the rider (render/scene.mjs reads #intro-rider-slot); the
+       course explanation is in the help (STRECKE LESEN), so the right column stays short. */
+    grid-template-columns: minmax(0, 1fr) 76px minmax(0, 290px);
     grid-template-areas:
-      "eyebrow modes" "title info" "quick actions" "quick extras" "quick ."
-      "status status";
-    column-gap: var(--space-6);
+      "eyebrow slot modes" "title slot actions" "quick slot extras" "quick slot ."
+      "status status status";
+    column-gap: var(--space-4);
+  }
+  .rider-slot {
+    display: block;
+    grid-area: slot;
+  }
+  .intro .mode-info {
+    display: none;
   }
   .intro h1 {
     font-size: 52px;

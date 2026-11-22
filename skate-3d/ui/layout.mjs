@@ -82,3 +82,16 @@ export function updateLandscapeHint(now, playing) {
   if (!element) return;
   element.hidden = !playing || current.mode !== "handheld" || now >= hint.until;
 }
+
+// Start screen: where the rider stands, as a share of the canvas width. In short landscape the
+// intro leaves a free column for him (#intro-rider-slot, style/menus.css); elsewhere he stands at
+// 68 % as before. Read only while the intro shows.
+export const INTRO_RIDER_SHARE = 0.68;
+export function introRiderShare() {
+  const slot = document.getElementById("intro-rider-slot");
+  const canvas = document.getElementById("world");
+  const box = slot?.getBoundingClientRect();
+  const field = canvas?.getBoundingClientRect();
+  if (!box?.width || !field?.width) return INTRO_RIDER_SHARE;
+  return (box.left + box.width / 2 - field.left) / field.width;
+}

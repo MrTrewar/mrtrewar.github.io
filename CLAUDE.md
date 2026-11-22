@@ -109,16 +109,19 @@ The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES mod
 - `app/query-options.mjs`: `?seed=<n>` fixes the run seed, `?backdrop=off` hides the jungle far plane; `app/settings.mjs`: reduced motion (default from `prefers-reduced-motion`)
 - `rider/` (since phase 2) rider v2 rig, baked clips (`clips.mjs`), clip state machine (`clip-state.mjs`, Node-testable) and trick layer; the figure is drawn as a 96×96 sprite (`render/rider-sprite.mjs`) and composed in `render/composite-shader.mjs`
 - `ui/` HUD, menus, help, result card, `i18n.mjs` (fills `data-i18n`, `data-i18n-segments`, `data-i18n-attr`)
-- `input/` keyboard, touch buttons, steering axis
+- `input/` keyboard and touch buttons → actions (`actions.mjs` table, `held-actions.mjs` records every change through the session's `ReplayRecorder`)
 - `i18n/strings.de.mjs`, `i18n/help.de.mjs`: every visible text, with real umlauts. Only `<title>`, meta description and `<noscript>` stay in `index.html`.
 - `style/` tokens, hud, menus, touch (loaded in that order; order matters for equal-specificity rules)
-- Root modules (`simulation.mjs`, `progress.mjs`, …) are unchanged until phase 3/5; `world-scene.mjs` and `jungle-scene.mjs` were only adapted to the phase-1 pipeline (backdrop/play/overlay scenes, pooled surfaces).
+- `sim/` (since phase 3, rules `ride-v5`, replaces `simulation.mjs`): `run.mjs` (Run: world position `distance`, no `run.x`), `physics.mjs` (tempo, push, exact jump arc), `tricks.mjs` (hold/release state per flight), `trick-names.mjs`, `landing.mjs`, `scoring.mjs` (combo, ring), `flow.mjs`, `generator.mjs` (provisional, gap rule 4.2), `run-events.mjs`, `records.mjs`, `replay.mjs`, `constants.mjs` (all values). State code uses only + − × ÷, `Math.sqrt`, min/max/abs/floor/round (test in `sim-replay.test.mjs`). Actions: `run.setAction(action, down)` with `push`, `brake`, `jump`, `flip`, `grab`; they act on the next tick.
+- Key values: jump 16.8 up, gravity 32 → 1.05 s airtime on equal height; base tempo 7.5 → 9.5 m/s in the first 6 s, then 9.5 + 1.1 per 520 m stage (max 16); flow factors ×1 / ×1.12 / ×1.25; push/brake ±15 % at 0.9/s (air ±5 %); flip turn 0.32 s, spin 180° 0.26 s, grab pose 0.1 s / points from 0.25 s; PERFECT = last release within 0.2 s; ring 1.0 s; flow −2.5/s above 34, SPECIAL 8 s.
+- Storage: records `jungle-ride-3d-ride-v5`, progress `jungle-ride:ride-v5:progress` (board colours taken over once from `jungle-ride:side-jungle-v4:progress`), daily ghost `jungle-ride:ride-v5:gap-rule-1:ghost`.
+- `world-scene.mjs` and `jungle-scene.mjs` were only adapted to the phase-1 pipeline (backdrop/play/overlay scenes, pooled surfaces); `trick-pose.mjs` keeps the special poses for `rider/trick-state-pose.mjs`.
 
 **Commands** (from the repo root; install once with `npm install --prefix skate-3d/tools`):
 
 ```sh
 node skate-3d/tools/serve.mjs                       # http://127.0.0.1:4173/skate-3d/ (HOST=0.0.0.0 for phones)
-node --test skate-3d/tools/*.test.mjs               # unit tests (138 + 1 todo)
+node --test skate-3d/tools/*.test.mjs               # unit tests (166 + 1 todo)
 node skate-3d/tools/side-browser.test.cjs           # browser regression (server must run)
 node skate-3d/tools/capture/run.mjs --out <dir> --world jungle,city,egypt --state start,air,grind,crash,end [--scale 2] [--query backdrop=off]
 node skate-3d/tools/capture/rail-flicker.mjs [--size land --scale 3]  # rail thickness over 120 frames
@@ -128,13 +131,14 @@ node skate-3d/tools/capture/scroll-steps.mjs [--size desk] [--out <file.json>]  
 node skate-3d/tools/capture/compare.mjs <before> <after>         # pixel diff
 node skate-3d/tools/capture/fingerprint.mjs --out <file.json>    # computed-style fingerprint
 node skate-3d/tools/capture/fingerprint.mjs --compare <a.json> <b.json>
-node skate-3d/tools/lab/report.mjs [--quick] [--detail]          # balancing vs. spec section 11
+node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks]  # ride-v5 bots vs. spec section 11 (full run ≈ 6 min)
+node skate-3d/tools/replay-bot.mjs --golden                     # rewrite tools/fixtures/ride-v5-golden.json (only after a deliberate rule change, then update sim-golden.test.mjs)
 node skate-3d/tools/perf/run.mjs --size desk,land,phone --throttle 1,4   # render budget, spec section 7
 ```
 
 Captures are deterministic (seeded `Math.random`, virtual clock, CSS motion off, run seed pinned with `?seed=3892833116`): two runs are pixel-identical, so refactors are checked with `compare.mjs` and the fingerprint. Pin the run seed whenever the scene changes: three.js draws from `Math.random` for every object UUID, so a different object count otherwise changes the course.
 
-**Gotcha:** the Prettier hook reformats every file touched with Write/Edit. Dense legacy files (`simulation.mjs`, CSS in `style/`) would balloon past 300 lines; make small changes to them with a targeted script or accept the reformat deliberately.
+**Gotcha:** the Prettier hook reformats every file touched with Write/Edit. Dense legacy files (`skate-audio.mjs`, `trick-pose.mjs`, CSS in `style/`) would balloon past 300 lines; make small changes to them with a targeted script or accept the reformat deliberately.
 
 ---
 
@@ -297,6 +301,14 @@ const LEVELS = [
 - **Code:** Blender: `lift()`, deeper torso, new squat/flight/tuck poses, per-face tone ramps (four sprite tones by light) for skin, shirt, pants and shoes. `rider/rig.mjs`: atlas with nearest-mipmap sampling (face averages like the scaled sprite at game size, close-up unchanged), model cache key `rider-v2-4`. `rider/trick-layer.mjs`: the figure is mirrored through the screen plane when the face points away (spins, rodeo). `render/scene.mjs`: short-view ground drop.
 - **Testing:** 138 node tests (incl. `sim-golden`), side-browser and homepage-browser pass. Rider 3 draw calls; jungle perf 23/24 calls, CPU p95 ≤ 1.3 ms at ×4. Evidence in `docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-b/runde-4/` (likeness sheet, head sheet, scenes, old | round 3 | round 4 comparisons).
 - **Open:** squat flatter than the jumping sprite; rodeo shows the deck's underside; rider still flies under the score panel at 844×390 (phase 4).
+
+### 2026-11-22 — Jungle Ride 3D relaunch, phase 3 part 1 (rules ride-v5; camera, restart, juice still open)
+
+- **Broken:** ride-v4 (free left/right offset, random trick per jump, catch key, "roll calmly" to bank) made timing unreadable and aborted PRO tricks on upper rails (29 % in the lab); `simulation.mjs` mixed everything in one dense file.
+- **Values:** see the key values under Jungle Ride 3D above; generator target lengths in seconds of the stage's top tempo: precision 0.55 ± 0.08, normal 0.8 + 0.3, rest 1.2 + 0.3; score = metres + banked points (was metres × 2); stage goal 500 × stage number.
+- **Code:** `sim/` replaces `simulation.mjs`; `input/actions.mjs` + `held-actions.mjs` replace `input/movement.mjs`; `ui/run-callouts.mjs`, `ui/trick-label.mjs`, `i18n/tricks.de.mjs`; `rider/trick-state-pose.mjs` (pose from the air state), `rider/clip-state.mjs` (push/brake, grind type, bail/sketchy); lab rewritten (`tools/lab/`: windows, survival, trick bots hold/release/push); golden test = fixed seed + input log (`tools/fixtures/ride-v5-golden.json`).
+- **Testing:** 166 node tests (+1 todo), side-browser and homepage-browser pass; lab: all section-11 targets met except preview at Fire (0.50 s vs 0.8 s, camera) and airtime share (phase 5). Jungle perf 23/29 draw calls, CPU p95 ≤ 1.8 ms at ×4.
+- **Open:** camera (look-ahead/zoom for the preview target), crash/restart, juice, start-screen help (second agent); new HUD (phase 4).
 
 ---
 

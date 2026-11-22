@@ -21,7 +21,7 @@
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
-| 3     | Spielregeln v5, Kamera, Neustart                        | in Arbeit | **Gate C: Spielgefühl**      |
+| 3     | Spielregeln v5, Kamera, Neustart                        | teilweise: Regeln fertig, Kamera/Neustart/Saft offen | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
@@ -34,6 +34,23 @@
 **Gate B freigegeben (2026-11-22, Nutzer, nach Runde 4).** Die Figur bleibt so. Feinschliff für später (Phase 9 oder bei Gelegenheit): Die Hocke ist flacher als auf dem Sprung-Sprite, der Rodeo zeigt die braune Unterseite des Decks, die Grind-Posen wirken etwas frontal. Weiter mit Phase 3.
 
 **Gate B nicht freigegeben (2026-11-22, Nutzer): Runde 4.** Befund der Prüfung: Nahansicht von Gesicht, Bart, Kopfhörer und Farben trifft das Sprite gut und bleibt so. Im Spiel wirkt die Figur aber schlechter als die alte: Sie steht frontal zur Kamera wie ein Block, der Kopf ist zu groß, die Beine sind zu kurz; die alte Figur fuhr seitlich im Profil und las sich als Skater. Bei 844×390 ist der Kopf beim Start fast schwarz, das Gesicht kaum erkennbar. Beim Rodeo-Flip ist die Figur nur ein Knäuel, die Hocke liest sich als Block. Ziele für Runde 4 (gemessen, nicht nur angesehen): (1) Kopf zu Körperhöhe etwa 1:4,4 wie im Sprite (bisher 1:3,2), (2) Rumpf, Hüfte und Beine seitlich wie im Sprite, nur der Kopf zur Kamera, (3) Knie in Hocke, Landung und Pushen sichtbar, Arme mit Toon-Schattierung, Schuhe erkennbar, (4) Figur um 56 statt 48 Spiel-Pixel, (5) Gesicht in allen Größen erkennbar, auch bei 844×390 und 390×844, (6) Flips im Flug als Figur mit Brett lesbar. Höchstens zwei Unter-Iterationen, danach wieder vor Gate B anhalten.
+
+**Notizen der Sitzung (2026-11-22, Phase 3 Teil 1: Spielregeln v5):**
+
+- Fertig: Regeln `ride-v5` in `sim/`, Spiel, Figur, Hilfe, Labor und Tests umgestellt; `simulation.mjs` entfernt. Commits 7e4e532 (sim/), fb2f050 (Spiel), af59b62 (Touch-Fix), 934ed90 (Labor), dazu dieser Doku-Commit. Offen in Phase 3 (zweiter Agent): Kamera, Sturz/Neustart, Saft, Bedienhilfe im Startbildschirm.
+- **Labor** (`research/…/phase-3/labor-ride-v5.md`, 200 Seeds, 6 Etappen): Überleben σ80/120/160 = 300/130/38 s (Ziel 120/60/30), erste Etappe bei σ120 83 % (55 %), kleinstes Sprungfenster 317 ms (300; Median je Stufe 617/667/683 ms), unverschuldete Trick-Abbrüche 0 von 46.972 Trick-Flügen. **Verfehlt:** Nahkante bei Fire in Etappe 6 erst 0,50 s (Desk) bzw. 0,56 s (844×390) vor der Absprungkante im Bild, Ziel 0,8 s; das hängt an der Kamera (bei Figur auf 30 % und 30 Einheiten Sichtbreite sieht man 21 Einheiten voraus, nötig wären etwa 27, also Vorhalt 22 % allein reicht bei festem Zoom nicht). Phase 5: Flugzeitanteil 54,8 % (40–50 %), längster Grind 2,28 s (2–4 s, erreicht).
+- **Lesarten der Spezifikation** (Leitsatz: lesbar, fair, Halten baut auf, Loslassen fängt):
+  - Etappen-Index 0-basiert, Grundtempo `min(16, 9,5 + 1,1·Etappe)`; Anlauf 7,5 → 9,5 m/s in 6 s; Etappenlänge 520 m. Etappenziel: beim Überfahren des Endes von Etappe n gibt es 500·n Punkte sofort gesichert.
+  - Pushen/Bremsen ±15 % mit 0,9/s, Loslassen rollt mit derselben Rate zurück. In der Luft friert das Tempo beim Absprung ein (nur ±5 % um den Absprungwert). Flow-Faktor gleitet mit 0,25/s, Grundtempo mit 0,5 m/s².
+  - Flip: Antippen gibt immer genau eine Drehung; weitere Drehungen nach der Halbe-Regel; erneutes Drücken nach dem Einrasten hängt eine Drehung an. Spin nur aus dem gehaltenen Absprung oder einem erneuten Drücken im Steigen (Drücken im Fallen ist nur Sprungpuffer, damit gepufferte Sprünge nicht bailen). Ein Grab pro Flug; Grab-Punkte 150/s über die ganze Haltezeit, sobald ≥ 0,25 s.
+  - Landung: wer beim Aufsetzen noch eine aktive Trick-Taste hält, bailt. Bail auf einer Rail grindet trotzdem. Switch-Bonus +50 bei ungerader Zahl halber Drehungen. Bail: Tempo ×0,7 für 0,8 s, dann 0,3 s linear zurück.
+  - Specials (nur bei SPECIAL): Grab ohne/→/← = Superman/Christ Air/Rocket Air; Spin ab 540° ohne Richtung 900 (ab 720° 1080), → McTwist, ← Rodeo 900; Heelflip = Backflip/Double Backflip; drei Flips mit Spin = Triple Varial. Hardflip = Shuvit (→) + 180, Pop Shuvit = Flip mit →. Specials zählen in der Board-Challenge „3 Specials landen" (Id `risky` bleibt wegen der Übernahme).
+  - Ring zählt auch in der Luft; Trick-Beginn oder Grind hält ihn an. Folge: ein Sprung ohne Trick sichert die Combo in der Luft; wer ohne Pause trickst, sichert nie (Labor-Bot und Browser-Test springen deshalb jeden fünften Flug ohne Trick).
+  - Score = Meter + gesicherte Punkte (ride-v4 zählte Meter doppelt); Welten weiter bei 3.000 und 10.000.
+  - Generator: Lücke für die mittlere Flow-Stufe nach 4.2, Zielflächen in Sekunden des Höchsttempos (Fire) der Etappe: Präzision 0,55 s ± 0,08, normal 0,8 s + 0,3, Erholung 1,2 s + 0,3; Rails und Gabeln 2–3,2 s bzw. 2–2,8 s im mittleren Tempo; 80 m Aufwärmen ohne Präzision, Rails und Gabeln. Präzision von 0,5 auf 0,55 und normal von 0,75 auf 0,8 angehoben, weil σ160 sonst bei 32 s (knapp) lag.
+- **Abweichungen:** Das Rail-Ende „blinkt" vorerst nur als Hinweiszeile („RAIL-ENDE: JETZT ABSPRINGEN") und lauterer Rail-Ton; `run.grind.ending` ist der Zustand für das echte Blinken (Phase 4/Saft). Die Hilfe im Dialog ist auf ride-v5 umgeschrieben (falsche Steuerung wäre schlimmer), die Kurzhilfe im Startbildschirm bleibt beim zweiten Agenten. Die HUD zeigt Werte nur behelfsmäßig (Glieder, Ring als Balken, Flow/SPECIAL in der Statuszeile).
+- **Für den zweiten Agenten:** `run.distance` ist die einzige Position (kein `run.x`); `render/scene.mjs` ruft `sideCameraCenter(viewWidth, 0)`. Ereignisse über `onEvent`: `jump`, `land` (`surface`, `landing` mit `quality`, `tricks`, `points`), `grind` (`grind`, `upper`), `rail-end`, `bank`, `stage`, `special` (`active`), `crash`; Anzeige in `ui/run-callouts.mjs`. PERFECT-Treffer-Stopp: `landing.quality === "perfect"`. Fire: `run.flowStage === 2`. Bail-Clip über `run.landingQuality === "bail"`. Der Sturz ist noch die alte Kette mit sieben Explosionen. `side-camera.test.mjs` hat ein Todo für die Vorschau bei Höchsttempo (≈ 23 m/s, 24 m Flugweite). Neustart: `app/states.mjs` legt bei jedem Lauf `session.recorder` neu an; `input/held-actions.mjs` → `clearHeld()` gibt alle Tasten frei.
+- **Abnahme:** 166 Node-Tests grün (1 todo), `side-browser.test.cjs` (auf ride-v5 umgeschrieben: Pushen/Bremsen, Spin, Kickflip, Grind-Typ, Rail-Ende, Specials bei SPECIAL, Touch-Bremse und Touch-Flip) und `homepage-browser.test.cjs` laufen durch. Perf Dschungel auf allen drei Größen und beiden Drosselungen: 23/29 Draw-Calls (Median/Max), höchstens 8.453 Dreiecke, CPU p95 höchstens 1,8 ms bei ×4, 0 Shader-Links. Bilder geprüft (1440×900, 844×390, `?seed=3892833116`): Figur bei 844×390 im Sprung weiter unter dem Score-Panel (Phase 4); beim Spin zeigt die Figur bei 180° kurz den Rücken.
 
 **Notizen der Sitzung (2026-11-22, Phase 2 Runde 4, angehalten vor Gate B):**
 
@@ -177,19 +194,19 @@
 
 **Ziel:** Abschnitte 3 und 5 der Spezifikation. Der größte Hebel für den Spielspaß. Vorher lesen: `berichte/genre-und-game-feel.md`.
 
-- [ ] `sim/` aufteilen (`run`, `physics`, `tricks`, `trick-names`, `scoring`, `flow`, `constants`). Regelversion `ride-v5`, neue Speicherschlüssel, Übernahme freigeschalteter Boardfarben mit Test.
-- [ ] Bewegung: Weltposition statt `run.x`, Grundtempo je Etappe, Pushen und Bremsen mit Trägheit, neue Sprungwerte. Tests für Coyote-Zeit und Sprungpuffer bleiben.
-- [ ] Tricks: Halten und Loslassen für Flip, Spin und Grab, Einrasten, Varianten über die Richtung, gleichzeitige Familien. Tests je Regel, darunter: kurzes versehentliches Halten bleibt folgenlos.
-- [ ] `trick-names.mjs`: Tabelle Kombination zu Name. Test: alle 19 alten Namen sind erreichbar.
-- [ ] Landung: PERFECT, CLEAN, SKETCHY, BAIL nach Abschnitt 3.4. Bail bremst, tötet nicht.
-- [ ] Grinds: Typ über die Richtung, Punkte und Flow pro Sekunde, blinkendes Rail-Ende.
-- [ ] Combo mit Gliedern, Wiederholungsabschlag, Ring von 1,0 s, Flow-Leiste mit Stufen und SPECIAL.
-- [ ] Generator vorläufig anpassen: Lücken-Regel aus Abschnitt 4.2 mit den bisherigen Motiven, damit v5 spielbar ist. Die Chunk-Bibliothek kommt in Phase 5.
-- [ ] `sim/replay.mjs`: Eingabeprotokoll (Tick, Aktion, an oder aus) aufzeichnen und abspielen. Test: gleicher Seed und gleiches Protokoll ergeben denselben Endzustand. Im zustandsrelevanten Code nur Grundrechenarten und `Math.sqrt`.
+- [x] `sim/` aufteilen (`run`, `physics`, `tricks`, `trick-names`, `scoring`, `flow`, `constants`). Regelversion `ride-v5`, neue Speicherschlüssel, Übernahme freigeschalteter Boardfarben mit Test.
+- [x] Bewegung: Weltposition statt `run.x`, Grundtempo je Etappe, Pushen und Bremsen mit Trägheit, neue Sprungwerte. Tests für Coyote-Zeit und Sprungpuffer bleiben.
+- [x] Tricks: Halten und Loslassen für Flip, Spin und Grab, Einrasten, Varianten über die Richtung, gleichzeitige Familien. Tests je Regel, darunter: kurzes versehentliches Halten bleibt folgenlos.
+- [x] `trick-names.mjs`: Tabelle Kombination zu Name. Test: alle 19 alten Namen sind erreichbar.
+- [x] Landung: PERFECT, CLEAN, SKETCHY, BAIL nach Abschnitt 3.4. Bail bremst, tötet nicht.
+- [x] Grinds: Typ über die Richtung, Punkte und Flow pro Sekunde, blinkendes Rail-Ende.
+- [x] Combo mit Gliedern, Wiederholungsabschlag, Ring von 1,0 s, Flow-Leiste mit Stufen und SPECIAL.
+- [x] Generator vorläufig anpassen: Lücken-Regel aus Abschnitt 4.2 mit den bisherigen Motiven, damit v5 spielbar ist. Die Chunk-Bibliothek kommt in Phase 5.
+- [x] `sim/replay.mjs`: Eingabeprotokoll (Tick, Aktion, an oder aus) aufzeichnen und abspielen. Test: gleicher Seed und gleiches Protokoll ergeben denselben Endzustand. Im zustandsrelevanten Code nur Grundrechenarten und `Math.sqrt`.
 - [ ] Kamera: fester Zoom je Gerät, Vorhalt von 30 % auf 22 %, vertikales Einrasten bei der Landung. `side-camera.test.mjs` anpassen.
 - [ ] Sturz in 0,9 s, Ergebniskarte fährt ein, Neustart ab 0,4 s per Leertaste, Enter oder Tippen. Namensfeld fängt nur bei Fokus Tasten. Browser-Test: Sturz bis nächster Lauf höchstens 1,5 s; „R" im Namensfeld startet nichts.
 - [ ] Saft: Treffer-Stopp von zwei bis vier Bildern bei PERFECT, Landestaub, Geschwindigkeitslinien ab Fire, aufsteigende Punkte neben der Figur, Brettspur.
-- [ ] Labor: Bots für Halten, Loslassen und Pushen. `tools/lab/report.mjs` prüft die Zielwerte aus Abschnitt 11.
+- [x] Labor: Bots für Halten, Loslassen und Pushen. `tools/lab/report.mjs` prüft die Zielwerte aus Abschnitt 11.
 - [ ] Vorläufige Bedienhilfe im Startbildschirm (drei Zeilen), damit Gate C ohne Erklärung spielbar ist.
 
 **Abnahme:** Alle Zielwerte aus Abschnitt 11 erreicht, soweit sie nicht von Phase 5 abhängen (Grindlänge, Flugzeitanteil). Kein unverschuldeter Trick-Abbruch im Labor. Tests grün.

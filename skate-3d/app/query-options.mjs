@@ -20,3 +20,19 @@ export const farPlaneFromQuery = (search) =>
 // test, captures and the skate lab.
 export const angelFromQuery = (search) =>
   new URLSearchParams(search).get("angel") !== "off";
+
+// `?world=neon` (or city, 1) and `?world=dunes` (or egypt, 2) start a free run in that world:
+// for perf and capture runs of phase 5 part 2, not offered to players (sim/run.mjs worldShift).
+const WORLD_NAMES = Object.freeze({
+  jungle: 0,
+  0: 0,
+  neon: 1,
+  city: 1,
+  1: 1,
+  dunes: 2,
+  egypt: 2,
+  2: 2,
+});
+
+export const worldShiftFromQuery = (search) =>
+  WORLD_NAMES[new URLSearchParams(search).get("world")] ?? 0;

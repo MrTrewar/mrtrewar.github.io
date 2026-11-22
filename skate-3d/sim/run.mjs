@@ -34,7 +34,9 @@ const LONG_AGO = 1e9;
 
 // options.script: fixed motif order instead of the random cycles (tutorial "Erste Line", spec 10).
 // options.tempoScale: assist mode (spec 10: tempo 80 %); the course scales with it, so every window
-// keeps its length in seconds. Both default to the normal run.
+// keeps its length in seconds. options.worldShift (phase 5 part 2, `?world=` of measurement and
+// capture runs): the first stage is that many worlds further (1 Neon, 2 Dunes); tempo, remix and
+// gates stay those of the stage. All default to the normal run.
 export class Run {
   constructor(seed = 1, onEvent = () => {}, options = {}) {
     this.seed = seed >>> 0 || 1;
@@ -42,6 +44,7 @@ export class Run {
     this.onEvent = onEvent;
     this.script = options.script ? [...options.script] : null;
     this.tempoScale = options.tempoScale ?? 1;
+    this.worldShift = options.worldShift ?? 0;
     this.ticks = 0;
     this.time = this.distance = this.y = this.vy = 0;
     this.base = TEMPO.rampFrom * this.tempoScale;
@@ -94,7 +97,7 @@ export class Run {
   }
   // World of the stage (spec 4.3): changes at the gate, never by points.
   get worldIndex() {
-    return worldIndexOfStage(this.stage);
+    return worldIndexOfStage(this.stage + this.worldShift);
   }
   get stage() {
     return stageAt(this.distance);

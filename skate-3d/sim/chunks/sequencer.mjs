@@ -77,8 +77,8 @@ export function chunkSeconds(chunk) {
 
 const pickOne = (run, list) => list[Math.floor(run.random() * list.length)];
 
-function candidates(role, stage, last) {
-  const world = worldOfStage(stage);
+// `world`: the world of the stage (run.worldShift moves it, sim/run.mjs).
+function candidates(role, stage, last, world = worldOfStage(stage)) {
   return CHUNKS.filter(
     (chunk) =>
       chunk.role === role &&
@@ -91,7 +91,8 @@ function candidates(role, stage, last) {
 
 // The chunk for the next slot: the difficulty rises with the share of the stage already laid.
 function choose(run, role, stage, progress, room) {
-  const pool = candidates(role, stage, run.lastChunk).filter(
+  const world = worldOfStage(stage + (run.worldShift ?? 0));
+  const pool = candidates(role, stage, run.lastChunk, world).filter(
     (chunk) => chunkSeconds(chunk) <= room,
   );
   if (!pool.length) return null;
@@ -137,9 +138,9 @@ function queueGate(run, boundary) {
 }
 
 // Seconds the shortest high point of a stage takes (a build-up leaves at least this much room).
-function peakReserve(stage) {
+function peakReserve(stage, world) {
   const shortest = Math.min(
-    ...candidates("peak", stage, null).map((chunk) => chunkSeconds(chunk)),
+    ...candidates("peak", stage, null, world).map((chunk) => chunkSeconds(chunk)),
   );
   return shortest * (isRemix(stage) ? SEQUENCE.remixLength : 1);
 }
@@ -150,7 +151,7 @@ function roleFor(run, end, room, stage) {
   if (end < COURSE.warmupMeters) return { role: "warm", room };
   if (run.peaked)
     return { role: AFTER_PEAK[run.cycle++ % AFTER_PEAK.length], room };
-  const left = room - peakReserve(stage);
+  const left = room - peakReserve(stage, worldOfStage(stage + (run.worldShift ?? 0)));
   // The first stage (longest in seconds) has room for two build-ups, the faster ones for one.
   const builds = end < TEMPO.stageLength ? SEQUENCE.builds : 1;
   if (run.cycle < builds && left > 0) return { role: "build", room: left };
@@ -191,7 +192,7 @@ export function refill(run, place) {
   if (chunk.role === "peak") run.peaked = true;
   run.lastChunk = chunk.id;
   const pieces = withCassette(queued(chunk, chunk.pieces), chunk);
-  const world = worldOfStage(stage);
+  const world = worldOfStage(stage + (run.worldShift ?? 0));
   const remixed =
     isRemix(stage) && chunk.role !== "warm" && chunk.role !== "rest";
   run.upcoming.push(...(remixed ? remixPieces(pieces, world) : pieces));

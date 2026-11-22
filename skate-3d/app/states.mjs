@@ -15,11 +15,9 @@ import {
   RESTART_AFTER,
 } from "../crash-sequence.mjs";
 import { clearHeld } from "../input/held-actions.mjs";
-import { tempoScaleOf } from "../meta/settings.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
-import { updateCamera, updatePalette, view } from "../render/scene.mjs";
+import { updateCamera, view } from "../render/scene.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
-import { Run } from "../sim/run.mjs";
 import { resetBestCombo } from "../ui/best-combo.mjs";
 import { resetHud, updateHud } from "../ui/hud.mjs";
 import { clearFloats } from "../ui/float-points.mjs";
@@ -47,7 +45,7 @@ import { $ } from "./dom.mjs";
 import { buzz } from "./haptics.mjs";
 import { resetGate } from "./gate-flow.mjs";
 import { dropCountdown } from "./pause-flow.mjs";
-import { randomRunSeed, seedFromQuery } from "./query-options.mjs";
+import { enterRunWorld, newRun } from "./new-run.mjs";
 import { onJuiceEvent } from "./juice.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 import { settings, storedSettings } from "./settings.mjs";
@@ -76,24 +74,15 @@ export function resetRun() {
   releaseAllEntities();
   view.effects.reset();
   session.lastBlastSound = 0;
-  view.world.setLevel(0);
   resetGate();
   resetHud();
-  document.body.dataset.level = "jungle";
-  updatePalette(0, true);
   // The tutorial has its own fixed course; assist runs keep away from the daily ghost.
   const tutorial = tutorialRun();
   const assist = storedSettings().assist;
   session.runDaily =
     !tutorial && session.mode === "daily" ? dailyCourse() : null;
-  session.run = new Run(
-    tutorial?.seed ??
-      session.runDaily?.seed ??
-      seedFromQuery(location.search) ??
-      randomRunSeed(),
-    onEvent,
-    tutorial?.options ?? { tempoScale: tempoScaleOf(storedSettings()) },
-  );
+  session.run = newRun({ tutorial, daily: session.runDaily, onEvent });
+  enterRunWorld(session.run, tutorial);
   session.recorder = new ReplayRecorder(session.run);
   session.ghostData =
     session.runDaily && !assist

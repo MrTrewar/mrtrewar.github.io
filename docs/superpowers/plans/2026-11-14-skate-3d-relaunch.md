@@ -21,13 +21,17 @@
 | 0     | Fundament                                               | fertig, eine Abweichung (siehe Notizen) | keine |
 | 1     | Render-Pipeline und Dschungel-Look                      | fertig, Gate A freigegeben 2026-11-21 (Rest-Ausgleich nach Phase 2 verschoben) | **Gate A: Stil**             |
 | 2     | Figur v2                                                | fertig, Gate B freigegeben 2026-11-22 (Runde 4) | **Gate B: Ähnlichkeit**      |
-| 3     | Spielregeln v5, Kamera, Neustart                        | fertig, wartet auf Gate C | **Gate C: Spielgefühl**      |
+| 3     | Spielregeln v5, Kamera, Neustart                        | Phase 3: Überarbeitung nach Gate C (Gate C am 2026-11-22 nicht freigegeben) | **Gate C: Spielgefühl**      |
 | 4     | Oberfläche, Touch, Einstieg                             | offen  | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | offen  | keine                        |
 | 6     | Ton                                                     | offen  | keine                        |
 | 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | offen  | **Gate D: Veröffentlichung** |
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
+
+**Gate C nicht freigegeben (2026-11-22, Nutzer).** Urteil wörtlich: „Langweilig, zu langsam und man muss ja eigentlich nur Leertaste drücken. Man muss sich gar nicht mehr bewegen.“ Diagnose aus den Werten: Pushen/Bremsen ändert mit 0,85–1,15 (Luft ±0,05) fast nichts; Spezifikation 11 verlangte ein Sprungfenster ≥ 300 ms *ohne* Tempo-Eingabe, also baute der Generator jede Lücke ohne Bewegung schaffbar (Ursache von „nur Leertaste“); Anlauf 7,5 → 9,5 m/s in 6 s, +1,1 je Etappe, höchstens 16 m/s ist zu langsam; Tricks sind folgenlos (Flow fällt nur 2,5/s, Flow-Faktor höchstens 1,25), der Bot mit σ 80 ms überlebt 300 s.
+
+**Entscheidung des Nutzers (2026-11-22), alle vier Hebel:** (1) schneller: Start etwa 13 m/s, Anlauf etwa 2 s, etwa +1,5 m/s je Etappe, Höchsttempo etwa 22 m/s, Sprungphysik nachziehen; (2) Bewegung nötig: Pushen/Bremsen 3–4× stärker (Faktor etwa 0,65–1,4) mit schnellerer Reaktion und Wirkung kurz nach dem Absprung, etwa die Hälfte der Hindernisse nur mit Tempo-Eingabe (lange Lücken nur mit Pushen, kurze Landeflächen und enge Abfolgen nur mit Bremsen), vorab lesbar; die 300-ms-Regel ohne Eingabe entfällt, stattdessen Fenster ≥ 300 ms *mit* der richtigen Eingabe; (3) Tricks bringen Tempo: jeder gelandete Trick gibt einen Schub (PERFECT mehr, SKETCHY weniger, BAIL bremst), Flow fällt schneller, mit Untergrenze fürs Tempo; (4) schwerer: engere Landeflächen, häufigere Hindernisse. Neue Laborziele: „nur springen“ < 20 s, guter Bot σ 80 / 120 / 160 = 60–150 / 30–80 / 10–40 s, erste Etappe bei σ 120 40–70 %, 40–60 % der Hindernisse brauchen Tempo-Eingabe, Bot ohne Tricks messbar langsamer, Nahkante bei Fire weiter ≥ 0,8 s, unverschuldete Trick-Abbrüche 0. Spezifikation 3, 4.2 und 11 werden entsprechend geändert, danach Gate C erneut vorlegen.
 
 **Gate A freigegeben (2026-11-21, Nutzer):** Die Stilrichtung stimmt. Die beruhigte Fernebene bleibt; `?backdrop=off` darf als Testoption bleiben. Weiter mit Phase 2, dabei den Rest-Ausgleich beim gerasterten Scroll mit dem Figur-Ziel bauen.
 

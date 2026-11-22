@@ -41,9 +41,6 @@ function worldFacts() {
       .filter((record) => record.precision)
       .map((record) => record.id),
     gate: { active: gate.active, share: gate.share, fade: view.post?.material.uniforms.fadeAmount.value },
-    runwaySurfaces: surfaceRecords()
-      .filter((record) => record.runwayLights)
-      .map((record) => ({ id: record.id, type: record.type, ...record.runwayLights })),
     surfaceThemes: [...new Set(surfaceRecords().map((record) => record.level))],
     shockwaveVisible: effects?.ring.visible,
     level: world?.index,

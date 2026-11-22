@@ -14,9 +14,12 @@ function setSway(part, value) {
 export function applyReducedMotion(value) {
   view.effects?.setReducedMotion(value);
   for (const world of view.world?.worlds || []) {
+    if (world.scene.setReducedMotion) {
+      world.scene.setReducedMotion(value);
+      continue;
+    }
     setSway(world.scene.backdrop, value);
     setSway(world.scene.foreground, value);
-    if (world.scene.runway) world.scene.runway.reducedMotion = value;
   }
   document.body.classList.toggle("reduce-motion", value);
 }

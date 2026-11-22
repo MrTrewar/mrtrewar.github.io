@@ -151,21 +151,12 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
       }
       if(specials.includes(r.trick)&&r.jumpTime>.18&&r.jumpTime<.75&&!specialShots.has(r.trick)){await shot('special-'+r.trick);specialShots.add(r.trick);}
       assert.equal(r.environment.visibleWorlds,1);assert.deepEqual(r.surfaceThemes,[r.level]);
-      if(r.level!==1){assert.deepEqual(r.runwaySurfaces,[]);assert.deepEqual(r.environment.runwayPulse,[]);}
-      // Phase 5: the gate platform is long, so the city checks wait for the first rail in view.
-      if(r.level>0&&r.time-levelSeen.get(r.level)>1.8&&!levelShots.has(r.level)&&(r.level!==1||r.runwaySurfaces.some(e=>e.type==='rail'))) {
+      // Phase 5 part 2: Neon and Dunes are drawn like the jungle (the red runway lamps of the old
+      // city placeholder are gone); the checks ask for their landmarks instead.
+      if(r.level>0&&r.time-levelSeen.get(r.level)>1.8&&!levelShots.has(r.level)) {
         assert.equal(r.level,r.stage%3);await shot(r.environment.id+'-level');levelShots.add(r.level);
-        if(r.level===1){
-          assert.ok(r.environment.neonSigns>=20);assert.ok(r.runwaySurfaces.some(e=>e.type==='rail'));assert.ok(r.runwaySurfaces.some(e=>e.type==='platform'));
-          assert.ok(r.runwaySurfaces.every(e=>e.count>=4&&e.endpoints===4));
-          assert.equal(r.environment.runwayPulse.length,4);assert.ok(r.environment.runwayPulse.every(v=>v>=.45&&v<=1));
-          await shot('city-runway');
-          await page.keyboard.press('p');const lights=(await inspect()).environment.runwayPulse;await page.evaluate(()=>advanceFrames(36));
-          assert.deepEqual((await inspect()).environment.runwayPulse,lights);await page.keyboard.press('p');await page.evaluate(()=>advanceFrames(110));
-          await page.evaluate(()=>rideCourse(18));assert.notDeepEqual((await inspect()).environment.runwayPulse,lights);
-          await shot('city-runway-pulse');checks.push('red runway lamps on rails and platforms','runway pulse freezes during pause');
-        }
-        if(r.level===2)assert.ok(r.environment.pyramids>=5&&r.environment.pharaohs>=5);
+        if(r.level===1){assert.ok(r.environment.signs>=4&&r.environment.train&&r.environment.rain,JSON.stringify(r.environment));checks.push('neon district: readable signs, elevated train, rain');}
+        if(r.level===2){assert.ok(r.environment.pyramids>=5&&r.environment.obelisks>=1&&r.environment.sphinxes>=1&&r.environment.plumes,JSON.stringify(r.environment));checks.push('pharaoh dunes: pyramids, obelisks, sphinx, sand plumes');}
       }
       if(i>=60&&levelShots.has(1)&&levelShots.has(2))break;
     }
@@ -186,7 +177,7 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
     checks.push('blocks of three worlds ridden by the course bot','precision target markings match collision surfaces');
     await shot('ruins');const seed=later.seed;
     await page.keyboard.down('d');await page.evaluate(()=>advanceFrames(900));await page.keyboard.up('d');assert.equal((await inspect()).state,'over');
-    await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.deepEqual((await inspect()).runwaySurfaces,[]);assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).gate.active,false);assert.equal((await inspect()).gate.fade,1);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghostFrames>10);assert.equal((await inspect()).ghostVisible,true);
+    await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).gate.active,false);assert.equal((await inspect()).gate.fade,1);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghostFrames>10);assert.equal((await inspect()).ghostVisible,true);
     checks.push('upper route keyboard traversal','stage tempo','held tricks','grind sparks','perfect landings','combo banking','daily ghost');
     await page.keyboard.press('p');await page.click('#pause-menu');await guide(page,'unlocked');
     const selectedDeck=await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck);
@@ -240,10 +231,10 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
       if(width===390){
         await phone.evaluate(async()=>{window.inspect=(await import('./app/main.mjs')).inspectGame;});await controller(phone);
         await phone.evaluate(()=>{for(let i=0;i<120&&inspect().level!==1&&inspect().state==='playing';i++)rideCourse(30);});
-        const city=await phone.evaluate(()=>inspect());assert.equal(city.state,'playing',JSON.stringify({d:city.distance,y:city.y,support:city.support,speed:city.speed,push:city.push,stats:city.stats,surfaces:city.surfaces.filter(e=>Math.abs(e.at-city.distance)<40)}));assert.equal(city.level,1);assert.ok(city.runwaySurfaces.length>0);
+        const city=await phone.evaluate(()=>inspect());assert.equal(city.state,'playing',JSON.stringify({d:city.distance,y:city.y,support:city.support,speed:city.speed,push:city.push,stats:city.stats,surfaces:city.surfaces.filter(e=>Math.abs(e.at-city.distance)<40)}));assert.equal(city.level,1);assert.equal(city.environment.id,'city');assert.ok(city.surfaces.length>0);
         assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-        await phone.screenshot({path:'/tmp/jungle-side-city-runway-mobile.jpg',type:'jpeg',quality:82});
-        checks.push('city runway lights on mobile at speed');
+        await phone.screenshot({path:'/tmp/jungle-side-neon-mobile.jpg',type:'jpeg',quality:82});
+        checks.push('neon district on mobile at speed');
       }
       await phone.close();
     }
@@ -286,19 +277,18 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
       const paused=fx.crashAge===age&&fx.burstCount===count;
       fx.reset();fx.update(2,{speed:0},false);return {paused,bursts:fx.burstCount,particles:fx.activeCount};
     });assert.deepEqual(effectLifecycle,{paused:true,bursts:0,particles:0});
-    const steadyLamps=await reduced.evaluate(async()=>{
+    // Phase 5 part 2: under reduced motion the rain and the sand plumes stay off; halos are depth
+    // tested and no world uses point lights.
+    const calmWorlds=await reduced.evaluate(async()=>{
       const THREE=await import('three'),{WorldScene}=await import('./world-scene.mjs');
-      const world=new WorldScene(new THREE.Scene(),{play:new THREE.Scene(),overlay:new THREE.Scene(),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});world.setLevel(1);
-      world.update(400,2,1);const before=world.diagnostics.runwayPulse;world.update(500,10,1);
-      const entity={id:1,type:'rail',length:24,width:.18},beforeEntity=JSON.stringify(entity),mesh=world.surface(entity);
-      let pointLights=0,transparent=0;
-      mesh.traverse(o=>{if(o.isPointLight)pointLights++;if(o.material?.transparent){transparent++;assertDepth(o);}});
-      function assertDepth(o){if(!o.material.depthTest||o.material.depthWrite)throw Error('Invalid halo depth settings');}
-      return {before,after:world.diagnostics.runwayPulse,reduced:world.diagnostics.runwayReducedMotion,markers:mesh.userData.runwayLights,pointLights,transparent,unchanged:beforeEntity===JSON.stringify(entity)};
+      const world=new WorldScene(new THREE.Scene(),{play:new THREE.Scene(),overlay:new THREE.Scene(),reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches});
+      const facts=[1,2].map(level=>{world.setLevel(level);world.update(400,2);return world.diagnostics;});
+      let pointLights=0,badHalos=0;
+      for(const {root} of world.worlds)root.traverse(o=>{if(o.isPointLight)pointLights++;if(o.material?.blending===THREE.AdditiveBlending&&(!o.material.depthTest||o.material.depthWrite))badHalos++;});
+      return {rain:facts[0].rain,plumes:facts[1].plumes,pointLights,badHalos};
     });
-    assert.deepEqual(steadyLamps.before,[.82,.82,.82,.82]);assert.deepEqual(steadyLamps.after,steadyLamps.before);assert.equal(steadyLamps.reduced,true);
-    assert.equal(steadyLamps.pointLights,0);assert.ok(steadyLamps.transparent>0);assert.ok(steadyLamps.markers.count>4);assert.equal(steadyLamps.unchanged,true);
-    checks.push('reduced-motion runway lights stay steady','depth-tested pixel halos without point lights','reduced-motion crash','pause and reset cancel pending blasts');
+    assert.deepEqual(calmWorlds,{rain:false,plumes:false,pointLights:0,badHalos:0});
+    checks.push('reduced motion: no rain, no sand plumes','depth-tested pixel halos without point lights','reduced-motion crash','pause and reset cancel pending blasts');
     checks.push('mobile portrait / landscape / small screen','touch controls (← moves the rider like A)','reduced motion and blocked storage');assert.deepEqual(errors,[]);
     console.log(JSON.stringify({result:'PASS',checks},null,2));
   } finally { await browser.close(); }

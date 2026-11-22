@@ -17,7 +17,7 @@ import {
 import { WORLDS } from "../worlds.mjs";
 import { cameraReserve, introRiderShare, playField } from "../ui/layout.mjs";
 import { WorldScene } from "../world-scene.mjs";
-import { JUNGLE } from "./palettes.mjs";
+import { DUNES, JUNGLE, NEON } from "./palettes.mjs";
 import {
   PIXELS_PER_UNIT,
   chooseGrid,
@@ -51,7 +51,7 @@ export const view = {
   world: null,
   effects: null,
   grid: null,
-  sky: null,
+  skies: [],
   skyColor: new THREE.Color("#426d63"),
   viewWidth: 40,
   viewHeight: 24,
@@ -108,8 +108,11 @@ export function resizeScene() {
   view.viewWidth = grid.unitsWide;
   view.viewHeight = grid.unitsHigh;
   view.topReserve = (cameraReserve() * ratio) / grid.scale / PIXELS_PER_UNIT;
-  view.sky?.dispose();
-  view.sky = skyTexture(JUNGLE.sky, grid.gameWidth, grid.gameHeight);
+  // One banded sky per world (spec 6.2), at game resolution.
+  for (const sky of view.skies) sky.dispose();
+  view.skies = [JUNGLE, NEON, DUNES].map((palette) =>
+    skyTexture(palette.sky, grid.gameWidth, grid.gameHeight),
+  );
   updateCamera(0, true);
   updatePalette(0, true);
 }
@@ -200,7 +203,9 @@ export function updatePalette(dt, snap = false) {
   const level = WORLDS[view.world.index];
   const blend = snap ? 1 : 1 - Math.exp(-dt * 2.5);
   view.skyColor.lerp(new THREE.Color(level.sky), blend);
-  backdrop.background = view.world.active.usesSky ? view.sky : view.skyColor;
+  backdrop.background = view.world.active.usesSky
+    ? view.skies[view.world.index]
+    : view.skyColor;
   backdrop.fog.color.copy(view.skyColor);
   backdrop.fog.near = THREE.MathUtils.lerp(
     backdrop.fog.near,
@@ -260,8 +265,6 @@ export function precompileShaders(extraScenes = []) {
       object.visible = true;
     });
   }
-  const samples = view.world.sampleSurfaces();
-  for (const group of samples) view.scene.add(group);
   const { renderer, camera, post } = view;
   renderer.setRenderTarget(post.target);
   renderer.compile(view.backdrop, camera);
@@ -274,8 +277,4 @@ export function precompileShaders(extraScenes = []) {
   renderer.setRenderTarget(null);
   renderer.compile(post.scene, post.camera);
   for (const object of hidden) object.visible = false;
-  for (const group of samples) {
-    view.scene.remove(group);
-    group.traverse((child) => child.isInstancedMesh && child.dispose());
-  }
 }

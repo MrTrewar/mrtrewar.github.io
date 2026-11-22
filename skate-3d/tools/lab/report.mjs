@@ -1,9 +1,10 @@
 // Balancing lab: measures the current rules and compares them with the goals of spec section 11.
-// node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks] [--out datei.md]
+// node skate-3d/tools/lab/report.mjs [--quick] [--detail] [--only windows,survival,tricks,movement] [--out datei.md]
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
 import { RULESET } from "../../sim/constants.mjs";
+import { measureMovement } from "./measure-movement.mjs";
 import { measureSurvival } from "./measure-survival.mjs";
 import { measureTricks } from "./measure-tricks.mjs";
 import { measureWindows } from "./measure-windows.mjs";
@@ -31,6 +32,11 @@ const MEASUREMENTS = Object.freeze({
     run: measureTricks,
     full: { seeds: 100, seconds: 300 },
     quick: { seeds: 4, seconds: 60 },
+  },
+  movement: {
+    run: measureMovement,
+    full: { seeds: 100, limitSeconds: 300 },
+    quick: { seeds: 3, limitSeconds: 60 },
   },
 });
 
@@ -69,8 +75,9 @@ export function targetTable(metrics) {
     ["Kennzahl", "Ziel v5", "Stand Phase 3 (Gate C)", "Gemessen", "Status"],
     TARGETS.map((target) => {
       const value = metrics[target.metric];
-      const status =
-        target.from && !Number.isFinite(value)
+      const status = target.documented
+        ? "dokumentiert"
+        : target.from && !Number.isFinite(value)
           ? `erst mit ${target.from}`
           : evaluateTarget(target, value);
       const note = target.phase ? ` (hängt von Phase ${target.phase} ab)` : "";

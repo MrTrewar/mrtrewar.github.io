@@ -80,6 +80,30 @@ export const TARGETS = Object.freeze([
     today: "0 %",
     goal: { max: 0 },
   }),
+  // Since gate C, second showing (2026-11-22): the rider moves in the frame (measure-movement.mjs).
+  Object.freeze({
+    metric: "reactionPixelMs",
+    label: "Reaktion: Tastendruck bis die Figur 1 Spiel-Pixel pro Bild wandert (A/D am Boden, langsamster Fall)",
+    unit: "ms",
+    today: "entfällt (Figur stand fest im Bild)",
+    goal: { max: 200 },
+  }),
+  Object.freeze({
+    metric: "pathAfterSecondStart",
+    label: "Weg im Bild nach 1 s D bei 13 m/s, Anteil der Bildbreite (nur dokumentiert)",
+    unit: "%",
+    today: "0 %",
+    goal: {},
+    documented: true,
+  }),
+  Object.freeze({
+    metric: "previewLossFireP90",
+    label: "Vorschau-Verlust durch den Versatz bei Fire im Lauf, Bot σ 80 ms (p90, nur dokumentiert)",
+    unit: "s",
+    today: "entfällt",
+    goal: {},
+    documented: true,
+  }),
   Object.freeze({
     metric: "airtimeShare",
     label: "Anteil Flugzeit (nur dokumentiert)",
@@ -120,6 +144,7 @@ export function formatMetric(target, value) {
 
 export function formatGoal(target) {
   const { min, max } = target.goal;
+  if (min === undefined && max === undefined) return "–";
   if (min !== undefined && max !== undefined)
     return `${formatMetric(target, min)} bis ${formatMetric(target, max)}`;
   if (min !== undefined) return `mindestens ${formatMetric(target, min)}`;

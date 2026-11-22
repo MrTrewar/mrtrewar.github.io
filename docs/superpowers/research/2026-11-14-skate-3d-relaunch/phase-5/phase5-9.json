@@ -1,0 +1,38 @@
+[
+ {
+  "size": "desk",
+  "taken": [
+   "desk-block.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 1624.2565604797283,
+   "state": "playing"
+  },
+  "errors": []
+ },
+ {
+  "size": "land",
+  "taken": [
+   "land-block.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 1624.2565604797283,
+   "state": "playing"
+  },
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "taken": [
+   "phone-block.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 1624.2565604797283,
+   "state": "playing"
+  },
+  "errors": []
+ }
+]

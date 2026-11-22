@@ -52,6 +52,8 @@ function worldFacts() {
     environment: world?.diagnostics,
     score: run?.score,
     explosionBursts: effects?.burstCount,
+    splashWaiting: effects?.splash.waiting,
+    propsShown: view.props?.shown,
     visibleBursts: effects?.visibleBursts,
     railEndMarker: effects?.railEnd.visible,
     hitStop: session.hitStop,

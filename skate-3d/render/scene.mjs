@@ -24,6 +24,7 @@ import {
   scrollRemainder,
   snapToGrid,
 } from "./pixel-grid.mjs";
+import { CourseProps } from "./course-props.mjs";
 import { PostPass } from "./post-pass.mjs";
 import { skyTexture } from "./sky.mjs";
 
@@ -189,6 +190,7 @@ export function buildScene() {
     reducedMotion: settings.reducedMotion,
     farPlane: farPlaneFromQuery(location.search),
   });
+  view.props = new CourseProps(play);
   view.effects = new PixelEffects(overlay, play, settings.reducedMotion);
   resizeScene();
 }

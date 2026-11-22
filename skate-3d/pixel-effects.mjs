@@ -12,6 +12,7 @@ import {
 import { ParticlePool } from "./render/particle-pool.mjs";
 import { RailEndMarker } from "./render/rail-end-marker.mjs";
 import { RideParticles } from "./render/ride-particles.mjs";
+import { WaterSplash } from "./render/water-splash.mjs";
 
 export { CRASH_DURATION, explosionFrame } from "./crash-sequence.mjs";
 
@@ -73,6 +74,7 @@ export class PixelEffects {
     this.pool = new ParticlePool(overlay, POOL_SIZE);
     this.ride = new RideParticles(this.pool, reducedMotion);
     this.railEnd = new RailEndMarker(overlay, reducedMotion);
+    this.splash = new WaterSplash(this.pool);
     const atlas = burstAtlas();
     // All bursts are built; with reduced motion only the first fires (switchable at runtime).
     this.bursts = crashSequence(false).map((spec) => {
@@ -117,6 +119,7 @@ export class PixelEffects {
     this.pool.reset();
     this.ride.reset();
     this.railEnd.hide();
+    this.splash.reset();
     for (const burst of this.bursts) {
       burst.fired = false;
       burst.sprite.visible = false;
@@ -205,6 +208,11 @@ export class PixelEffects {
     this.updateBursts();
   }
 
+  // The jungle's fall ends in the river (render/water-splash.mjs); call right after crash().
+  splashWater(z = 0) {
+    this.splash.start(z, this.reducedMotion);
+  }
+
   updateBursts() {
     for (const burst of this.activeBursts()) {
       const age = this.crashAge - burst.spec.delay;
@@ -235,6 +243,7 @@ export class PixelEffects {
     if (this.crashAge !== null) {
       this.crashAge = Math.min(CRASH_DURATION, this.crashAge + dt);
       this.updateBursts();
+      this.splash.update(dt);
     }
     if (playing && run.rail) {
       this.emitBudget += dt * (90 + run.speed * 2);

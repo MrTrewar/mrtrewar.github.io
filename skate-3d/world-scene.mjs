@@ -3,6 +3,8 @@ import { Batch, pixelMaterial } from './jungle-scene.mjs';
 import { JungleScene } from './render/worlds/jungle.mjs';
 import { LegacySurfaces } from './render/legacy-surfaces.mjs';
 import { WORLDS } from './worlds.mjs';
+import { addLegacyBlockMarks } from './render/legacy-blocks.mjs';
+import { moverDrawn } from './sim/surfaces.mjs';
 import { CityRunwayLights } from './city-runway.mjs';
 
 const cube = new THREE.BoxGeometry(1, 1, 1);
@@ -239,11 +241,11 @@ export class WorldScene {
   update(distance, time, camera = { z: 0, y: 0, width: 40, height: 24 }) {
     this.active.update(distance, time, camera);
   }
-  syncSurfaces(entities, scroll) {
+  syncSurfaces(entities, scroll, time = 0) {
     const active = this.active;
     for (const world of this.worlds) if (world.scene !== active) world.scene.clearSurfaces?.();
-    if (active.syncSurfaces) { this.legacy.clear(); active.syncSurfaces(entities, scroll); return; }
-    this.legacy.sync(entities, scroll, this.index, entity => this.surface(entity));
+    if (active.syncSurfaces) { this.legacy.clear(); active.syncSurfaces(entities, scroll, time); return; }
+    this.legacy.sync(entities, scroll, this.index, entity => this.surface(entity), time);
   }
   // One platform, one precision deck and one rail per pre-relaunch world, built only so their
   // materials can be compiled at load time instead of at the first world change.
@@ -266,7 +268,10 @@ export class WorldScene {
     return this.active.syncSurfaces ? this.active.surfaceRecords.map(record => ({ ...record, level: this.index })) : this.legacy.records;
   }
   surface(entity) {
-    const mesh = this.worlds[this.index].scene.surface(entity); mesh.userData.level = this.index;
+    // A moving roof is built with its drawn length (render/surface-pose.mjs moves it).
+    const drawn = entity.drift ? { ...entity, length: moverDrawn(entity, entity.at).length } : entity;
+    const mesh = this.worlds[this.index].scene.surface(drawn); mesh.userData.level = this.index;
+    addLegacyBlockMarks(mesh, drawn, WORLDS[this.index].id);
     if (entity.motif === 'precision') {
       const marks = new Batch(mesh);
       for (const end of [-1, 1]) for (let i = 0; i < 3; i++) {

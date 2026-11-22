@@ -79,14 +79,17 @@ export class TiledPool {
     this.count = 0;
   }
 
-  // part: { x, y, z, size: [x, y, z], color?, origin: [u, v] } in world units.
-  push(part, offsetY, offsetZ) {
+  // part: { x, y, z, size: [x, y, z], color?, origin: [u, v], tilt? } in world units; tilt turns
+  // the box about x (positive raises its -z end: a kicker or a slope seen from the side).
+  // color: a THREE.Color or a hex string; `color` overrides it (a pulsing glow).
+  push(part, offsetY, offsetZ, color = null) {
     if (this.count >= this.capacity) return;
     transform.position.set(part.x, part.y + offsetY, part.z + offsetZ);
+    transform.rotation.set(part.tilt ?? 0, 0, 0);
     transform.scale.set(...part.size);
     transform.updateMatrix();
     this.mesh.setMatrixAt(this.count, transform.matrix);
-    this.mesh.setColorAt(this.count, tint.set(part.color || "#ffffff"));
+    this.mesh.setColorAt(this.count, tint.set(color || part.color || "#ffffff"));
     this.origins.setXY(this.count, part.origin[0], part.origin[1]);
     this.count++;
   }

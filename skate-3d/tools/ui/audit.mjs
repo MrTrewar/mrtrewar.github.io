@@ -55,7 +55,13 @@ async function measure(page, state, size) {
   await page.evaluate(() => window.hideText(true));
   const image = decodePng(await page.screenshot());
   await page.evaluate(() => window.hideText(false));
-  const texts = facts.texts.map((text) => {
+  // A rising float label fades out after 0.7 s by design (ui/float-points.mjs); while it fades it
+  // is no longer meant to be read, so its contrast counts only at full opacity (phase 5: the new
+  // course timing put a fading label into the flight capture).
+  const readable = facts.texts.filter(
+    (text) => !(text.key.startsWith("#float-points") && text.opacity < 1),
+  );
+  const texts = readable.map((text) => {
     const color = parseColor(text.color);
     const alpha = color.alpha * text.opacity;
     return {

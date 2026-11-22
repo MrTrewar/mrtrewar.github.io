@@ -43,7 +43,8 @@ async function rideOnce(page) {
   const afterRide = await snapshot(page);
   await page.evaluate(() => {
     window.releaseBot();
-    for (let frame = 0; frame < 1800 && window.inspect().state !== "over"; frame++) window.advanceFrames(1);
+    // Phase 5: longer platforms, an idle rider falls later; then the angel flight until a hit.
+    for (let frame = 0; frame < 5400 && window.inspect().state !== "over"; frame++) window.advanceFrames(1);
   });
   return { afterWarmup, afterRide, egypt };
 }

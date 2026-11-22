@@ -31,8 +31,8 @@ export class JungleScene {
     this.foreground.update(distance, time, camera);
   }
 
-  syncSurfaces(entities, scroll) {
-    this.surfaces.sync(entities, scroll);
+  syncSurfaces(entities, scroll, time) {
+    this.surfaces.sync(entities, scroll, time);
   }
 
   clearSurfaces() {

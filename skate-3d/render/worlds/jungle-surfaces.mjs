@@ -4,22 +4,28 @@ import * as THREE from "three";
 
 import { JUNGLE } from "../palettes.mjs";
 import { TiledPool } from "../tiled-pool.mjs";
+import { surfacePose } from "../surface-pose.mjs";
+import { blockParts } from "./jungle-blocks.mjs";
+import {
+  DECK_HEIGHT,
+  EDGE,
+  EDGE_HEIGHT,
+  PX,
+  RIVER_Y,
+  color,
+  column,
+  facePart,
+  supportParts,
+} from "./jungle-parts.mjs";
 
-const PX = 1 / 16;
-const DECK_HEIGHT = 12 * PX;
-const EDGE_HEIGHT = 2 * PX;
 const RAIL_HEIGHT = 3 * PX;
-// Supports end inside the river mist (see jungle-foreground.mjs).
-const RIVER_Y = -9.3;
 const POOL_CAPACITY = Object.freeze({
   stone: 160,
   planks: 160,
   support: 160,
   metal: 200,
-  solid: 320,
+  solid: 420,
 });
-const color = (hex) => new THREE.Color(hex);
-const EDGE = color(JUNGLE.edge);
 const RAIL = color(JUNGLE.rail);
 const MARK = color(JUNGLE.precisionMark);
 const PUSH_MARK = color(JUNGLE.pushMark);
@@ -34,52 +40,10 @@ const ARROW_ROWS = Object.freeze([
   [-8, -2],
   [-10, 0],
 ]);
-const CAP = color(JUNGLE.tiles.support[2]);
-
-// A box spanning from `top` down to `bottom` (heights relative to the entity top).
-// Texture v is 0 at the top edge, so the lit tile row always sits right under it.
-const column = (pool, z, top, bottom, depth, width) => ({
-  pool,
-  x: 0,
-  y: (top + bottom) / 2,
-  z,
-  size: [depth, top - bottom, width],
-  origin: [-z + width / 2, -(top - bottom) / 2],
-});
-
-function supportParts(entity, offsets, width) {
-  const bottom = RIVER_Y - entity.y;
-  return offsets.flatMap((z) => [
-    column(
-      "support",
-      z,
-      -DECK_HEIGHT,
-      bottom,
-      Math.min(entity.width, 1.6) * 0.8,
-      width,
-    ),
-    {
-      pool: "solid",
-      x: 0.02,
-      y: -DECK_HEIGHT - PX,
-      z,
-      size: [Math.min(entity.width, 1.6) * 0.8 + 0.04, 2 * PX, width + 0.25],
-      color: CAP,
-      origin: [0, 0],
-    },
-  ]);
-}
-
-// A flat box on the front face of a deck (slightly wider than the deck, so it reads from the side).
-const facePart = (width, y, z, height, depth, tint) => ({
-  pool: "solid",
-  x: 0.04,
-  y,
-  z,
-  size: [width + 0.08, height, depth],
-  color: tint,
-  origin: [0, 0],
-});
+// Mushroom spots and cap edge pulse between the glow tone and almost white.
+const GLOW_DIM = color(JUNGLE.mushroomGlow);
+const GLOW_BRIGHT = color("#f6f0ff");
+const glowTint = new THREE.Color();
 
 // Push cue: four ">" arrows on the last metres of the take-off and an orange edge line there.
 // Forward is -z (screen x grows towards -z), so the far end sits at -length / 2.
@@ -106,7 +70,7 @@ function brakeParts({ length, width }) {
 }
 
 function deckParts(entity) {
-  const parts = [...plainDeckParts(entity)];
+  const parts = [...(blockParts(entity) ?? plainDeckParts(entity))];
   if (entity.cue === "push") parts.push(...pushCueParts(entity));
   if (entity.motif === "stone" || entity.motif === "brake")
     parts.push(...brakeParts(entity));
@@ -212,15 +176,20 @@ export class JungleSurfaces {
     return this.partsById.get(entity.id);
   }
 
-  // entities: simulated surfaces; scroll: snapped distance, so all decks move in whole pixels together.
-  sync(entities, scroll) {
+  // entities: simulated surfaces; scroll: snapped distance, so all decks move in whole pixels
+  // together; time: run time (crumbling plates shake and fall, mushrooms pulse).
+  sync(entities, scroll, time = 0) {
     for (const pool of Object.values(this.pools)) pool.begin();
     const live = new Set();
+    const pulse = 0.5 + 0.5 * Math.sin(time * 5);
+    glowTint.copy(GLOW_DIM).lerp(GLOW_BRIGHT, 0.2 + 0.8 * pulse);
     for (const entity of entities) {
       live.add(entity.id);
-      const offsetZ = scroll - entity.at;
+      const pose = surfacePose(entity, scroll, time);
+      if (!pose.visible) continue;
+      const offsetZ = scroll - pose.at;
       for (const part of this.partsFor(entity))
-        this.pools[part.pool].push(part, entity.y, offsetZ);
+        this.pools[part.pool].push(part, entity.y + pose.drop, offsetZ, part.glow ? glowTint : null);
     }
     for (const pool of Object.values(this.pools)) pool.end();
     for (const id of this.partsById.keys())

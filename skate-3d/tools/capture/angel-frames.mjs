@@ -2,6 +2,7 @@
 // crash to the shooter, shooter frames while the dodging bot flies (keys like a player), and the
 // result card with the summed score, per size.
 // node skate-3d/tools/capture/angel-frames.mjs --out <ordner> [--size desk,land,phone] [--shots 4,15,30]
+//   [--world neon|dunes]  (falls in that world, so the angel meets its enemies; file names get it)
 // Deterministic like gate-c.mjs (seeded Math.random, virtual clock, run seed 3892833116).
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -30,6 +31,7 @@ function readOptions() {
       size: { type: "string", default: "desk,land,phone" },
       shots: { type: "string", default: "4,15,30" },
       "run-seed": { type: "string", default: "3892833116" },
+      world: { type: "string", default: "" },
     },
   });
   if (!values.out) throw new Error("--out <ordner> fehlt");
@@ -38,6 +40,7 @@ function readOptions() {
     sizes: values.size.split(",").map((size) => size.trim()),
     shots: values.shots.split(",").map(Number),
     runSeed: values["run-seed"],
+    world: values.world,
   };
 }
 
@@ -46,7 +49,8 @@ async function captureSize(browser, size, options) {
   const { context, page, errors } = await newGamePage(browser, viewport, [
     [deterministicPage, 7],
   ]);
-  await page.goto(`${GAME_URL}?seed=${options.runSeed}`, {
+  const world = options.world ? `&world=${options.world}` : "";
+  await page.goto(`${GAME_URL}?seed=${options.runSeed}${world}`, {
     waitUntil: "networkidle",
   });
   await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
@@ -91,7 +95,7 @@ async function captureSize(browser, size, options) {
     flown = second;
     if (state !== "angel") break;
     await page.screenshot({
-      path: path.join(options.out, `shooter-${size}-${second}s.png`),
+      path: path.join(options.out, `shooter-${options.world || "jungle"}-${size}-${second}s.png`),
     });
   }
   // Let the angel be hit: no more dodging.

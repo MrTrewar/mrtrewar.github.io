@@ -23,7 +23,8 @@ const heapAt = (page) =>
     };
   });
 
-export async function measureAngel(browser, { size, throttle, seed }) {
+// world: the run starts there (?world=), so the angel meets that world's enemies (round 2).
+export async function measureAngel(browser, { size, throttle, seed, world }) {
   const { context, page, errors } = await newGamePage(
     browser,
     VIEWPORTS[size],
@@ -31,7 +32,8 @@ export async function measureAngel(browser, { size, throttle, seed }) {
   );
   try {
     const cdp = await context.newCDPSession(page);
-    await page.goto(`${GAME_URL}?seed=${RUN_SEED}&v=perf-angel`, {
+    const worldQuery = world ? `&world=${world}` : "";
+    await page.goto(`${GAME_URL}?seed=${RUN_SEED}&v=perf-angel${worldQuery}`, {
       waitUntil: "networkidle",
     });
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });

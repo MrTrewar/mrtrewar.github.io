@@ -138,10 +138,11 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
       assert.deepEqual(r.precisionSurfaces.sort((a,b)=>a-b),r.surfaces.filter(e=>e.motif==='precision').map(e=>e.id).sort((a,b)=>a-b));
       if(!precisionShot&&r.surfaces.some(e=>e.motif==='precision'&&e.at>r.distance&&e.at-r.distance<r.speed*1.3)){await shot('precision-approach');precisionShot=true;}
       // Phase 5: the world changes at the stage gate with a 0.5 s pixel dissolve (was a score countdown).
-      if(!gateChecked&&r.stage===0&&520-r.distance<r.speed*1.2){
+      // The next gate after the loop starts (the rail search before it may already pass the first one).
+      if(!gateChecked&&520*(r.stage+1)-r.distance<r.speed*1.2){const gateAt=520*(r.stage+1);
         await page.evaluate(()=>{for(let i=0;i<150&&!inspect().gate.active;i++)rideCourse(1);});
         const passing=await inspect();assert.ok(passing.gate.active&&passing.gate.fade<1,JSON.stringify(passing.gate));
-        assert.equal(passing.level,1);assert.ok(Math.abs(passing.distance-520)<1,String(passing.distance));
+        assert.equal(passing.level,(r.stage+1)%3);assert.ok(Math.abs(passing.distance-gateAt)<1,String(passing.distance));
         await page.evaluate(()=>rideCourse(12));await shot('gate-dissolve');
         await page.keyboard.press('p');const held=(await inspect()).gate.fade;
         const stageText=await page.$eval('#stage-line',e=>e.getAttribute('aria-valuetext'));
@@ -158,7 +159,8 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
         if(r.level===1){assert.ok(r.environment.signs>=4&&r.environment.train&&r.environment.rain,JSON.stringify(r.environment));checks.push('neon district: readable signs, elevated train, rain');}
         if(r.level===2){assert.ok(r.environment.pyramids>=5&&r.environment.obelisks>=1&&r.environment.sphinxes>=1&&r.environment.plumes,JSON.stringify(r.environment));checks.push('pharaoh dunes: pyramids, obelisks, sphinx, sand plumes');}
       }
-      if(i>=60&&levelShots.has(1)&&levelShots.has(2))break;
+      // Ride on until three block kinds were met too (where the loop starts depends on the rail search).
+      if(i>=60&&levelShots.has(1)&&levelShots.has(2)&&await page.evaluate(()=>['kicker','crumble','ledge','mover','runout','block'].filter(m=>seen.motifs[m]).length>=3))break;
     }
     assert.ok(gateChecked);assert.ok(await page.evaluate(()=>gateSeen.length>=2&&gateSeen.every(g=>g.fade<1&&Math.abs(g.distance-520*g.stage)<1)),JSON.stringify(await page.evaluate(()=>gateSeen)));checks.push('pixel dissolve at every stage gate','pause holds the dissolve');
     // Phase 5 part 2: tricks fill the flow bar again (CLEAN/PERFECT +16/+28), so the course bot reaches

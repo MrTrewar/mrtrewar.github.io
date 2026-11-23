@@ -4,7 +4,16 @@
 import { $, isMobile } from "../app/dom.mjs";
 import { t } from "./i18n.mjs";
 
-const IDS = Object.freeze(["angel-skip", "angel-title", "angel-hud", "angel-chain"]);
+const IDS = Object.freeze([
+  "angel-skip",
+  "angel-title",
+  "angel-hud",
+  "angel-chain",
+  "angel-callout",
+]);
+// A callout (power-up, big enemy) stays this long.
+const CALLOUT_TIME = 1.3;
+const callout = { until: 0 };
 
 function element(tag, id, className, parent = document.body) {
   const node = document.createElement(tag);
@@ -29,9 +38,18 @@ export function buildAngelHud() {
   element("strong", "angel-score", "num", hud).hidden = false;
   const meta = element("p", "angel-meta", "score-meta", hud);
   meta.hidden = false;
-  for (const id of ["angel-label", "angel-skate", "angel-height"])
+  for (const id of ["angel-label", "angel-skate", "angel-height", "angel-power"])
     element("span", id, "", meta).hidden = false;
   element("span", "angel-chain", "angel-chain");
+  const shout = element("p", "angel-callout", "angel-callout");
+  shout.setAttribute("role", "status");
+}
+
+// text: already translated; now: the visual clock in seconds.
+export function showAngelCallout(text, now) {
+  $("angel-callout").textContent = text;
+  $("angel-callout").hidden = false;
+  callout.until = now + CALLOUT_TIME;
 }
 
 export function showSkipHint(visible) {
@@ -46,7 +64,13 @@ export function showAngelTitle(visible) {
 }
 
 // skate: booked skate points; run: the AngelRun; point: CSS position over the angel's head.
-export function updateAngelHud(skate, run, point) {
+export function updateAngelHud(skate, run, point, now = 0) {
+  if (now >= callout.until) $("angel-callout").hidden = true;
+  const { power } = run;
+  $("angel-power").textContent = t(power.shield ? "angel.powerShield" : "angel.power", {
+    rate: power.rate,
+    spread: power.spread,
+  });
   $("angel-hud").hidden = false;
   $("angel-label").textContent = t("angel.angel");
   $("angel-skate").textContent = `${t("angel.skate")} ${skate}`;

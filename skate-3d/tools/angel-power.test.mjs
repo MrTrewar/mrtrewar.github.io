@@ -116,3 +116,28 @@ test("with pickups off nothing drops and the waves are the same as with them", (
   assert.ok(on.dropped > 0);
   assert.deepEqual([on.spawned, on.seed], [off.spawned, off.seed]);
 });
+
+test("a pickup of a kind already at level 3 is announced as full and brings bonus points", () => {
+  const events = [];
+  const run = quietRun({ onEvent: (event) => events.push(event) });
+  for (let index = 0; index < 4; index++) run.collect({ kind: "rate" });
+  assert.deepEqual(
+    events.map(({ level, full }) => [level, full]),
+    [
+      [1, false],
+      [2, false],
+      [3, false],
+      [3, true],
+    ],
+  );
+  assert.equal(run.score, POWER.bonus);
+});
+
+test("a fatal enemy shot names its kind for the card", () => {
+  const run = quietRun();
+  seconds(run, 2);
+  run.spawnEnemyShot(run.x, run.y, 0, 0, "banana");
+  run.tick();
+  assert.equal(run.cause, "shot");
+  assert.equal(run.result().shotKind, "banana");
+});

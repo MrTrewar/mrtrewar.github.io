@@ -7,6 +7,7 @@ import { chooseAngelGrid, fieldForGrid } from "../angel/field.mjs";
 import { rig } from "../rider/rig.mjs";
 import { AngelActors } from "./angel-actors.mjs";
 import { AngelBackdrop } from "./angel-backdrop.mjs";
+import { setFieldClip } from "./angel-instances.mjs";
 import { PIXELS_PER_UNIT } from "./pixel-grid.mjs";
 import { riderView } from "./rider.mjs";
 import { ANCHOR_TEXEL, SPRITE_TEXELS } from "./rider-sprite.mjs";
@@ -85,6 +86,7 @@ export function enterAngelScene() {
   // Phase 5 part 2: the sky keeps the colours of the world the rider fell in.
   angelView.scenery.sky.setWorld(view.world?.index ?? 0);
   angelView.field = fieldForGrid(grid);
+  setFieldClip(angelView.field.width);
   angelView.scenery.resize(
     {
       width: grid.unitsWide,

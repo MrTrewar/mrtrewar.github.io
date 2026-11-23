@@ -94,6 +94,7 @@ export class AngelRun {
     this.altitude = 0;
     this.over = false;
     this.cause = null;
+    this.shotKind = null;
   }
 
   random() {
@@ -253,6 +254,7 @@ export class AngelRun {
       bestChain: this.bestChain,
       altitude: Math.floor(this.altitude),
       cause: this.cause,
+      shotKind: this.shotKind,
     };
   }
 

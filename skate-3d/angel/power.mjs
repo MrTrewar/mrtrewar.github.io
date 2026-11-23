@@ -54,10 +54,11 @@ export function collect(run, pickup) {
     power.shield = true;
     return { type: "power", kind, level: 1 };
   }
-  if (power[kind] === 3) run.score += POWER.bonus;
+  const full = power[kind] === 3;
+  if (full) run.score += POWER.bonus;
   power[kind] = Math.min(3, power[kind] + 1);
   power[`${kind}Left`] = POWER.levelTime;
-  return { type: "power", kind, level: power[kind] };
+  return { type: "power", kind, level: power[kind], full };
 }
 
 // The shield takes a hit: true if it did.

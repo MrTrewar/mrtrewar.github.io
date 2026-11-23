@@ -20,5 +20,6 @@ export function totalResult(skate, angel) {
     bestChain: angel?.bestChain ?? 0,
     altitude: angel?.altitude ?? 0,
     cause: angel?.cause ?? null,
+    shotKind: angel?.shotKind ?? null,
   });
 }

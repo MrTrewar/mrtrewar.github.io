@@ -40,9 +40,10 @@ import {
   showSkipHint,
   updateAngelHud,
 } from "../ui/angel-hud.mjs";
+import { onAngelEvent } from "./angel-events.mjs";
 import { $ } from "./dom.mjs";
 import { angelFromQuery } from "./query-options.mjs";
-import { audio, session } from "./session.mjs";
+import { session } from "./session.mjs";
 import { settings } from "./settings.mjs";
 
 const MAX_BACKLOG = 0.15;
@@ -99,19 +100,6 @@ export function skipAngel() {
   return true;
 }
 
-function onAngelEvent(event) {
-  const { actors } = angelView;
-  if (event.type === "kill") {
-    actors.burst(event.kind, event.x, event.y, 16, 8);
-    audio.hit("aftershock");
-  } else if (event.type === "hit")
-    actors.burst(event.kind, event.x, event.y, 3, 4);
-  else if (event.type === "over") {
-    actors.burst("angel", event.x, event.y, 40, 10);
-    audio.hit("crash");
-  }
-}
-
 // The frozen skate frame (without the rider) dissolves into the angel sky; the rider glides on
 // from where it was on screen.
 function switchToAngel() {
@@ -142,6 +130,8 @@ function switchToAngel() {
     seed: (session.run.initialSeed ^ SEED_MIX) >>> 0,
     width: field.width,
     height: field.height,
+    // The world the rider fell in picks the enemies (round 2); the sky shows the same world.
+    world: view.world?.index ?? 0,
     onEvent: onAngelEvent,
   });
   flight.switched = true;
@@ -269,6 +259,7 @@ export function renderAngel(dt) {
       flight.skate.score,
       run,
       angelScreenPoint(run.x, run.y + 2.8),
+      session.visualTime,
     );
 }
 

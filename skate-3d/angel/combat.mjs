@@ -71,6 +71,7 @@ export function hitAngel(run) {
   }
   run.over = true;
   run.cause = hit.cause;
+  run.shotKind = hit.shot?.kind ?? null;
   run.onEvent({ type: "over", cause: run.cause, x: run.x, y: run.y });
 }
 

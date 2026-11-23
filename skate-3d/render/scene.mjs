@@ -258,7 +258,8 @@ export function renderFrame(drawRider = () => ({})) {
 // extraScenes: [scene, camera] pairs drawn into a layer target as well (the rider).
 export function precompileShaders(extraScenes = []) {
   const hidden = [];
-  for (const scene of [view.backdrop, view.scene, view.overlay]) {
+  const scenes = [view.backdrop, view.scene, view.overlay];
+  for (const scene of [...scenes, ...extraScenes.map(([extra]) => extra)]) {
     scene.traverse((object) => {
       if (object.visible) return;
       hidden.push(object);

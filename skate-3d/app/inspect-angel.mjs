@@ -2,6 +2,12 @@
 import { angelView } from "../render/angel-scene.mjs";
 import { flight } from "./angel-flow.mjs";
 
+// What the bots and the browser checks need of an enemy (tools/lab/angel-bots.mjs).
+const enemyFacts = (enemy) => {
+  const { kind, x, y, velX, velY, armed, warn, danger, halfWidth, halfHeight, form, step } = enemy;
+  return { kind, x, y, velX, velY, armed, warn, danger, halfWidth, halfHeight, form, step };
+};
+
 export function angelFacts() {
   const run = flight.run;
   return {
@@ -21,8 +27,14 @@ export function angelFacts() {
       over: run?.over ?? false,
       cause: run?.cause ?? null,
       invulnerable: run?.invulnerable ?? false,
-      enemies: run?.enemies.map(({ kind, x, y, vx, vy }) => ({ kind, x, y, vx, vy })) ?? [],
-      enemyShots: run?.enemyShots.map(({ x, y, vx, vy }) => ({ x, y, vx, vy })) ?? [],
+      world: run?.world ?? null,
+      enemies: run?.enemies.map(enemyFacts) ?? [],
+      enemyShots:
+        run?.enemyShots.map(({ kind, x, y, vx, vy, ay }) => ({ kind, x, y, vx, vy, ay })) ?? [],
+      beams: run?.beams.map(({ step, x, y, dx, dy, width }) => ({ step, x, y, dx, dy, width })) ?? [],
+      pickups: run?.pickups.map(({ kind, x, y }) => ({ kind, x, y })) ?? [],
+      power: run ? { ...run.power } : null,
+      drawnMeshes: angelView.actors?.drawnMeshes ?? 0,
       particles: angelView.actors?.activeParticles ?? 0,
     },
   };

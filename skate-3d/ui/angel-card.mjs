@@ -23,6 +23,10 @@ export function renderAngelResult(result) {
     seconds: Math.floor(result.flightTime),
     chain: result.bestChain,
   });
-  const cause = result.cause ? ` ${t(`angel.causes.${result.cause}`)}` : "";
+  const key =
+    result.cause === "shot" && result.shotKind
+      ? `angel.shots.${result.shotKind}`
+      : `angel.causes.${result.cause}`;
+  const cause = result.cause ? ` ${t(key)}` : "";
   $("final-angel-detail").textContent = `${detail}.${cause}`;
 }

@@ -152,7 +152,7 @@ function updateTransition() {
   const time = age();
   showSkipHint(time >= TRANSITION.hintAt);
   if (time >= TRANSITION.riseFrom && !flight.posed) {
-    enterAngelPose();
+    enterAngelPose(riderView.clips);
     flight.posed = true;
   }
   view.rise = flight.switched ? 0 : riseHeight(time) * 0.85;
@@ -212,10 +212,16 @@ export function updateAngelFlow(dt) {
 export function drawRisingAngel(renderer) {
   if (flight.step !== "transition" || !flight.posed || flight.switched)
     return null;
-  flapAngel(session.visualTime, settings.reducedMotion ? FLAP.calm : FLAP.rise);
+  const bob = flapAngel(
+    session.visualTime,
+    settings.reducedMotion ? FLAP.calm : FLAP.rise,
+  );
   riderView.sprite.render(renderer, rig.scene);
   const { position } = riderView.anchor;
-  const [x, y] = toGamePixel(position.z, position.y + riseHeight(age()));
+  const [x, y] = toGamePixel(
+    position.z,
+    position.y + riseHeight(age()) + bob,
+  );
   return {
     rider: {
       texture: riderView.sprite.target.texture,
@@ -246,12 +252,13 @@ function figurePlace() {
 export function renderAngel(dt) {
   const { run } = flight;
   const paused = session.state === "paused";
-  flapAngel(
+  const bob = flapAngel(
     session.visualTime,
     settings.reducedMotion ? FLAP.calm : FLAP.flight,
   );
+  const figure = figurePlace();
   renderAngelFrame({
-    figure: figurePlace(),
+    figure: { ...figure, y: figure.y + bob },
     climb: flight.climb,
     altitude: run.altitude,
     run,

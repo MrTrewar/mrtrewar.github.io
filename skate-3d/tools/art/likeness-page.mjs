@@ -2,6 +2,11 @@
 // composite pass (toon steps, sprite outline, sRGB) and hands back a PNG data URL.
 import * as THREE from "three";
 
+import {
+  buildAngelFigure,
+  enterAngelPose,
+  flapAngel,
+} from "../../render/angel-figure.mjs";
 import { PostPass } from "../../render/post-pass.mjs";
 import {
   ANCHOR_TEXEL,
@@ -58,6 +63,29 @@ async function start() {
     rig.board.visible = board;
     frame(zoom, center);
     clips.pose(clip, time);
+    sprite.render(renderer, rig.scene);
+    post.setFrame({
+      rider: {
+        texture: sprite.target.texture,
+        origin: [0, 0],
+        size: SPRITE_TEXELS,
+        visible: true,
+      },
+    });
+    post.render(renderer, { backdrop, play: empty, overlay: empty, camera });
+    return canvas.toDataURL("image/png");
+  };
+  // The angel pose (no board, arms beating); call it after the skate clips, it keeps the pose.
+  let angel = false;
+  window.renderAngel = ({ time = 0, zoom = 1, center, background }) => {
+    if (!angel) {
+      buildAngelFigure();
+      enterAngelPose(clips);
+      angel = true;
+    }
+    backdrop.background = new THREE.Color(background);
+    frame(zoom, center);
+    flapAngel(time, 0.5);
     sprite.render(renderer, rig.scene);
     post.setFrame({
       rider: {

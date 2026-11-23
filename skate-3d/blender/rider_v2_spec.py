@@ -16,7 +16,10 @@ BODY_SCALE = 1.04
 # Measured on player_body_idle.png (498 px): crown to chin 28 %, chin to hip 37.5 %, hip to sole
 # 34 %. The head (16 px from the band to the chin) moves without stretching, so the rolling
 # figure stands 57 px tall (head to height 1:3.56, as on the sprite).
-LIFT = [(10.5, 10.5), (14.0, 14.5), (20.5, 23.1), (28.5, 32.4), (51.0, 61.6)]
+# Angel round 2 (2026-11-23, "der Hals sieht merkwürdig aus"): the stretch ends at the collar
+# (44.6); collar to head pivot stays rigid, so the neck is as short as on the sprite, where the
+# beard sits almost on the collar. Head and sole keep their heights (57 px, 1:3.56).
+LIFT = [(10.5, 10.5), (14.0, 14.5), (20.5, 23.1), (28.5, 32.4), (44.6, 55.2), (51.0, 61.6)]
 # The arms hang from the shoulder joint and only grow by this factor (the torso grows by 1.3).
 ARM_STRETCH = 1.05
 ARM_ROOT = 39.8
@@ -67,7 +70,7 @@ BONES = [(name, parent, body(head, is_arm(name)), body(tail, is_arm(name))) for 
 def body_parts():
     """Rigid pieces: (name, bone, kind, parameters, texture region)."""
     parts = [
-        ("Neck", "Neck", "tube", dict(points=[(0, 43.5, 0.3), (0, 48, 0.3)], radius=(2.9, 2.7), seg=8), "skin"),
+        ("Neck", "Neck", "tube", dict(points=[(0, 43.5, 0.3), (0, 48, 0.3)], radius=(3.4, 3.2), seg=8), "skin"),
         (
             "Shirt",
             "Chest",
@@ -78,8 +81,9 @@ def body_parts():
                     ((0, 30, -0.3), 7.0, 5.8),
                     ((0, 35, -0.5), 7.1, 5.8),
                     ((0, 39.8, -0.2), 6.9, 5.4),
-                    ((0, 42.8, 0), 5.4, 4.3),
-                    ((0, 44.6, 0.2), 3.2, 3.0),
+                    ((0, 42.8, 0), 6.3, 5.0),
+                    ((0, 44.4, 0.1), 5.0, 4.2),
+                    ((0, 45.2, 0.2), 3.9, 3.6),
                 ],
                 seg=14,
             ),

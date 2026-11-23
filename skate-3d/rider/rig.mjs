@@ -8,7 +8,7 @@ import { GLTFLoader } from "../vendor/GLTFLoader.js";
 
 // Resolved from this module, so tools pages in other folders load the same file.
 export const MODEL_URL = new URL(
-  "../assets/rider-v2.glb?v=rider-v2-4",
+  "../assets/rider-v2.glb?v=rider-v2-5",
   import.meta.url,
 ).href;
 // Height of the trick pivot (hips) and of the board's flip axis above the wheels, in world units.

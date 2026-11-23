@@ -1,5 +1,6 @@
 // Points of the angel section and the summed result of a run (spec 16.7). A chain counts kills
-// at most 1.2 s apart; every fifth kill of a chain raises the factor by one, up to ×4.
+// at most CHAIN.window apart; every CHAIN.step-th kill of a chain raises the factor by one, up
+// to CHAIN.max (round 2: every 8th, up to ×3).
 import { CHAIN } from "./constants.mjs";
 
 export const chainMultiplier = (chain) =>

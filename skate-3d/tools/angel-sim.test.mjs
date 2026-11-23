@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { AngelRun } from "../angel/angel-run.mjs";
-import { ENEMIES, FIRE, PLAYER } from "../angel/constants.mjs";
+import { ENEMIES, FIRE, PLAYER, POWER } from "../angel/constants.mjs";
 
 const WIDTH = 20;
 const HEIGHT = 30;
@@ -74,25 +74,16 @@ test("a touch target pulls the angel at most 40 units per second and stops on it
   assert.deepEqual([run.x, run.y], [WIDTH / 2 - PLAYER.side, PLAYER.bottom]);
 });
 
-test("automatic fire: two shots every 0.11 s, spread from 25 s, faster from 50 s", () => {
+// Round 2 (2026-11-23): faster fire and more barrels come from power-ups (angel-power.test.mjs)
+// instead of the time (round 1: spread from 25 s, faster from 50 s).
+test("automatic fire: two parallel shots at the base rate without power-ups", () => {
   const run = quietRun();
-  seconds(run, 1);
-  assert.equal(run.volleys, 10);
-  assert.equal(run.shotsFired, 20);
-  assert.ok(run.shots.every((shot) => shot.vy === FIRE.speed));
+  seconds(run, 1.5);
+  // The first volley leaves on the first tick.
+  assert.equal(run.volleys, 1 + Math.floor(1.5 / POWER.rateIntervals[0] + 1e-9));
+  assert.equal(run.shotsFired, run.volleys * 2);
+  assert.ok(run.shots.every((shot) => shot.vy === FIRE.speed && shot.vx === 0));
   assert.equal(run.lastVolleySize, 2);
-  const later = quietRun();
-  seconds(later, FIRE.spreadAfter + FIRE.interval);
-  assert.equal(later.lastVolleySize, 4);
-  const perSecond = (from) => {
-    const timed = quietRun();
-    seconds(timed, from);
-    const volleys = timed.volleys;
-    seconds(timed, 1);
-    return timed.volleys - volleys;
-  };
-  assert.ok(perSecond(FIRE.fastAfter - 2) <= 10);
-  assert.ok(perSecond(FIRE.fastAfter + 1) >= 11);
 });
 
 test("shots destroy a vine knot with one hit and a ruin block with five", () => {

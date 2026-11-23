@@ -1,33 +1,17 @@
-// The angel's automatic fire (spec 16.3) and the shot lists. Level 1: two parallel feathers of
-// light from the hands every 0.11 s; from 25 s two more fly at a slant; from 50 s every 0.09 s.
-import { FIRE } from "./constants.mjs";
-
-export const fireInterval = (time) =>
-  time >= FIRE.fastAfter ? FIRE.fastInterval : FIRE.interval;
-
-export function volley(x, y, time) {
-  const top = y + FIRE.muzzle;
-  const shots = [
-    { x: x - FIRE.hands, y: top, vx: 0, vy: FIRE.speed },
-    { x: x + FIRE.hands, y: top, vx: 0, vy: FIRE.speed },
-  ];
-  if (time < FIRE.spreadAfter) return shots;
-  shots.push(
-    { x: x - FIRE.hands, y: top, vx: -FIRE.spreadVx, vy: FIRE.speed },
-    { x: x + FIRE.hands, y: top, vx: FIRE.spreadVx, vy: FIRE.speed },
-  );
-  return shots;
-}
-
-// Moves every shot and drops those that left the field (margin of one unit), in place.
+// Shot lists of the angel section: the angel's feathers of light (volleys in power.mjs) and the
+// enemies' shots, some of them thrown (bananas fall with gravity `ay`, exactly per tick).
+// Thrown shots may rise above the field before they come down.
 export function moveShots(list, dt, { width, height }) {
   let kept = 0;
   for (const shot of list) {
+    const ay = shot.ay ?? 0;
     shot.x += shot.vx * dt;
-    shot.y += shot.vy * dt;
+    shot.y += shot.vy * dt + (ay * dt * dt) / 2;
+    shot.vy += ay * dt;
+    const top = height + (ay ? 12 : 1);
     const inside =
       shot.y > -1 &&
-      shot.y < height + 1 &&
+      shot.y < top &&
       shot.x > -width / 2 - 1 &&
       shot.x < width / 2 + 1;
     if (inside && !shot.spent) list[kept++] = shot;

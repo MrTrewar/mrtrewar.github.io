@@ -1,10 +1,18 @@
-// Waves of the angel section (spec 16.5): which enemies come, where and how often. The gaps
-// between waves shrink and the enemies speed up with the time since the shooter started; stone
-// idols join at 10 s, dark ghosts at 22 s. Depends only on the time and the run's random numbers.
-import { ENEMIES, ENEMY_SHOT, SPAWN } from "./constants.mjs";
+// Waves of the angel section (spec 16.5, round 2): the world of the crash picks the mix of
+// kinds, the gaps between waves shrink and enemies speed up with the time since the shooter
+// started, later waves come in pairs, and a big enemy of the world arrives at fixed times as a
+// highlight (the regular waves thin out meanwhile). Depends only on the time, the field and the
+// run's random numbers.
+import { BIG, ENEMIES, SPAWN } from "./constants.mjs";
+import * as W from "./waves.mjs";
 
-export const waveInterval = (time) =>
-  Math.max(SPAWN.minInterval, SPAWN.startInterval - SPAWN.intervalDrop * time);
+export const waveInterval = (time, height = SPAWN.denseFrom) => {
+  const base = Math.max(
+    SPAWN.minInterval,
+    SPAWN.startInterval - SPAWN.intervalDrop * time,
+  );
+  return height > SPAWN.denseFrom ? (base * SPAWN.denseFrom) / height : base;
+};
 
 export const enemyPace = (time) =>
   1 + Math.min(SPAWN.maxPaceGain, time / SPAWN.paceTime);
@@ -12,83 +20,81 @@ export const enemyPace = (time) =>
 export const shotPace = (time) =>
   1 + Math.min(SPAWN.maxShotGain, time / SPAWN.shotTime);
 
-// A position within ±limit, never closer than one unit to the edge.
-const across = (random, limit) => (random() * 2 - 1) * Math.max(0, limit);
+const from = (start, weight) => (time) => (time >= start ? weight : 0);
 
-function knotRow(time, random, { width, height }) {
-  const count = 3 + Math.floor(random() * 3);
-  const weave = 1.2;
-  const spacing = 2.4;
-  const half = ((count - 1) * spacing) / 2;
-  const center = across(random, width / 2 - 1 - weave - half);
-  return Array.from({ length: count }, (_, index) => ({
-    kind: "knot",
-    x: center - half + index * spacing,
-    y: height + SPAWN.entry,
-    options: { weave, phase: index * 0.08 },
-  }));
-}
+const SHARED = [
+  { build: W.blocks, weight: from(0, 1.2) },
+  { build: W.ghosts, weight: from(22, 1.1) },
+];
 
-function knotColumn(time, random, { width, height }) {
-  const weave = ENEMIES.knot.weave;
-  const x = across(random, width / 2 - 1 - weave - ENEMIES.knot.radius);
-  return Array.from({ length: 4 }, (_, index) => ({
-    kind: "knot",
-    x,
-    y: height + SPAWN.entry + index * 2.2,
-    options: { phase: index * 0.12 },
-  }));
-}
-
-function blocks(time, random, { width, height }) {
-  const count = time >= 30 && random() < 0.5 ? 2 : 1;
-  const limit = width / 2 - 1 - ENEMIES.block.halfWidth;
-  return Array.from({ length: count }, (_, index) => ({
-    kind: "block",
-    x: across(random, limit),
-    y: height + SPAWN.entry + ENEMIES.block.halfHeight + index * 3.5,
-    options: {},
-  }));
-}
-
-function idols(time, random, { width, height }) {
-  const count = time >= ENEMY_SHOT.fanFrom + 5 && random() < 0.4 ? 2 : 1;
-  const limit = width / 2 - 1 - ENEMIES.idol.halfWidth;
-  const [low, high] = ENEMIES.idol.hover;
-  return Array.from({ length: count }, (_, index) => ({
-    kind: "idol",
-    x: across(random, limit),
-    y: height + SPAWN.entry + ENEMIES.idol.halfHeight + index * 3,
-    options: { hover: low + (high - low) * random() },
-  }));
-}
-
-function ghosts(time, random, { width, height }) {
-  const offset = width / 4;
-  return [-1, 1].map((side) => ({
-    kind: "ghost",
-    x: side * offset + across(random, Math.min(1.5, width / 2 - 1 - offset)),
-    y: height + SPAWN.entry + (side > 0 ? 1.5 : 0),
-    options: {},
-  }));
-}
-
-const WAVES = Object.freeze([
-  { build: knotRow, weight: () => 3 },
-  { build: knotColumn, weight: () => 2 },
-  { build: blocks, weight: () => 2 },
-  { build: idols, weight: (time) => (time >= SPAWN.idolFrom ? 2.5 : 0) },
-  { build: ghosts, weight: (time) => (time >= SPAWN.ghostFrom ? 2 : 0) },
+// Per world (0 jungle, 1 neon, 2 dunes): regular waves with their weights over time.
+const MIX = Object.freeze([
+  [
+    { build: W.knotRow, weight: from(0, 3) },
+    { build: W.knotColumn, weight: from(0, 2) },
+    { build: W.snakes, weight: from(2, 2) },
+    { build: W.toucans, weight: from(3, 2) },
+    { build: W.idols, weight: from(6, 2.4) },
+    ...SHARED,
+  ],
+  [
+    { build: W.drones, weight: from(0, 2.8) },
+    { build: W.scooters, weight: from(5, 2) },
+    { build: W.foodtrucks, weight: from(10, 1.4) },
+    { build: W.subways, weight: from(14, 1.3) },
+    ...SHARED,
+  ],
+  [
+    { build: W.scarabs, weight: from(0, 3.4) },
+    { build: W.rockets, weight: from(5, 1.5) },
+    { build: W.obelisks, weight: from(10, 1.8) },
+    ...SHARED,
+  ],
 ]);
 
-// One wave: a list of { kind, x, y, options } above the top edge of the field.
-export function pickWave(time, random, field) {
-  const weights = WAVES.map((wave) => wave.weight(time));
+// Share of waves that bring a second group at once, growing from 45 s.
+const pairShare = (time) => Math.min(0.6, Math.max(0, (time - 45) / 70));
+
+function oneWave(time, random, field, world) {
+  const mix = MIX[world] ?? MIX[0];
+  const weights = mix.map((wave) => wave.weight(time));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let pick = random() * total;
-  for (let index = 0; index < WAVES.length; index++) {
+  for (let index = 0; index < mix.length; index++) {
     pick -= weights[index];
-    if (pick < 0) return WAVES[index].build(time, random, field);
+    if (pick < 0) return mix[index].build(time, random, field);
   }
-  return WAVES[0].build(time, random, field);
+  return mix[0].build(time, random, field);
+}
+
+// One wave: a list of { kind, x, y, options } outside the field (mostly above its top edge).
+export function pickWave(time, random, field, world = 0) {
+  const first = oneWave(time, random, field, world);
+  if (random() >= pairShare(time)) return first;
+  return [...first, ...oneWave(time, random, field, world)];
+}
+
+// Big kinds per world; the dunes alternate between the laser pyramid and the sphinx.
+export const BIG_KINDS = Object.freeze([
+  Object.freeze(["monkey"]),
+  Object.freeze(["robot"]),
+  Object.freeze(["pyramid", "sphinx"]),
+]);
+
+export const bigTime = (index) => BIG.first + BIG.every * index;
+
+export const calmFactor = (time) =>
+  time >= BIG.first && (time - BIG.first) % BIG.every < BIG.calm ? BIG.slow : 1;
+
+export function bigWave(index, random, field, world = 0) {
+  const kinds = BIG_KINDS[world] ?? BIG_KINDS[0];
+  const kind = kinds[index % kinds.length];
+  const spec = ENEMIES[kind];
+  const limit = field.width / 2 - 1.5 - spec.halfWidth;
+  return {
+    kind,
+    x: (random() * 2 - 1) * Math.max(0, limit),
+    y: field.height + SPAWN.entry + spec.halfHeight,
+    options: {},
+  };
 }

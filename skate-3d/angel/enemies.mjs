@@ -1,19 +1,31 @@
-// The four enemy kinds of the angel section (spec 16.4): how each one moves, when a stone idol
-// fires and what a hit area looks like. Pure state code: basic arithmetic and Math.sqrt only.
-import { ENEMIES, ENEMY_SHOT } from "./constants.mjs";
+// The enemies of the angel section (spec 16.4): creating one of any kind, moving it and asking
+// for its shots through the kind's behaviour, hit areas and when an enemy leaves the field.
+// Warned attacks are not armed yet (no contact, shots pass), immune ones never take hits.
+// Pure state code: basic arithmetic and Math.sqrt only.
+import { ENEMIES, SPAWN } from "./constants.mjs";
+import { COMMON } from "./foes-common.mjs";
+import { DUNES } from "./foes-dunes.mjs";
+import { JUNGLE } from "./foes-jungle.mjs";
+import { NEON } from "./foes-neon.mjs";
 
-// A triangle wave rounded off at its turns (a sine-like sway without trigonometry), −1 … 1.
-export function sway(phase) {
-  const part = phase - Math.floor(phase);
-  const triangle = 1 - 4 * Math.abs(part - 0.5);
-  return triangle * (1.5 - 0.5 * triangle * triangle);
-}
+export { sway } from "./foe-kit.mjs";
 
-// options: still (no own movement unless vx/vy are given), vx, vy, phase, weave, hover (share of
-// the field height for an idol's hover line).
-export function createEnemy(id, kind, x, y, options = {}) {
+const BEHAVIOURS = Object.freeze({ ...COMMON, ...JUNGLE, ...NEON, ...DUNES });
+const NONE = Object.freeze([]);
+
+const hoverShare = (spec, options) => {
+  if (options.hover !== undefined) return options.hover;
+  if (options.hang !== undefined) return options.hang;
+  if (Array.isArray(spec.hover)) return (spec.hover[0] + spec.hover[1]) / 2;
+  if (Array.isArray(spec.hang)) return (spec.hang[0] + spec.hang[1]) / 2;
+  return spec.hover ?? spec.perch ?? 0.7;
+};
+
+// options: still (no own movement unless vx/vy are given; attacks go on), vx, vy, phase, weave,
+// hover/hang (share of the field height), side (1 right, −1 left for crossers).
+export function createEnemy(id, kind, x, y, options = {}, run = null) {
   const spec = ENEMIES[kind];
-  return {
+  const enemy = {
     id,
     kind,
     x,
@@ -21,134 +33,81 @@ export function createEnemy(id, kind, x, y, options = {}) {
     baseX: x,
     vx: options.vx ?? 0,
     vy: options.vy ?? 0,
+    velX: 0,
+    velY: 0,
     hp: spec.hp,
     age: 0,
     still: Boolean(options.still),
     // A quarter period in, the sway starts at its centre.
     phase: (options.phase ?? 0) + 0.25,
     weave: options.weave ?? spec.weave ?? 0,
-    hover: options.hover ?? 0.7,
+    hover: hoverShare(spec, options),
     step: "enter",
     holdLeft: spec.hold ?? 0,
-    fireTimer: spec.firstShot ?? 0,
-    steering: kind === "ghost",
+    fireTimer: spec.firstShot ?? spec.firstThrow ?? 0,
+    left: 0,
+    shots: 0,
+    armed: true,
+    warn: false,
+    danger: null,
+    gone: false,
+    halfWidth: spec.halfWidth ?? spec.radius,
+    halfHeight: spec.halfHeight ?? spec.radius,
   };
-}
-
-function moveKnot(enemy, run, dt) {
-  const spec = ENEMIES.knot;
-  enemy.y -= spec.speed * run.pace * dt;
-  enemy.phase += dt / spec.period;
-  enemy.x = enemy.baseX + enemy.weave * sway(enemy.phase);
-}
-
-function moveIdol(enemy, run, dt) {
-  const spec = ENEMIES.idol;
-  const speed = spec.speed * run.pace;
-  if (enemy.step === "enter") {
-    enemy.y -= speed * dt;
-    if (enemy.y <= enemy.hover * run.height) enemy.step = "hold";
-    return;
-  }
-  if (enemy.step === "hold") {
-    enemy.holdLeft -= dt;
-    if (enemy.holdLeft <= 0) enemy.step = "leave";
-    return;
-  }
-  enemy.y -= speed * 0.8 * dt;
-}
-
-function moveGhost(enemy, run, dt) {
-  const spec = ENEMIES.ghost;
-  const speed = spec.speed * run.pace;
-  if (enemy.age === 0) enemy.vy = -speed;
-  enemy.steering = enemy.steering && enemy.y > run.y + spec.above;
-  if (enemy.steering) {
-    const dx = run.x - enemy.x;
-    const dy = run.y - enemy.y;
-    const length = Math.sqrt(dx * dx + dy * dy) || 1;
-    const blend = Math.min(1, spec.steer * dt);
-    enemy.vx += ((dx / length) * speed - enemy.vx) * blend;
-    enemy.vy += ((dy / length) * speed - enemy.vy) * blend;
-  }
-  enemy.x += enemy.vx * dt;
-  enemy.y += enemy.vy * dt;
+  BEHAVIOURS[kind].init?.(enemy, options, run);
+  return enemy;
 }
 
 export function moveEnemy(enemy, run, dt) {
+  const fromX = enemy.x;
+  const fromY = enemy.y;
   if (enemy.still) {
     enemy.x += enemy.vx * dt;
     enemy.y += enemy.vy * dt;
-  } else if (enemy.kind === "knot") moveKnot(enemy, run, dt);
-  else if (enemy.kind === "idol") moveIdol(enemy, run, dt);
-  else if (enemy.kind === "ghost") moveGhost(enemy, run, dt);
-  else enemy.y -= ENEMIES.block.speed * run.pace * dt;
+  } else BEHAVIOURS[enemy.kind].move(enemy, run, dt);
+  enemy.velX = (enemy.x - fromX) / dt;
+  enemy.velY = (enemy.y - fromY) / dt;
   enemy.age += dt;
 }
 
-const idolInterval = (time) => {
-  const spec = ENEMIES.idol;
-  return Math.max(spec.fireFast, spec.fireSlow - time / spec.fireGain);
-};
+// Shots the enemy fires this tick (a laser pyramid keeps its beam in run.beams instead).
+export const enemyShots = (enemy, run, dt) =>
+  BEHAVIOURS[enemy.kind].fire?.(enemy, run, dt) ?? NONE;
 
-// Shots a stone idol fires this tick: aimed at the angel, from 40 s a fan of three. It never
-// fires from below the angel, from outside the field or from closer than 6 units.
-export function idolShots(enemy, run, dt) {
-  if (enemy.kind !== "idol" || enemy.y > run.height - 0.5) return [];
-  enemy.fireTimer -= dt;
-  if (enemy.fireTimer > 0) return [];
-  enemy.fireTimer += idolInterval(run.time);
-  const dx = run.x - enemy.x;
-  const dy = run.y - enemy.y;
-  const length = Math.sqrt(dx * dx + dy * dy);
-  if (length < ENEMY_SHOT.minDistance || dy > -ENEMIES.ghost.above) return [];
-  const speed = ENEMY_SHOT.speed * run.shotPace;
-  const vx = (dx / length) * speed;
-  const vy = (dy / length) * speed;
-  const shots = [{ x: enemy.x, y: enemy.y - 0.6, vx, vy }];
-  if (run.time < ENEMY_SHOT.fanFrom) return shots;
-  const { fanCos: cos, fanSin: sin } = ENEMY_SHOT;
-  shots.push(
-    {
-      x: enemy.x,
-      y: enemy.y - 0.6,
-      vx: vx * cos - vy * sin,
-      vy: vx * sin + vy * cos,
-    },
-    {
-      x: enemy.x,
-      y: enemy.y - 0.6,
-      vx: vx * cos + vy * sin,
-      vy: -vx * sin + vy * cos,
-    },
-  );
-  return shots;
-}
-
-// Does a circle at (x, y) with radius touch the enemy's hit area?
+// Does a circle at (x, y) with radius touch the enemy's hit area? Never while it is warned.
 export function touches(enemy, x, y, radius) {
-  const spec = ENEMIES[enemy.kind];
-  if (spec.shape === "circle") {
-    const reach = spec.radius + radius;
+  if (!enemy.armed) return false;
+  if (ENEMIES[enemy.kind].shape === "circle") {
+    const reach = enemy.halfWidth + radius;
     const dx = x - enemy.x;
     const dy = y - enemy.y;
     return dx * dx + dy * dy <= reach * reach;
   }
   const nearX = Math.max(
-    enemy.x - spec.halfWidth,
-    Math.min(x, enemy.x + spec.halfWidth),
+    enemy.x - enemy.halfWidth,
+    Math.min(x, enemy.x + enemy.halfWidth),
   );
   const nearY = Math.max(
-    enemy.y - spec.halfHeight,
-    Math.min(y, enemy.y + spec.halfHeight),
+    enemy.y - enemy.halfHeight,
+    Math.min(y, enemy.y + enemy.halfHeight),
   );
   const dx = x - nearX;
   const dy = y - nearY;
   return dx * dx + dy * dy <= radius * radius;
 }
 
+export const hittable = (enemy) =>
+  enemy.armed && !ENEMIES[enemy.kind].immune && enemy.hp > 0;
+
 // Half the height an enemy covers (when it has left the field below).
-export function enemyReach(enemy) {
-  const spec = ENEMIES[enemy.kind];
-  return spec.shape === "circle" ? spec.radius : spec.halfHeight;
+export const enemyReach = (enemy) => enemy.halfHeight;
+
+// "keep", "gone" (left as part of its attack or climbed away) or "leak" (escaped: breaks the chain).
+export function exitOf(enemy, run) {
+  if (enemy.gone) return "gone";
+  const below = enemy.y < -SPAWN.exit - enemy.halfHeight;
+  const aside = Math.abs(enemy.x) - enemy.halfWidth > run.width / 2 + 3;
+  const over = enemy.y - enemy.halfHeight > run.height + 7;
+  if (!below && !aside && !over) return "keep";
+  return over || ENEMIES[enemy.kind].passing ? "gone" : "leak";
 }

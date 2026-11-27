@@ -59,6 +59,8 @@ export const view = {
   // The rider's offset from his resting point as drawn (sim/frame.mjs, side-camera.mjs).
   drift: 0,
   cameraY: 0,
+  // Camera height for a ride on the ground (y = 0): the overlay edges sink below it (edge-parallax.mjs).
+  restY: 0,
   // Height the camera follows the rising angel after a crash (spec 16.2).
   rise: 0,
   // Units at the top kept free of the rider for the display band (phase 4, spec 10).
@@ -83,6 +85,7 @@ export const cameraState = () => ({
   y: view.lookTarget.y,
   width: view.viewWidth,
   height: view.viewHeight,
+  restY: view.restY,
 });
 
 export function resizeScene() {
@@ -149,9 +152,14 @@ export function updateCamera(dt, snap = false) {
   );
   view.cameraY = followHeight(view.cameraY, restingY, dt, snap || intro);
   const riderTop = intro ? 0 : (session.run?.y || 0) + RIDER_HEADROOM;
-  const centerY =
-    Math.max(view.cameraY, riderTop + view.topReserve - viewHeight / 2) +
-    view.rise;
+  const headroom = view.topReserve - viewHeight / 2;
+  const centerY = Math.max(view.cameraY, riderTop + headroom) + view.rise;
+  view.restY = snapToGrid(
+    Math.max(
+      restingHeight(0, shortViewDrop),
+      (intro ? 0 : RIDER_HEADROOM) + headroom,
+    ),
+  );
   const shake =
     session.kick > 0 && !settings.reducedMotion
       ? Math.sin(session.visualTime * 65) * session.kick

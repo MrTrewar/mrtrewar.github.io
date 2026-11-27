@@ -6,11 +6,10 @@ import { JUNGLE } from "../palettes.mjs";
 import { snapToGrid } from "../pixel-grid.mjs";
 import { ShapeBuilder, seededRandom } from "../shape-builder.mjs";
 import { steppedTime, swayMaterial } from "../sway-material.mjs";
+import { edgePlacement } from "./edge-parallax.mjs";
 
 const PERIOD = 60;
-const PARALLAX = 1.25;
 const MIST_TOP = -8.3;
-const wrap = (value, period) => ((value % period) + period) % period;
 
 function canopyEdge(random) {
   const shapes = new ShapeBuilder();
@@ -88,20 +87,16 @@ export class JungleForeground {
     }
   }
 
-  // camera: { z, y, width, height }; edges stay glued to the screen border.
+  // camera: { z, y, width, height, restY }; the top edge stays at the screen border.
   update(distance, time, camera) {
     const step = steppedTime(time);
     this.material.userData.uniforms.swayTime.value = step;
-    // Scrolls with the camera, not with the rider (he moves in the frame since gate C, 2nd showing).
-    const z = snapToGrid(
-      wrap((distance - camera.z) * PARALLAX, PERIOD) + camera.z,
-    );
-    this.top.position.set(6, snapToGrid(camera.y + camera.height / 2 - 1), z);
-    this.bottom.position.set(
-      6,
-      snapToGrid(camera.y - camera.height / 2 + 0.9),
-      z,
-    );
+    // Runs past with the camera, not with the rider (edge-parallax.mjs).
+    const { z, topY, bottomY } = edgePlacement(distance, camera, {
+      period: PERIOD,
+    });
+    this.top.position.set(6, topY, z);
+    this.bottom.position.set(6, bottomY, z);
     const bob = this.reducedMotion
       ? 0
       : Math.round(Math.sin(step * 2) * 1) / 16;

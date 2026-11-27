@@ -17,19 +17,28 @@ function fronds(random) {
   return shapes;
 }
 
+// A low sand ridge (at most 0.8 units, periodic over EDGE_PERIOD) with dry grass tufts. Until
+// 2026-11-27 it was a row of half discs 3–6 units wide that read as dark balls at 844×390.
+const RIDGE_STEP = 0.5;
+const ridgeTop = (x) => {
+  const turn = ((x + EDGE_PERIOD / 2) / EDGE_PERIOD) * Math.PI * 2;
+  return 0.4 + 0.25 * Math.sin(turn * 3) + 0.15 * Math.sin(turn * 7 + 1);
+};
+
 function crest(random) {
   const shapes = new ShapeBuilder();
   shapes.rect(-EDGE_PERIOD / 2, -3, EDGE_PERIOD, 3.05, INK);
-  for (let x = -EDGE_PERIOD / 2; x < EDGE_PERIOD / 2; x += 4 + random() * 4) {
-    const width = 3 + random() * 3;
-    shapes.disc(x + width / 2, 0, width / 2, INK, 10, 0, Math.PI);
-    if (random() > 0.5) shapes.frond(x + width * 0.3, 0.5, 0.6 + random() * 0.6, INK, 0.7, 4);
+  for (let x = -EDGE_PERIOD / 2; x < EDGE_PERIOD / 2; x += RIDGE_STEP) {
+    const right = x + RIDGE_STEP;
+    shapes.triangle([x, 0, 0], [right, 0, 0], [right, ridgeTop(right), 0], INK);
+    shapes.triangle([x, 0, 0], [right, ridgeTop(right), 0], [x, ridgeTop(x), 0], INK);
   }
+  for (let x = -EDGE_PERIOD / 2; x < EDGE_PERIOD / 2; x += 2.5 + random() * 3)
+    shapes.frond(x, ridgeTop(x) - 0.1, 0.5 + random() * 0.6, INK, 0.7, 4);
   return shapes;
 }
 
 export function dunesEdges() {
   const random = seededRandom(3131);
-  // The crest sits a little lower: the round humps already rise into the view.
-  return { top: fronds(random), bottom: crest(random), period: EDGE_PERIOD, bottomLift: 0.5 };
+  return { top: fronds(random), bottom: crest(random), period: EDGE_PERIOD, bottomLift: 0.6 };
 }

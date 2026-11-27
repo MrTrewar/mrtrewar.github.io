@@ -1,13 +1,10 @@
-// Near-black overlay shapes glued to the top and bottom screen edges (spec 6.1, steps 5 and 6),
-// scrolling a little faster than the play layer. The worlds pass their two ShapeBuilders: the top
-// one hangs down from y = 0, the bottom one rises from y = 0.
+// Near-black overlay shapes at the top and bottom screen edges (spec 6.1, steps 5 and 6), running
+// past faster than the play layer; placement in edge-parallax.mjs. The worlds pass their two
+// ShapeBuilders: the top one hangs down from y = 0, the bottom one rises from y = 0.
 import * as THREE from "three";
 
-import { snapToGrid } from "../pixel-grid.mjs";
 import { steppedTime, swayMaterial } from "../sway-material.mjs";
-
-const PARALLAX = 1.25;
-const wrap = (value, period) => ((value % period) + period) % period;
+import { edgePlacement } from "./edge-parallax.mjs";
 
 export class EdgeForeground {
   constructor(root, { top, bottom, period, bottomLift = 0.9 }, { reducedMotion = false } = {}) {
@@ -25,8 +22,8 @@ export class EdgeForeground {
 
   update(distance, time, camera) {
     this.material.userData.uniforms.swayTime.value = steppedTime(time);
-    const z = snapToGrid(wrap((distance - camera.z) * PARALLAX, this.period) + camera.z);
-    this.top.position.set(6, snapToGrid(camera.y + camera.height / 2 - 1), z);
-    this.bottom.position.set(6, snapToGrid(camera.y - camera.height / 2 + this.bottomLift), z);
+    const { z, topY, bottomY } = edgePlacement(distance, camera, this);
+    this.top.position.set(6, topY, z);
+    this.bottom.position.set(6, bottomY, z);
   }
 }

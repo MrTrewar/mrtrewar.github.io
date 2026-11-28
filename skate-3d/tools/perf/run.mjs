@@ -1,6 +1,8 @@
 // Render budget check: draw calls, triangles, shader links, CPU time per frame and heap growth.
 // node skate-3d/tools/perf/run.mjs [--size desk,land,phone] [--throttle 1,4] [--seed 7] [--scene ride|angel]
-//   [--world jungle|neon|dunes] [--out datei.md]
+//   [--world jungle|neon|dunes] [--mode daily] [--out datei.md]
+// --mode daily (phase 7) rides the daily line: the second, measured run has the ghost of the first
+// beside it (a second simulation, meta/ghost-replay.mjs); the report counts the frames it shows.
 // --world (phase 5 part 2) starts the run in that world (?world=, only for measuring) and rides
 // with the course bot of the captures, which pushes and brakes, for 30 s in the world.
 import { writeFile } from "node:fs/promises";
@@ -82,7 +84,7 @@ async function rideOnce(page, world) {
   return { afterWarmup, afterRide, egypt };
 }
 
-async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
+async function measureOne(browser, { size, throttle, seed, entryPath, world, mode }) {
   const { context, page, errors } = await newGamePage(
     browser,
     VIEWPORTS[size],
@@ -94,12 +96,15 @@ async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
       waitUntil: "networkidle",
     });
     await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
+    if (mode === "daily") await page.click('[data-mode="daily"]');
     await page.evaluate(installDriver, entryPath);
     await page.evaluate(installFrameSampler);
     // World index per frame (renderer modules exist since phase 1; older builds report -1).
     await page.evaluate(async () => {
       const scene = await import("./render/scene.mjs").catch(() => null);
       if (scene?.view?.world) window.__perfLevel = () => scene.view.world.index;
+      const ghost = await import("./render/ghost.mjs").catch(() => null);
+      window.__perfGhost = () => ghost?.ghostView.group?.visible === true;
     });
     await page.evaluate(() => window.advanceFrames(20));
     const atIntro = await snapshot(page);
@@ -141,6 +146,8 @@ async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
       errors,
       summary,
       reachedEgypt: egypt.reached,
+      ghostFrames: frames.filter((frame) => frame.ghost).length,
+      mode,
       world,
       programs: {
         atIntro: atIntro.programsLinked,
@@ -192,6 +199,7 @@ function renderResult(result) {
     `Shader-Programme: ${result.programs.atIntro} im Menü, ${result.programs.atEnd} nach dem Lauf (${result.programs.atEnd - result.programs.atStart} während des Spiels gelinkt). ` +
       `Lebende WebGL-Puffer ${result.liveObjects.buffers.join(" → ")}, Texturen ${result.liveObjects.textures.join(" → ")} (zweiter Lauf: nach ${WARMUP_SECONDS} s → Ende der Fahrt).`,
     soundLine(result.sound),
+    ...(result.mode === "daily" ? [`Tagesline: Ghost in ${result.ghostFrames} von ${summary.frames} Bildern sichtbar.`] : []),
     "",
     "| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -221,6 +229,7 @@ async function main() {
       scene: { type: "string", default: "ride" },
       out: { type: "string" },
       world: { type: "string" },
+      mode: { type: "string", default: "endless" },
     },
   });
   await ensureServer();
@@ -245,6 +254,7 @@ async function main() {
             seed: Number(values.seed),
             entryPath,
             world: values.world,
+            mode: values.mode,
           }),
         );
       }

@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="style/touch.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/angel.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/tutorial.css?v=phase-4-2" />
+    <link rel="stylesheet" href="style/missions.css?v=phase-7-1" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -127,6 +128,17 @@
           class="quick-help"
           data-i18n-attr="aria-label:intro.quickLabel"
         ></ul>
+        <section
+          id="intro-missions"
+          class="mission-block"
+          data-i18n-attr="aria-label:missions.listLabel"
+        >
+          <p class="mission-head">
+            <span data-i18n="missions.title"></span>
+            <span id="mission-level"></span>
+          </p>
+          <ul id="mission-list" class="mission-list"></ul>
+        </section>
         <nav class="extras" data-i18n-attr="aria-label:intro.extrasLabel">
           <button
             id="help-toggle"

@@ -37,19 +37,21 @@ async function guide(page, name) {
   assert.equal(await focused(),'help-toggle');
   await page.click('#boards-toggle');
   assert.equal(await focused(),'boards-close-top');
+  // Since phase 7 the dialog lists every board, trail and start world; the owned ones can be chosen.
   assert.equal(await page.evaluate(async()=>{
-    const {CHALLENGES,readProgress}=await import('./progress.mjs'),p=readProgress(localStorage);
-    const cards=[...document.querySelectorAll('#challenges li')];
-    return CHALLENGES.every((c,i)=>cards[i].querySelector('strong').textContent===c.name&&cards[i].querySelector('span').textContent===c.label&&cards[i].classList.contains('complete')===p.unlocked.includes(c.id))&&document.querySelectorAll('#deck-options button').length===p.unlocked.length+1;
+    const {DECKS,ownedIds}=await import('./meta/unlocks.mjs'),{readMissionState}=await import('./meta/mission-store.mjs');
+    const {progress,choices}=readMissionState(localStorage),owned=ownedIds('deck',progress.level,choices.legacy);
+    const buttons=[...document.querySelectorAll('#deck-options button')];
+    return buttons.length===DECKS.length&&buttons.every(b=>b.disabled===!owned.includes(b.dataset.choice))&&document.querySelectorAll('#trail-options button').length>1&&document.querySelectorAll('#world-options button').length>1;
   }),true);
   const selected=await page.evaluate(()=>{
-    const button=document.querySelector('#deck-options button:last-child');button.focus();return button.dataset.deck;
+    const button=[...document.querySelectorAll('#deck-options button:not(:disabled)')].at(-1);button.focus();return button.dataset.choice;
   });
   await page.keyboard.press('Space');
-  assert.equal(await page.evaluate(()=>document.activeElement.dataset.deck),selected,'selection retains keyboard focus');
-  assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck),selected);
-  assert.equal(await page.evaluate(async()=>(await import('./progress.mjs')).readProgress(localStorage).selected),selected);
-  assert.equal(await page.$eval('#deck-status',e=>e.textContent.includes(document.querySelector('#deck-options button[aria-pressed="true"]').textContent)),true);
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.choice),selected,'selection retains keyboard focus');
+  assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.choice),selected);
+  assert.equal(await page.evaluate(async()=>(await import('./meta/mission-store.mjs')).readMissionState(localStorage).choices.deck),selected);
+  assert.equal(await page.$eval('#deck-status',e=>e.textContent.includes(document.querySelector('#deck-options button[aria-pressed="true"] span').textContent)),true);
   await page.screenshot({path:'/tmp/jungle-side-boards-'+name+'.jpg',type:'jpeg',quality:82});
   await page.keyboard.press('Escape');
   assert.equal(await page.$eval('#boards-detail',e=>e.hidden),true);

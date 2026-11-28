@@ -3,7 +3,7 @@
 import * as THREE from "three";
 
 import { session } from "../app/session.mjs";
-import { CHALLENGES } from "../progress.mjs";
+import { entryOf } from "../meta/unlocks.mjs";
 import { chooseClip } from "../rider/clip-state.mjs";
 import { ClipPlayer } from "../rider/clips.mjs";
 import { loadRig, rig, setDeckColor } from "../rider/rig.mjs";
@@ -14,6 +14,7 @@ import {
 } from "../rider/trick-layer.mjs";
 import { BlobShadow } from "./blob-shadow.mjs";
 import { PIXELS_PER_UNIT, snapToGrid } from "./pixel-grid.mjs";
+import { setTrailColor } from "./ride-particles.mjs";
 import { ANCHOR_TEXEL, RiderSprite, SPRITE_TEXELS } from "./rider-sprite.mjs";
 import { view } from "./scene.mjs";
 
@@ -39,11 +40,11 @@ export async function loadRider() {
   view.scene.add(riderView.anchor);
 }
 
+// Board colour and wheel trail chosen in the boards dialog (looks only).
 export function applyDeck() {
-  const unlocked = CHALLENGES.find(
-    (challenge) => challenge.id === session.progress.selected,
-  );
-  setDeckColor(unlocked?.color);
+  const { deck, trail } = session.missions.choices;
+  setDeckColor(entryOf("deck", deck).color);
+  setTrailColor(entryOf("trail", trail).color);
 }
 
 export function animateSkater(dt, isIntro) {

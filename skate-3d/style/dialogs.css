@@ -133,65 +133,6 @@
   font-size: var(--text-xs);
   color: var(--paper);
 }
-/* Boards: three colours side by side, one column below 520 px. */
-.boards-dialog {
-  width: min(600px, 100%);
-}
-.challenges {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: var(--space-3) 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-xs);
-  line-height: 1.45;
-}
-.challenges li {
-  padding: var(--space-2) var(--space-3);
-  border: var(--hairline) solid var(--line);
-  border-top: 3px solid var(--swatch);
-  color: var(--muted);
-}
-.challenges strong,
-.challenges small,
-.challenges span {
-  display: block;
-}
-.challenges strong {
-  font-size: var(--text-s);
-  letter-spacing: var(--track);
-  color: var(--swatch);
-}
-.challenges small {
-  margin: var(--space-1) 0;
-  font-size: var(--text-xs);
-}
-.challenges .complete small {
-  color: var(--accent);
-}
-.deck-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-2);
-}
-.deck-options button {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  background: transparent;
-  border: var(--hairline) solid var(--line);
-  border-left: 6px solid var(--swatch);
-  color: var(--paper);
-  font-size: var(--text-xs);
-}
-.deck-options button[aria-pressed="true"] {
-  outline: 1px solid var(--swatch);
-}
-.dialog .deck-status {
-  margin: 0;
-  color: var(--accent);
-}
 .noscript {
   position: fixed;
   inset: auto 0 0;
@@ -221,9 +162,6 @@
   .dialog h2 {
     font-size: var(--text-xl);
   }
-  .challenges {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* Short landscape (844×390): smaller titles and gaps so help, boards and settings need no scroll. */
 @media (max-height: 500px) {
@@ -249,8 +187,5 @@
   .control-list,
   .course-list {
     gap: var(--space-1) var(--space-3);
-  }
-  .boards-dialog > p:not(.eyebrow) {
-    margin: var(--space-1) 0;
   }
 }

@@ -41,6 +41,6 @@ export const BOARDS = {
   title: "BOARDS.",
   closeLabel: "Boards schließen",
   intro:
-    "Jede Farbe schaltest du in einem einzigen Lauf frei. Alle Boards fahren gleich.",
+    "Jeder fertige Missionssatz hebt dein Sponsor-Level und schaltet etwas frei. Alles fährt gleich.",
   close: "ZURÜCK",
 };

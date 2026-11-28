@@ -63,7 +63,8 @@ function factsPart() {
       "section",
       {},
       label("result.missions"),
-      el("ul", { id: "final-missions", class: "card-missions" }),
+      el("ul", { id: "final-missions", class: "mission-list" }),
+      el("p", { id: "mission-report", class: "unlock-report", role: "status" }),
     ),
   );
 }
@@ -84,7 +85,6 @@ function actionsPart() {
       class: "secondary",
       disabled: true,
       "data-i18n": "result.share",
-      "data-i18n-attr": "title:result.shareSoon",
     }),
     el("button", {
       id: "back-menu",

@@ -10,7 +10,7 @@ import { MISSION_SETS } from "./mission-sets.mjs";
 const item = (id, color) => Object.freeze({ id, color });
 
 export const DECKS = Object.freeze([
-  item("default", "#ff9b30"),
+  item("default", "#f88b22"),
   item("moss", "#a9dd6b"),
   item("steel", "#9db4c8"),
   item("perfect", "#ffca82"),
@@ -67,6 +67,12 @@ export function ownedIds(kind, level, legacy = []) {
       (id) => id === FIRST[kind] || earned.includes(id) || kept.includes(id),
     );
 }
+
+// Sponsor level an entry comes with; 0 for the first entry of a kind.
+export const levelOf = (kind, id) =>
+  MISSION_SETS.findIndex(
+    ({ reward }) => reward.kind === kind && reward.id === id,
+  ) + 1;
 
 export const entryOf = (kind, id) =>
   CATALOGUE[kind].find((entry) => entry.id === id) ?? CATALOGUE[kind][0];

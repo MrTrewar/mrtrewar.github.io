@@ -5,6 +5,7 @@ import { ANGEL } from "./angel.de.mjs";
 import { DEATH, RESULT } from "./card.de.mjs";
 import { BOARDS, HELP } from "./help.de.mjs";
 import { CUES, CUES_TOUCH, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
+import { MISSIONS, UNLOCKS } from "./missions.de.mjs";
 import { SETTINGS } from "./settings.de.mjs";
 import { TRICKS } from "./tricks.de.mjs";
 import { COUNTDOWN, TUTORIAL } from "./tutorial.de.mjs";
@@ -110,19 +111,8 @@ export const STRINGS = deepFreeze({
       "Die 3D-Version konnte nicht geladen werden. Öffne sie über die lokale Vorschau oder einen Webserver und verwende einen Browser mit WebGL 2.",
   },
   touch: TOUCH,
-  boards: {
-    original: "ORIGINAL",
-    unlocked: "FREIGESCHALTET",
-    locked: "NOCH GESPERRT",
-    status: "Aktives Board: {name}. Gleiche Fahrwerte bei jeder Farbe.",
-    optionsLabel: "Freigeschaltete Boardfarben",
-    names: { rails: "FLUSS", perfect: "ABENDROT", risky: "BLÜTE" },
-    challenges: {
-      rails: "3 Rails in einem Lauf",
-      perfect: "5 perfekte Landungen",
-      risky: "3 Specials landen",
-    },
-  },
+  missions: MISSIONS,
+  unlocks: UNLOCKS,
   deathTips: DEATH,
   // Kept for sim/run.mjs (run.deathReason); the card shows deathTips with the current keys.
   death: {

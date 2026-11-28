@@ -22,7 +22,7 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
     assert.equal((await inspect()).cameraType, 'OrthographicCamera'); assert.equal((await inspect()).bones, 18);
     await shot('intro');
     await guide(page,'desktop');
-    assert.equal(await page.$$eval('#deck-options button',e=>e.length),1);
+    assert.equal(await page.$$eval('#deck-options button:not(:disabled)',e=>e.length),1);
     assert.deepEqual(await page.$eval('#quick-help',e=>{const r=e.getBoundingClientRect();return [e.children.length,e.querySelectorAll('.keycap').length>=3,r.height>0&&r.bottom<=innerHeight];}),[3,true,true],'three-line quick help on the start screen');checks.push('three-line quick help','current help and board requirements','scroll starts at top','dialog keyboard focus trap','board selection keeps focus','help never shifts canvas');
     await page.click('#start');
     await page.evaluate(()=>advanceFrames(1));
@@ -182,10 +182,10 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
     await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).gate.active,false);assert.equal((await inspect()).gate.fade,1);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghost.entries>10);assert.equal((await inspect()).ghostVisible,true);
     checks.push('upper route keyboard traversal','stage tempo','held tricks','grind sparks','perfect landings','combo banking','daily ghost');
     await page.keyboard.press('p');await page.click('#pause-menu');await guide(page,'unlocked');
-    const selectedDeck=await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck);
+    const selectedDeck=await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.choice);
     assert.notEqual(selectedDeck,'default');
     await page.reload({waitUntil:'networkidle0'});await page.waitForSelector('#start:not([disabled])');
-    assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck),selectedDeck);
+    assert.equal(await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.choice),selectedDeck);
     checks.push('earned boards persist and remain selected after reload');
     for(const [width,height] of [[390,844],[844,390],[320,568]]) {
       const phone=await browser.newPage();phone.on('pageerror',e=>errors.push(e.message));

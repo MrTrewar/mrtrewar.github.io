@@ -3,7 +3,9 @@ import { readTotalRecords } from "../meta/records.mjs";
 import { recordScope } from "../meta/settings.mjs";
 import { GameAudio } from "../audio/game-audio.mjs";
 import { dailyCourse } from "../meta/daily.mjs";
-import { readProgress } from "../progress.mjs";
+import { readMissionState } from "../meta/mission-store.mjs";
+import { newProgress } from "../meta/missions.mjs";
+import { newChoices } from "../meta/unlocks.mjs";
 import { storedSettings } from "./settings.mjs";
 
 export const safeStorage = (action, fallback = null) => {
@@ -42,7 +44,13 @@ export const session = {
   runDaily: null,
   // The best daily attempt riding along (meta/ghost-replay.mjs), else null.
   ghost: null,
-  progress: safeStorage(readProgress, { unlocked: [], selected: "default" }),
+  // Mission progress and the chosen board, trail and start world (meta/mission-store.mjs).
+  missions: safeStorage(readMissionState, {
+    progress: newProgress(),
+    choices: newChoices(),
+  }),
+  // Counters of the current run (app/mission-flow.mjs).
+  missionRun: null,
 };
 
 // Assist runs have their own record lists (spec 10): the run's tempo decides, on the start

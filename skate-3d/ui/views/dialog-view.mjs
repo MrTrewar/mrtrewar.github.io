@@ -1,5 +1,6 @@
 // Pause, help and boards dialogs as templates (moved out of index.html in phase 4). Help fits one
-// screen since part 2 (ui/help.mjs fills the key caps); the board colours have their own dialog.
+// screen since part 2 (ui/help.mjs fills the key caps); boards, wheel trails and the start world
+// (what the sponsor levels unlock, phase 7) have their own dialog.
 import { el, symbol } from "./build.mjs";
 
 const layer = (id, labelledBy, ...children) =>
@@ -120,20 +121,36 @@ function helpDialog() {
   );
 }
 
+// One group of the boards dialog: board colours, wheel trails or start worlds (ui/boards.mjs).
+function choiceGroup(kind, listId) {
+  return el(
+    "section",
+    { class: "choice-group", "data-kind": kind },
+    el("h3", { "data-i18n": `unlocks.kinds.${kind}` }),
+    el("div", {
+      id: listId,
+      class: "deck-options",
+      role: "group",
+      "data-i18n-attr": `aria-label:unlocks.groupLabel.${kind}`,
+    }),
+  );
+}
+
 function boardsDialog() {
   return el(
     "div",
     { class: "dialog boards-dialog" },
     dialogHeading("boardsDialog", "boards"),
     el("p", { "data-i18n": "boardsDialog.intro" }),
-    el("ul", { id: "challenges", class: "challenges" }),
-    el("div", {
-      id: "deck-options",
-      class: "deck-options",
-      role: "group",
-      "data-i18n-attr": "aria-label:boards.optionsLabel",
-    }),
-    el("p", { id: "deck-status", class: "deck-status", role: "status" }),
+    el("p", { id: "sponsor-level", class: "sponsor-level" }),
+    el(
+      "div",
+      { class: "choice-groups" },
+      choiceGroup("deck", "deck-options"),
+      choiceGroup("trail", "trail-options"),
+      choiceGroup("world", "world-options"),
+      el("p", { id: "deck-status", class: "deck-status", role: "status" }),
+    ),
     el("button", {
       id: "boards-close",
       class: "primary",

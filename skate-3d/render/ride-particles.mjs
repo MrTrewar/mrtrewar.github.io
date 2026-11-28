@@ -10,6 +10,12 @@ const DUST_TINTS = ["#f4ecc8", "#d8c896", "#9fa47e"].map(
 );
 const LINE_TINT = new THREE.Color("#e4f0c6");
 const FALLBACK_DECK = new THREE.Color("#f88b22");
+// Own colour of the wheel trail (meta/unlocks.mjs); null: the trail follows the board colour.
+const trail = { tint: null };
+
+export function setTrailColor(color) {
+  trail.tint = color ? new THREE.Color(color) : null;
+}
 const FIRE = 2;
 const FLOW = 1;
 
@@ -87,7 +93,7 @@ export class RideParticles {
     item.total = item.life = 0.22;
     item.size = 0.1;
     item.length = 0.45;
-    item.tint = rig.deckMaterial?.color || FALLBACK_DECK;
+    item.tint = trail.tint || rig.deckMaterial?.color || FALLBACK_DECK;
     item.gravity = 0;
     item.position.set(0.4, run.y + 0.1, 1.1);
     item.velocity.set(0, 0, 0);

@@ -5,12 +5,11 @@ export const MISSIONS = {
   listLabel: "Aktive Missionen",
   level: "SPONSOR-LEVEL {level}",
   fresh: "NEU",
-  open: "offen",
   done: "erfüllt",
   value: "{value}/{target}",
   allDone: "Alle 45 Missionen erfüllt.",
-  toast: "MISSION ERFÜLLT · {label}",
-  setDone: "Missionssatz fertig: Sponsor-Level {level}. Neu: {reward}. ",
+  toastHead: "MISSION ERFÜLLT",
+  setDone: "Satz fertig: Sponsor-Level {level}. Neu: {reward}. ",
   notSaved: "Missionen konnten nicht gespeichert werden. ",
   labels: {
     "s01-flip": "Lande einen Flip",
@@ -94,5 +93,7 @@ export const UNLOCKS = {
   level: "SPONSOR-LEVEL {level} VON {top}",
   next: "Nächstes Level: {reward}.",
   complete: "Alles freigeschaltet.",
+  locked: "LEVEL {level}",
+  lockedLabel: "{name}, ab Sponsor-Level {level}",
   status: "Board {deck} · Rollenspur {trail} · Start: {world}",
 };

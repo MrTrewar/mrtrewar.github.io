@@ -5,6 +5,7 @@ import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../sim/constants.mjs";
 import { updateCallouts, updateHud } from "../ui/hud.mjs";
+import { updateMissionToast } from "../ui/mission-toast.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
 import { updateLandscapeHint } from "../ui/layout.mjs";
 import { updateRiderTags } from "../ui/rider-tags.mjs";
@@ -16,6 +17,7 @@ import {
   updateAngelFlow,
 } from "./angel-flow.mjs";
 import { updateGate } from "./gate-flow.mjs";
+import { sampleMissions } from "./mission-flow.mjs";
 import { updateCountdown } from "./pause-flow.mjs";
 import { audio, session } from "./session.mjs";
 import { updateSound } from "./sound.mjs";
@@ -67,6 +69,7 @@ export function animate(time) {
   updateGate(state === "playing");
   world.update(run.distance, session.visualTime, cameraState());
   updateCallouts();
+  updateMissionToast();
   updateEntities();
   if (!flight.posed) animateSkater(visualDt, isIntro);
   updateGhost();
@@ -88,6 +91,7 @@ export function animate(time) {
   updateSound();
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();
+    sampleMissions();
     session.lastHud = time;
   }
   // Rider tags first: the floating texts keep clear of them (ui/float-points.mjs).

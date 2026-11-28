@@ -1,16 +1,17 @@
 // Result card (spec 10): score and gap to the record, best combo with its tricks, the fall as one
-// sentence with a tip in the current keys, mission progress (the three board challenges until
-// phase 7 brings missions), and the local leaderboard entry. Skate and angel: ui/angel-card.mjs.
+// sentence with a tip in the current keys, the three active missions (ui/missions.mjs), and the
+// local leaderboard entry. Skate and angel: ui/angel-card.mjs.
 import { $, isMobile } from "../app/dom.mjs";
 import { readLocalRecords, scope, session } from "../app/session.mjs";
 import { STRINGS } from "../i18n/strings.de.mjs";
 import { actionEntry } from "../input/actions.mjs";
 import { actionKeyLabel } from "../input/bindings.mjs";
 import { writeTotalRecord } from "../meta/records.mjs";
-import { CHALLENGES } from "../progress.mjs";
 import { bestCombo } from "./best-combo.mjs";
+import { rewardText } from "./boards.mjs";
 import { t } from "./i18n.mjs";
 import { renderRecords } from "./menus.mjs";
+import { renderCardMissions } from "./missions.mjs";
 
 const BOARD_SIZE = 5;
 
@@ -53,22 +54,6 @@ function renderCombo() {
     : "";
 }
 
-function missionRow(challenge, stats) {
-  const count = Math.min(challenge.target, stats[challenge.stat] || 0);
-  const done = session.progress.unlocked.includes(challenge.id);
-  const row = document.createElement("li");
-  row.classList.toggle("done", done);
-  row.style.setProperty("--share", String(count / challenge.target));
-  const name = document.createElement("span");
-  name.textContent = challenge.label;
-  const value = document.createElement("b");
-  value.textContent = done
-    ? t("result.missionDone")
-    : t("result.missionValue", { count, target: challenge.target });
-  row.append(name, value);
-  return row;
-}
-
 export function renderResult({ result, run, best }) {
   $("final-score").textContent = result.score;
   $("final-gap").textContent = gapText(result.score, best);
@@ -79,16 +64,20 @@ export function renderResult({ result, run, best }) {
     isMobile ? "result.restartTouch" : "result.restartKeys",
   );
   renderCombo();
-  $("final-missions").replaceChildren(
-    ...CHALLENGES.map((challenge) => missionRow(challenge, run.stats)),
-  );
+  renderCardMissions();
 }
 
-export function renderRunReport({ unlockedNew, ghostSaved, progressSaved }) {
-  $("unlock-report").textContent =
-    (unlockedNew ? t("result.unlocked") : "") +
-    (ghostSaved ? t("result.ghostSaved") : "") +
-    (!progressSaved ? t("result.progressNotSaved") : "");
+// What the run brought besides points: a finished mission set with its reward, a new daily ghost.
+export function renderRunReport({ missions, ghostSaved }) {
+  const setDone = missions?.finished
+    ? t("missions.setDone", {
+        level: missions.level,
+        reward: rewardText(missions.reward),
+      })
+    : "";
+  $("mission-report").textContent =
+    setDone + (missions && !missions.saved ? t("missions.notSaved") : "");
+  $("unlock-report").textContent = ghostSaved ? t("result.ghostSaved") : "";
 }
 
 export function openEntry() {

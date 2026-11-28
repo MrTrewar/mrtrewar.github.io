@@ -46,6 +46,13 @@ function scoreBlock() {
       "aria-live": "polite",
       hidden: true,
     }),
+    // A fulfilled mission (ui/mission-toast.mjs).
+    el(
+      "p",
+      { id: "mission-toast", class: "mission-toast", role: "status", hidden: true },
+      el("b", { "data-i18n": "missions.toastHead" }),
+      el("span", { id: "mission-toast-label" }),
+    ),
   );
 }
 

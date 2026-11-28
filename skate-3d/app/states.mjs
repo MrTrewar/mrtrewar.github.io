@@ -2,7 +2,6 @@
 // section (spec 16): crashing → angel ⇄ paused → over, the card shows the summed score. The
 // tutorial (app/tutorial-flow.mjs): playing → crashing → playing (lesson again) → finished.
 // Pause and the 3-2-1: app/pause-flow.mjs.
-import { completeChallenges, saveProgress } from "../progress.mjs";
 import {
   CARD_AFTER,
   CRASH_DURATION,
@@ -21,7 +20,8 @@ import { clearFloats } from "../ui/float-points.mjs";
 import { onRunEvent } from "../ui/run-callouts.mjs";
 import { t } from "../ui/i18n.mjs";
 import { offerLandscapeHint } from "../ui/layout.mjs";
-import { renderProgress, renderRecords, updateMode } from "../ui/menus.mjs";
+import { renderProgress } from "../ui/boards.mjs";
+import { renderRecords, updateMode } from "../ui/menus.mjs";
 import {
   qualifiesForBoard,
   renderResult,
@@ -40,6 +40,11 @@ import {
 } from "./angel-flow.mjs";
 import { $ } from "./dom.mjs";
 import { resetGate } from "./gate-flow.mjs";
+import {
+  beginMissionRun,
+  bookMissions,
+  onMissionEvent,
+} from "./mission-flow.mjs";
 import { dropCountdown } from "./pause-flow.mjs";
 import { enterRunWorld, newRun } from "./new-run.mjs";
 import { onJuiceEvent } from "./juice.mjs";
@@ -66,7 +71,8 @@ export function showError(message) {
   $("pause").disabled = true;
 }
 
-export function resetRun() {
+// `launch`: the run is about to be ridden (not the one standing on the start screen).
+export function resetRun(launch = false) {
   teardownAngel();
   releaseAllEntities();
   view.effects.reset();
@@ -78,7 +84,13 @@ export function resetRun() {
   const assist = storedSettings().assist;
   session.runDaily =
     !tutorial && session.mode === "daily" ? dailyCourse() : null;
-  session.run = newRun({ tutorial, daily: session.runDaily, onEvent });
+  session.run = newRun({
+    tutorial,
+    daily: session.runDaily,
+    onEvent,
+    startWorld: launch ? session.missions.choices.world : null,
+  });
+  beginMissionRun(launch && !tutorial);
   enterRunWorld(session.run, tutorial);
   session.recorder = new ReplayRecorder(session.run);
   const bestAttempt =
@@ -141,6 +153,8 @@ export function showIntro() {
   clearHeld();
   dropCountdown();
   endTutorial();
+  // A run left from the pause still counts for the missions.
+  bookMissions();
   session.state = "intro";
   session.runDaily = null;
   resetRun();
@@ -152,9 +166,18 @@ export function showIntro() {
   renderProgress();
 }
 
+// The start screen after a change of mode or of the UTC day: its standing run, records, texts.
+export function refreshStartScreen() {
+  if (session.state !== "intro") return;
+  session.runDaily = null;
+  resetRun();
+  updateMode();
+}
+
 // A new run without the state checks of start(): the tutorial restarts its lesson from a fall.
 export function launchRun() {
-  resetRun();
+  bookMissions();
+  resetRun(true);
   session.state = "playing";
   session.crashAt = null;
   dropCountdown();
@@ -182,15 +205,10 @@ export function start() {
   launchRun();
 }
 
-// Books the skate part at the crash: progress and daily ghost (skate points); the card stays hidden.
+// Books the skate part at the crash: missions and daily ghost (skate points); the card stays hidden.
 function bookSkate() {
   const { run } = session;
-  const previousUnlocks = session.progress.unlocked.length;
-  session.progress = completeChallenges(session.progress, run.stats);
-  const progressSaved = safeStorage((storage) => {
-    saveProgress(storage, session.progress);
-    return true;
-  }, false);
+  const missions = bookMissions();
   // A log cut off at the recorder's limit would replay another run: no ghost then.
   const { log, limit } = session.recorder;
   const ghostSaved =
@@ -206,11 +224,7 @@ function bookSkate() {
           false,
         )
       : false;
-  renderRunReport({
-    unlockedNew: session.progress.unlocked.length > previousUnlocks,
-    ghostSaved,
-    progressSaved,
-  });
+  renderRunReport({ missions, ghostSaved });
   renderProgress();
   return Object.freeze({
     score: run.score,
@@ -274,5 +288,6 @@ export function onEvent(event) {
   soundOfRunEvent(event);
   onJuiceEvent(event);
   onTutorialEvent(event);
+  onMissionEvent(event);
   if (event.type === "crash") onCrash();
 }

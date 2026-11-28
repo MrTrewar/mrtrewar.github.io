@@ -14,12 +14,12 @@ import { buildAngelHud } from "../ui/angel-hud.mjs";
 import { renderKeyTexts } from "../ui/help.mjs";
 import { applyStrings, t } from "../ui/i18n.mjs";
 import { applyLayout } from "../ui/layout.mjs";
+import { renderProgress } from "../ui/boards.mjs";
 import {
   closeBoards,
   closeHelp,
   openBoards,
   openHelp,
-  renderProgress,
   updateMode,
 } from "../ui/menus.mjs";
 import { openEntry, submitEntry } from "../ui/result-card.mjs";
@@ -30,7 +30,14 @@ import { animate } from "./loop.mjs";
 import { pause, resume } from "./pause-flow.mjs";
 import { session } from "./session.mjs";
 import { wireSound } from "./sound.mjs";
-import { launchRun, resetRun, showError, showIntro, start } from "./states.mjs";
+import {
+  launchRun,
+  refreshStartScreen,
+  resetRun,
+  showError,
+  showIntro,
+  start,
+} from "./states.mjs";
 import {
   beginTutorial,
   chooseAfterTutorial,
@@ -75,9 +82,7 @@ function wireButtons() {
     button.addEventListener("click", () => {
       if (session.state !== "intro") return;
       session.mode = button.dataset.mode;
-      session.runDaily = null;
-      resetRun();
-      updateMode();
+      refreshStartScreen();
     });
   }
   $("back-menu").addEventListener("click", showIntro);

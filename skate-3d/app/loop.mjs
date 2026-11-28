@@ -4,6 +4,7 @@ import { updateGhost } from "../render/ghost.mjs";
 import { animateSkater, renderRider } from "../render/rider.mjs";
 import { cameraState, renderFrame, updateCamera, updatePalette, view } from "../render/scene.mjs";
 import { FIXED_STEP } from "../sim/constants.mjs";
+import { updateDailyClock } from "../ui/daily-clock.mjs";
 import { updateCallouts, updateHud } from "../ui/hud.mjs";
 import { updateMissionToast } from "../ui/mission-toast.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
@@ -21,7 +22,7 @@ import { sampleMissions } from "./mission-flow.mjs";
 import { updateCountdown } from "./pause-flow.mjs";
 import { audio, session } from "./session.mjs";
 import { updateSound } from "./sound.mjs";
-import { updateCrash } from "./states.mjs";
+import { refreshStartScreen, updateCrash } from "./states.mjs";
 import { updateTutorial } from "./tutorial-flow.mjs";
 
 const MAX_FRAME_SECONDS = 0.1;
@@ -100,5 +101,7 @@ export function animate(time) {
   updateLandscapeHint(session.visualTime, state === "playing");
   if (angelView.active) renderAngel(dt);
   else renderFrame((renderer) => drawRisingAngel(renderer) ?? renderRider(renderer));
+  // A new UTC day: the start screen switches to the new daily line (after this frame is drawn).
+  if (updateDailyClock()) refreshStartScreen();
   requestAnimationFrame(animate);
 }

@@ -1,6 +1,8 @@
 // Functions in this file are serialised and run inside the game page.
 
-// Fixed seed for Math.random, virtual clock and no CSS motion: same input, same pixels.
+// Fixed seed for Math.random, virtual clock and no CSS motion: same input, same pixels. The wall
+// clock (Date) starts at noon UTC of a fixed day and runs with the virtual clock, so the daily
+// line and its countdown are the same in every capture; window.setWallClock(ms) moves it.
 export function deterministicPage(seed) {
   let state = seed >>> 0;
   Math.random = () => {
@@ -13,6 +15,19 @@ export function deterministicPage(seed) {
   let callbacks = [];
   let now = 0;
   Object.defineProperty(performance, "now", { value: () => now });
+  const RealDate = Date;
+  let wallStart = RealDate.UTC(2026, 10, 28, 12);
+  window.Date = class extends RealDate {
+    constructor(...parts) {
+      super(...(parts.length ? parts : [wallStart + now]));
+    }
+    static now() {
+      return wallStart + now;
+    }
+  };
+  window.setWallClock = (milliseconds) => {
+    wallStart = milliseconds - now;
+  };
   window.requestAnimationFrame = (callback) => {
     callbacks.push(callback);
     return callbacks.length;

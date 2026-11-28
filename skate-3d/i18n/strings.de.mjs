@@ -48,11 +48,12 @@ export const STRINGS = deepFreeze({
     endlessSegments: ["ENDLOS ", ""],
     endlessHint: "FINDE DEINE LINE",
     dailySegments: ["TAGESLINE ", ""],
-    dailyHint: "REKORD ALS SCHATTEN",
+    // Countdown to the next UTC day (meta/daily.mjs).
+    dailyHint: "NEU IN {hours}:{minutes}:{seconds}",
     endlessInfo:
       "Orange Pfeile: ohne Pushen zu weit. Blaue Steine: ohne Bremsen zu weit. Tricks geben Tempo.",
     dailyInfo:
-      "Tagesline {day} (UTC). Gleicher Kurs. Dein Rekord fährt als Schatten mit.",
+      "Tagesline {day} (UTC): ein Kurs für alle, der beste Versuch zählt. Dein Rekord fährt als Schatten mit.",
     loading: "STRECKE WIRD GELADEN",
     ready: "LOSFAHREN",
     readyTutorial: "ERSTE LINE STARTEN",

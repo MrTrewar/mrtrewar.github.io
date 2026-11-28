@@ -1,7 +1,10 @@
 // Render budget of the angel section (spec 16.6, section 7): from the crash through the
 // transition and FLIGHT_SECONDS of shooter flown by the dodging bot, until the hit and the card.
-// Used by run.mjs --scene angel. The heap row only extrapolates 50 s of flight and says so: a leak
-// is told from the swing between two collections by angel-heap.mjs over minutes.
+// Used by run.mjs --scene angel. Since phase 7 the tool tops up the shield every second (as
+// angel-heap.mjs does), so every measurement covers the whole flight (Neon at 844×390 was hit after
+// 7 s before); the rings it draws make the count of draw calls a worst case. The heap row only
+// extrapolates 50 s of flight and says so: a leak is told from the swing between two collections
+// by angel-heap.mjs over minutes.
 import { VIEWPORTS, GAME_URL, newGamePage } from "../browser/launch.mjs";
 import { installFlyBot } from "../capture/angel-fly-bot.mjs";
 import { deterministicPage } from "../capture/page-scripts.mjs";
@@ -19,6 +22,17 @@ const MB = 1024 * 1024;
 const RUN_SEED = 3892833116;
 const HEAP_VERDICT =
   "nicht belastbar (zu kurzes Fenster), siehe tools/perf/angel-heap.mjs";
+
+// Runs in the page: flies `seconds` with a full shield, returns the state afterwards.
+const flyShielded = (seconds) =>
+  import("./app/angel-flow.mjs").then(({ flight }) => {
+    for (let second = 0; second < seconds; second++) {
+      if (window.inspect().state !== "angel") break;
+      if (flight.run) flight.run.power.shield = 3;
+      window.flyBot(60);
+    }
+    return window.inspect().state;
+  });
 
 // A heap slope from FLIGHT_SECONDS − HEAP_FROM seconds is no evidence of a leak (phase 6 round 2:
 // 1.5–4.1 MB/min here, 0.2–0.3 MB/min over 5 minutes); the row shows the value, judges nothing.
@@ -64,12 +78,9 @@ export async function measureAngel(browser, { size, throttle, seed, world }) {
       for (let i = 0; i < 300 && window.inspect().state !== "angel"; i++)
         window.advanceFrames(1);
     });
-    await page.evaluate((n) => window.flyBot(n), HEAP_FROM * 60);
+    await page.evaluate(flyShielded, HEAP_FROM);
     const early = await heapAt(page);
-    const state = await page.evaluate(
-      (n) => window.flyBot(n),
-      (FLIGHT_SECONDS - HEAP_FROM) * 60,
-    );
+    const state = await page.evaluate(flyShielded, FLIGHT_SECONDS - HEAP_FROM);
     const late = await heapAt(page);
     await page.evaluate(() => {
       for (let i = 0; i < 7200 && window.inspect().state !== "over"; i++)
@@ -110,7 +121,7 @@ export function renderAngelResult(result, number, verdict) {
   const { summary } = result;
   const lines = [
     `### Engel-Abschnitt ${result.size} (${VIEWPORTS[result.size].width}×${VIEWPORTS[result.size].height}), CPU-Drosselung ×${result.throttle}`,
-    `${summary.frames} Bilder vom Sturz über den Übergang bis zur Karte, ${number(result.flown, 1)} s Shooter mit Ausweich-Bot${result.survived ? "" : " (vorher getroffen)"}.`,
+    `${summary.frames} Bilder vom Sturz über den Übergang bis zur Karte, ${number(result.flown, 1)} s Shooter mit Ausweich-Bot, Schild vom Werkzeug nachgefüllt${result.survived ? "" : " (trotzdem vorher getroffen)"}.`,
     "",
     "| Größe | Median | p95 | Maximum |",
     "| --- | --- | --- | --- |",

@@ -30,18 +30,18 @@ const SHARED = [
 // Per world (0 jungle, 1 neon, 2 dunes): regular waves with their weights over time.
 const MIX = Object.freeze([
   [
-    { build: W.knotRow, weight: from(0, 3) },
+    { build: W.knotRow, weight: from(0, 2.4) },
     { build: W.knotColumn, weight: from(0, 2) },
-    { build: W.snakes, weight: from(2, 2) },
-    { build: W.toucans, weight: from(3, 2) },
-    { build: W.idols, weight: from(6, 2.4) },
+    { build: W.snakes, weight: from(2, 3) },
+    { build: W.toucans, weight: from(3, 3) },
+    { build: W.idols, weight: from(4, 3) },
     ...SHARED,
   ],
   [
     { build: W.drones, weight: from(0, 2.8) },
-    { build: W.scooters, weight: from(5, 2) },
+    { build: W.scooters, weight: from(3.5, 1.45) },
     { build: W.foodtrucks, weight: from(10, 1.4) },
-    { build: W.subways, weight: from(14, 1.3) },
+    { build: W.subways, weight: from(12, 1.3) },
     ...SHARED,
   ],
   [
@@ -52,8 +52,8 @@ const MIX = Object.freeze([
   ],
 ]);
 
-// Share of waves that bring a second group at once, growing from 45 s.
-const pairShare = (time) => Math.min(0.6, Math.max(0, (time - 45) / 70));
+// Share of waves that bring a second group at once, growing from 55 s.
+const pairShare = (time) => Math.min(0.6, Math.max(0, (time - 55) / 70));
 
 function oneWave(time, random, field, world) {
   const mix = MIX[world] ?? MIX[0];

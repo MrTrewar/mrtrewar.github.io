@@ -1,18 +1,21 @@
 // One angel section (spec 16): the angel, its automatic fire, the waves of enemies of the world
-// it fell in, their shots and beams, power-ups and the end on the first unshielded hit. Field
+// it fell in, their shots and beams, power-ups (power.mjs, drops.mjs, pickups.mjs, feathers.mjs)
+// and the end on the first unshielded hit. Field
 // coordinates: x from −width/2 to width/2, y from 0 (bottom) to height (top); the angel's
 // position is its chest, the centre of its hit circle. Fixed step, own seeds (waves and drops),
 // basic arithmetic and Math.sqrt only, so a section replays exactly.
 import { ANGEL_STEP, CHAIN, CLIMB, PLAYER, SPAWN } from "./constants.mjs";
 import { angelDigest, hitAngel, hitEnemies } from "./combat.mjs";
 import { createEnemy, enemyShots, exitOf, moveEnemy } from "./enemies.mjs";
+import { createDropClock, dropOnKill, dueGift } from "./drops.mjs";
+import { steerShots, wingPosts } from "./feathers.mjs";
 import { fieldScale } from "./field.mjs";
+import { collectPickup, movePickups } from "./pickups.mjs";
 import {
-  collect,
   createPower,
   decayPower,
   fireInterval,
-  movePickups,
+  foeTime,
   volley,
 } from "./power.mjs";
 import { chainMultiplier } from "./score.mjs";
@@ -70,6 +73,7 @@ export class AngelRun {
       pickups: [],
     });
     this.power = createPower();
+    this.dropClock = createDropClock();
     this.graceUntil = 0;
     this.fireTimer = 0;
     this.waveTimer = SPAWN.first;
@@ -139,11 +143,21 @@ export class AngelRun {
   spawnPickup(kind, x, y) {
     this.pickups.push({ kind, x, y, age: 0 });
     this.dropped++;
+    this.onEvent({ type: "drop", kind, x, y });
   }
 
-  // Applies a pickup at once (tests, and the HUD event on collection).
+  // Applies a pickup at once (tests).
   collect(pickup) {
-    this.onEvent({ ...collect(this, pickup), x: this.x, y: this.y });
+    collectPickup(this, pickup);
+  }
+
+  // The drop decision for a shot-down enemy (combat.mjs, tests).
+  dropFor(enemy) {
+    dropOnKill(this, enemy);
+  }
+
+  wingPosts() {
+    return wingPosts(this);
   }
 
   tick(dt = ANGEL_STEP) {
@@ -157,9 +171,13 @@ export class AngelRun {
     this.moveAngel(dt);
     if (this.firing) this.fire(dt);
     if (this.spawning) this.spawnWaves(dt);
-    this.moveEnemies(dt);
+    // Slow motion: enemies and their shots live on a share of the time, the waves do not.
+    const share = foeTime(this.power);
+    this.moveEnemies(dt * share, share);
+    steerShots(this, dt);
     moveShots(this.shots, dt, this);
-    moveShots(this.enemyShots, dt, this);
+    moveShots(this.enemyShots, dt * share, this);
+    if (this.dropping) dueGift(this);
     movePickups(this, dt);
     hitEnemies(this);
     if (this.chain && this.time - this.lastKill > CHAIN.window) this.chain = 0;
@@ -194,7 +212,7 @@ export class AngelRun {
   fire(dt) {
     this.fireTimer -= dt;
     while (this.fireTimer <= 1e-9) {
-      const shots = volley(this.x, this.y, this.power);
+      const shots = volley(this);
       this.shots.push(...shots);
       this.volleys++;
       this.shotsFired += shots.length;
@@ -222,9 +240,11 @@ export class AngelRun {
       this.spawnEnemy(enemy.kind, enemy.x, enemy.y, enemy.options);
   }
 
-  moveEnemies(dt) {
+  moveEnemies(dt, share = 1) {
     for (const enemy of this.enemies) {
       moveEnemy(enemy, this, dt);
+      enemy.velX *= share;
+      enemy.velY *= share;
       for (const shot of enemyShots(enemy, this, dt)) {
         this.enemyShots.push(shot);
         this.onEvent({

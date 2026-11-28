@@ -1,34 +1,62 @@
-// Power-ups of the angel section (user, 2026-11-23): "rate" fires faster, "spread" adds barrels,
-// three levels each; a level falls back one step after POWER.levelTime without a new pickup of
-// its kind. "shield" takes one hit, then the angel is safe for a moment and both levels drop one
-// step. Big enemies always drop one, tough ones sometimes, light ones rarely. Drops draw from
-// their own random stream, so the waves do not depend on what was shot down.
-import { ENEMIES, FIRE, POWER } from "./constants.mjs";
+// Power-ups of the angel section (user, 2026-11-23 and 2026-11-28). "rate" fires faster and
+// "spread" adds barrels, three levels each; a level falls back one step after POWER.levelTime
+// without a new pickup of its kind. "shield" stacks up to three layers, each takes one hit and
+// gives a moment of safety. "wing" adds a wingman that fires along (two at most). "pierce" and
+// "homing" change the feathers, "slow" halves the enemies' time, "double" doubles kill points;
+// these run POWER.time seconds from the last pickup. "shock" acts at once (combat.mjs). When and
+// what drops: drops.mjs.
+import { FIRE, POWER } from "./constants.mjs";
+import { wingPosts } from "./feathers.mjs";
+
+export const LEVELLED = Object.freeze(["rate", "spread"]);
+export const TIMED = Object.freeze(["pierce", "homing", "slow", "double"]);
 
 export const createPower = () => ({
   rate: 0,
   spread: 0,
-  shield: false,
   rateLeft: 0,
   spreadLeft: 0,
+  shield: 0,
+  wings: 0,
+  wingsLeft: 0,
+  pierce: 0,
+  homing: 0,
+  slow: 0,
+  double: 0,
 });
 
 export const fireInterval = (power) => POWER.rateIntervals[power.rate];
 
-// One volley: two parallel feathers, every spread level adds a slanted pair.
-export function volley(x, y, power) {
-  const top = y + FIRE.muzzle;
+// Enemies and their shots live on this share of the time.
+export const foeTime = (power) => (power.slow > 0 ? POWER.slowFactor : 1);
+
+export const killFactor = (power) =>
+  power.double > 0 ? POWER.doubleFactor : 1;
+
+// One volley: two parallel feathers, every spread level adds a slanted pair, every wingman one
+// feather of its own. Pierce and homing mark the feathers fired while they run.
+export function volley(run) {
+  const { x, power } = run;
+  const top = run.y + FIRE.muzzle;
+  const feather = (fromX, fromY, vx) => {
+    const shot = { x: fromX, y: fromY, vx, vy: FIRE.speed };
+    if (power.pierce > 0) shot.pierce = [];
+    if (power.homing > 0) shot.homing = true;
+    return shot;
+  };
   const shots = [
-    { x: x - FIRE.hands, y: top, vx: 0, vy: FIRE.speed },
-    { x: x + FIRE.hands, y: top, vx: 0, vy: FIRE.speed },
+    feather(x - FIRE.hands, top, 0),
+    feather(x + FIRE.hands, top, 0),
   ];
   for (let level = 0; level < power.spread; level++) {
     const vx = POWER.spreadVx[level];
     shots.push(
-      { x: x - FIRE.hands, y: top, vx: -vx, vy: FIRE.speed },
-      { x: x + FIRE.hands, y: top, vx, vy: FIRE.speed },
+      feather(x - FIRE.hands, top, -vx),
+      feather(x + FIRE.hands, top, vx),
     );
   }
+  for (const post of wingPosts(run))
+    shots.push(feather(post.x, post.y + FIRE.muzzle, 0));
   return shots;
 }
 
@@ -42,67 +70,51 @@ function decayLevel(power, key, dt) {
 }
 
 export function decayPower(power, dt) {
-  decayLevel(power, "rate", dt);
-  decayLevel(power, "spread", dt);
+  for (const key of LEVELLED) decayLevel(power, key, dt);
+  for (const key of TIMED) power[key] = Math.max(0, power[key] - dt);
+  if (power.wings === 0) return;
+  power.wingsLeft -= dt;
+  if (power.wingsLeft <= 0) power.wings = 0;
 }
 
-// Applies a pickup; returns the event for the HUD and the sound.
-export function collect(run, pickup) {
-  const { power } = run;
-  const { kind } = pickup;
-  if (kind === "shield") {
-    power.shield = true;
-    return { type: "power", kind, level: 1 };
-  }
-  const full = power[kind] === 3;
+// A stacking kind: one more up to `most`; at the top the pickup brings bonus points instead.
+function stack(run, key, most) {
+  const full = run.power[key] === most;
   if (full) run.score += POWER.bonus;
-  power[kind] = Math.min(3, power[kind] + 1);
-  power[`${kind}Left`] = POWER.levelTime;
-  return { type: "power", kind, level: power[kind], full };
+  run.power[key] = Math.min(most, run.power[key] + 1);
+  return { level: run.power[key], full };
 }
 
-// The shield takes a hit: true if it did.
+// Applies a pickup to the run's power; returns the event for the HUD and the sound.
+export function applyPickup(run, kind) {
+  const { power } = run;
+  const event = { type: "power", kind };
+  if (LEVELLED.includes(kind)) {
+    power[`${kind}Left`] = POWER.levelTime;
+    return { ...event, ...stack(run, kind, 3) };
+  }
+  if (kind === "shield")
+    return { ...event, ...stack(run, kind, POWER.shieldMax) };
+  if (kind === "wing") {
+    power.wingsLeft = POWER.time.wing;
+    return {
+      ...event,
+      ...stack(run, "wings", POWER.wingMax),
+      seconds: POWER.time.wing,
+    };
+  }
+  if (TIMED.includes(kind)) {
+    power[kind] = POWER.time[kind];
+    return { ...event, seconds: POWER.time[kind] };
+  }
+  return event;
+}
+
+// A shield layer takes a hit: true if one did.
 export function absorbHit(run) {
   const { power } = run;
-  if (!power.shield) return false;
-  power.shield = false;
-  for (const key of ["rate", "spread"]) {
-    power[key] = Math.max(0, power[key] - 1);
-    power[`${key}Left`] = POWER.levelTime;
-  }
+  if (power.shield === 0) return false;
+  power.shield--;
   run.graceUntil = run.time + POWER.shieldGrace;
   return true;
-}
-
-// What a kill drops: null or a kind. Big enemies: a shield now and then, otherwise the level
-// that is lower (rate on a tie); the others: rate or spread by chance.
-export function dropFor(enemy, run) {
-  const spec = ENEMIES[enemy.kind];
-  const roll = run.dropRandom();
-  const { power } = run;
-  if (spec.big) {
-    if (roll < 0.3 && !power.shield) return "shield";
-    return power.spread < power.rate ? "spread" : "rate";
-  }
-  const chance =
-    spec.hp >= POWER.toughFrom ? POWER.toughChance : POWER.lightChance;
-  if (roll >= chance) return null;
-  return roll < chance / 2 ? "rate" : "spread";
-}
-
-// Pickups sink slowly (field scale) and are collected within reach of the angel's chest.
-export function movePickups(run, dt) {
-  let kept = 0;
-  for (const pickup of run.pickups) {
-    pickup.y -= POWER.fall * run.scale * dt;
-    pickup.age += dt;
-    const dx = pickup.x - run.x;
-    const dy = pickup.y - run.y;
-    if (run.collecting && dx * dx + dy * dy <= POWER.reach * POWER.reach) {
-      run.onEvent({ ...collect(run, pickup), x: pickup.x, y: pickup.y });
-      continue;
-    }
-    if (pickup.y > -1.5) run.pickups[kept++] = pickup;
-  }
-  run.pickups.length = kept;
 }

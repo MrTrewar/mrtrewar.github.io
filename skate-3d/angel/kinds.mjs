@@ -6,6 +6,7 @@
 // attack (dive, crossing, launch), so leaving does not break the chain.
 // Points (round 2): a good flight of about a minute brings 2 000–4 000, the low end of what a
 // skate minute brings (push bot 3 000–13 000), so the angel adds up but never outweighs skating.
+// Hit points and attack pauses of 2026-11-28: tougher, because power-ups now drop every 5–7 s.
 const kind = (values) => Object.freeze(values);
 
 export const WORLD = Object.freeze({ jungle: 0, neon: 1, dunes: 2 });
@@ -14,7 +15,7 @@ export const ENEMIES = Object.freeze({
   // Shared: a falling ruin block and a dark ghost that follows the angel while above it.
   block: kind({
     world: null,
-    hp: 5,
+    hp: 7,
     shape: "box",
     halfWidth: 1.25,
     halfHeight: 1,
@@ -23,7 +24,7 @@ export const ENEMIES = Object.freeze({
   }),
   ghost: kind({
     world: null,
-    hp: 2,
+    hp: 3,
     shape: "circle",
     radius: 0.7,
     points: 15,
@@ -44,7 +45,7 @@ export const ENEMIES = Object.freeze({
   }),
   idol: kind({
     world: 0,
-    hp: 8,
+    hp: 11,
     shape: "box",
     halfWidth: 1.1,
     halfHeight: 1.2,
@@ -52,14 +53,14 @@ export const ENEMIES = Object.freeze({
     speed: 6,
     hover: Object.freeze([0.62, 0.8]),
     hold: 4,
-    fireSlow: 1.8,
-    fireFast: 0.8,
+    fireSlow: 1.3,
+    fireFast: 1.0,
     fireGain: 60,
     firstShot: 0.6,
   }),
   toucan: kind({
     world: 0,
-    hp: 2,
+    hp: 3,
     shape: "circle",
     radius: 0.75,
     points: 25,
@@ -71,7 +72,7 @@ export const ENEMIES = Object.freeze({
   }),
   snake: kind({
     world: 0,
-    hp: 4,
+    hp: 6,
     shape: "box",
     halfWidth: 0.55,
     halfHeight: 1.3,
@@ -79,7 +80,7 @@ export const ENEMIES = Object.freeze({
     speed: 7,
     hang: Object.freeze([0.55, 0.72]),
     hold: 4.5,
-    spit: 1.5,
+    spit: 1.25,
     firstSpit: 0.7,
     weave: 1.1,
     period: 2.2,
@@ -87,7 +88,7 @@ export const ENEMIES = Object.freeze({
   monkey: kind({
     world: 0,
     big: true,
-    hp: 26,
+    hp: 38,
     shape: "box",
     halfWidth: 1.4,
     halfHeight: 1.4,
@@ -105,33 +106,33 @@ export const ENEMIES = Object.freeze({
   // Neon district.
   drone: kind({
     world: 1,
-    hp: 2,
+    hp: 3,
     shape: "circle",
     radius: 0.6,
     points: 30,
     speed: 8,
     hover: Object.freeze([0.55, 0.85]),
     hold: 2.6,
-    warn: 0.6,
+    warn: 0.7,
     burst: 3,
     burstGap: 0.14,
     leave: 9,
   }),
   scooter: kind({
     world: 1,
-    hp: 3,
+    hp: 4,
     shape: "box",
     halfWidth: 1.05,
     halfHeight: 0.85,
     points: 45,
     speed: 10,
-    warn: 0.7,
+    warn: 1.0,
     lane: Object.freeze([0.12, 0.55]),
     passing: true,
   }),
   foodtruck: kind({
     world: 1,
-    hp: 12,
+    hp: 13,
     shape: "box",
     halfWidth: 1.8,
     halfHeight: 1.1,
@@ -139,7 +140,7 @@ export const ENEMIES = Object.freeze({
     speed: 5,
     hover: 0.78,
     hold: 5.5,
-    throwEvery: 1.9,
+    throwEvery: 2.2,
     firstThrow: 0.8,
   }),
   subway: kind({
@@ -157,7 +158,7 @@ export const ENEMIES = Object.freeze({
   robot: kind({
     world: 1,
     big: true,
-    hp: 26,
+    hp: 38,
     shape: "box",
     halfWidth: 1.3,
     halfHeight: 1.7,
@@ -167,7 +168,7 @@ export const ENEMIES = Object.freeze({
     weave: 3.5,
     period: 3.6,
     shootFor: 5,
-    fireEvery: 1.1,
+    fireEvery: 1.3,
     firstShot: 0.7,
     transform: 0.85,
     jet: 21,
@@ -186,7 +187,7 @@ export const ENEMIES = Object.freeze({
   }),
   obelisk: kind({
     world: 2,
-    hp: 10,
+    hp: 14,
     shape: "box",
     halfWidth: 0.7,
     halfHeight: 1.8,
@@ -194,18 +195,18 @@ export const ENEMIES = Object.freeze({
     speed: 6,
     hover: Object.freeze([0.66, 0.84]),
     hold: 5.5,
-    fireEvery: 1.6,
+    fireEvery: 2.0,
     firstShot: 0.7,
   }),
   rocket: kind({
     world: 2,
-    hp: 3,
+    hp: 4,
     shape: "box",
     halfWidth: 0.45,
     halfHeight: 1.2,
     points: 35,
     speed: 6,
-    warn: 1.0,
+    warn: 1.1,
     thrust: 34,
     top: 28,
     passing: true,
@@ -213,7 +214,7 @@ export const ENEMIES = Object.freeze({
   pyramid: kind({
     world: 2,
     big: true,
-    hp: 30,
+    hp: 42,
     shape: "box",
     halfWidth: 1.6,
     halfHeight: 1.4,
@@ -231,7 +232,7 @@ export const ENEMIES = Object.freeze({
   sphinx: kind({
     world: 2,
     big: true,
-    hp: 36,
+    hp: 50,
     shape: "box",
     halfWidth: 2.2,
     halfHeight: 1.5,

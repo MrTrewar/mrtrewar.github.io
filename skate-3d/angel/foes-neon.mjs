@@ -183,7 +183,7 @@ const robot = {
     const y = enemy.y - 0.8;
     const aim = aimAt(run, enemy.x, y);
     if (!aim) return NONE;
-    const speed = ENEMY_SHOT.speed * 1.2 * run.shotPace;
+    const speed = ENEMY_SHOT.speed * 1.05 * run.shotPace;
     const { cos, sin } = SMALL_TURN;
     return [
       shot("bolt", enemy.x - 0.5, y, ...turn(...aim, cos, sin), speed),

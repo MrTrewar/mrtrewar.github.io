@@ -1,5 +1,5 @@
-// Home-screen app of phase 7 part 2 (spec 12): an own manifest for /skate-3d/, separate from the
-// root manifest.json of the 2D game.
+// Home-screen app of phase 7 part 2 (spec 12): an own manifest for /skate-3d/; the old root
+// manifest.json of the 2D game is retired (user decision 2026-11-28).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -47,11 +47,8 @@ test("the game page links its own manifest and the iOS icon", () => {
   assert.equal(pngSize(new URL(touchIcon, gameDir)), "180x180");
 });
 
-test("the root manifest of the 2D game keeps its own start and no skate-3d scope", () => {
-  const rootManifest = JSON.parse(
-    readFileSync(new URL("manifest.json", repoRoot), "utf8"),
-  );
-  assert.equal(rootManifest.start_url, "/");
-  assert.equal(rootManifest.scope, undefined);
-  assert.ok(existsSync(new URL("assets/images/icon-192.png", repoRoot)));
+test("the old root manifest of the 2D game is retired, so only /skate-3d/ installs as an app", () => {
+  assert.equal(existsSync(new URL("manifest.json", repoRoot)), false);
+  const classic = readFileSync(new URL("game.html", repoRoot), "utf8");
+  assert.doesNotMatch(classic, /rel="manifest"/);
 });

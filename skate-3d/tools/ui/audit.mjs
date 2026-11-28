@@ -4,7 +4,9 @@
 // the rider or the course ahead, and keyboard use of every dialog. States since part 2: intro,
 // help, boards, settings, pause, countdown, the run (start, run, flight, push, grind), angel,
 // angel-power (every power-up chip showing, since 2026-11-28), card and the "Erste Line" (tutorial,
-// tutorial-push, tutorial-flip, tutorial-done).
+// tutorial-push, tutorial-flip, tutorial-done). Phase 7: intro-daily (the daily line with its
+// countdown), toast ("MISSION ERFÜLLT" in the run) and card-shared (the note after TEILEN; the
+// share sheet itself is replaced by a recorder, headless Chromium has none).
 // node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>] [--shots <dir>]
 //   [--world neon|dunes] (phase 5 part 2: the run states in front of that world's backdrop; the
 //   "Erste Line" always rides in the jungle and is left out then)
@@ -35,6 +37,7 @@ const SIZES = Object.freeze({
 });
 const PLAY_STEPS = Object.freeze([
   ["start", "r.time > 0.6", 0],
+  ["toast", "!document.getElementById('mission-toast').hidden", 0],
   ["run", "r.time > 5 && r.support !== null && r.landingTime > 0.4", 0],
   ["flight", "r.air && r.trick && r.jumpTime > 0.32 && r.jumpTime < 0.5", 0],
   ["push", "window.botCue() === 'push'", 6],
@@ -100,6 +103,31 @@ async function measure(page, state, size) {
   };
 }
 
+// The start screen in the daily mode (countdown on its button), then back to the free run.
+async function dailyIntro(page, size) {
+  await page.click('[data-mode="daily"]');
+  await page.evaluate(() => window.advanceFrames(2));
+  const state = await measure(page, "intro-daily", size);
+  await page.click('[data-mode="endless"]');
+  await page.evaluate(() => window.advanceFrames(2));
+  return state;
+}
+
+// The card after TEILEN, with the note which way was taken.
+async function sharedCard(page, size) {
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "share", {
+      value: async () => undefined,
+      configurable: true,
+    }),
+  );
+  await page.click("#share");
+  await page.waitForSelector("#share-status[data-route]");
+  const state = await measure(page, "card-shared", size);
+  await page.evaluate(() => document.activeElement?.blur());
+  return state;
+}
+
 async function auditSize(browser, size, world) {
   const { context, page, errors } = await newGamePage(browser, SIZES[size], [
     [deterministicPage, 7],
@@ -113,6 +141,7 @@ async function auditSize(browser, size, world) {
   // Players see the intro only in front of the jungle (showIntro resets the run to stage 0);
   // with ?world= it would stand in front of a world it never shows there.
   const states = world ? [] : [await measure(page, "intro", size)];
+  if (!world) states.push(await dailyIntro(page, size));
   const hook = (state) => async () =>
     states.push(await measure(page, state, size));
   const keyboard = await keyboardChecks(page, {
@@ -157,6 +186,7 @@ async function auditSize(browser, size, world) {
     window.advanceUntil("r.state === 'over'", 7200, 30),
   );
   states.push(await measure(page, "card", size));
+  states.push(await sharedCard(page, size));
   keyboard.push(...(await keyboardChecks(page, {}, "card")));
   await context.close();
   if (world) return { size, states, keyboard, errors };

@@ -98,6 +98,7 @@ export async function installPhase4Bot() {
     "#rider-cue",
     "#combo-badge",
     "#landscape-hint",
+    "#mission-toast",
     ".touch-controls button",
     "#end .dialog",
   ];

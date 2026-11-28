@@ -239,3 +239,36 @@ body[data-layout="touch"]
     display: none;
   }
 }
+/* Low laptop windows (1200×630): a smaller title, and the mode text and load status make room
+   (as in short landscape), so the links stay clear of the footer. */
+@media (max-height: 680px) and (min-height: 501px) and (min-width: 561px) {
+  .intro h1 {
+    font-size: 64px;
+  }
+  .intro .mode-info,
+  .intro .load-status {
+    display: none;
+  }
+}
+/* Low windows below 1100 px width: the missions stand under the quick help, so they get the
+   compact rows of small phones. */
+@media (max-height: 680px) and (min-height: 501px) and (min-width: 561px) and (max-width: 1099px) {
+  .mission-block {
+    margin-top: var(--space-2);
+    padding-top: var(--space-1);
+  }
+  .mission-head {
+    display: none;
+  }
+  .mission-list {
+    gap: 0;
+  }
+  .mission-list li {
+    padding: 1px 0 3px;
+  }
+}
+@media (max-height: 600px) and (min-height: 501px) and (min-width: 561px) and (max-width: 1099px) {
+  .intro .eyebrow {
+    display: none;
+  }
+}

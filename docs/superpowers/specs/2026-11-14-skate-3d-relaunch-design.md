@@ -296,6 +296,8 @@ Ausweichweg, falls drei Runden nicht zur Ähnlichkeit führen: Der Nutzer erzeug
 - **Effekte mit ZzFX** (MIT, rund 1 kB, wird in `vendor/` abgelegt): Ollie, Landung je Untergrund (Stein, Holz, Metall), Rollgeräusch, Grind mit Tonhöhe nach Tempo, Fangen, Perfect, Bail, Beat, Kassette, Tor, Menü.
 - **Musik aus einem eigenen Schritt-Sequenzer** (rund 150 Zeilen, Vorausplanung gegen `AudioContext.currentTime`): vier Stimmen je Welt hinter eigenen Lautstärkereglern. Cruise spielt Bass und Schlagzeug, Flow nimmt die Fläche dazu, Fire die Melodie, SPECIAL eine Oktave höher. Wechsel immer zum nächsten Takt.
 - Stil: Dschungel mit Breakbeat um 160 Schläge (der Name passt), Neonstadt als Synthwave um 100, Dünen mit phrygischer Skala um 110.
+- **Stand 2026-11-28 (Runde 2 nach der Hörprobe: „mehr Auswahl“):** je Welt drei Stücke, für den Engel zwei, jedes 16 Takte in zwei Teilen (A/B) mit eigenem Fill am Ende jedes vierten Takts; kein 4-Takt-Block kommt unverändert wieder, auch nicht bei Cruise. Dschungel: „Kronendach“ (160, D-Dorisch), „Lianenschwung“ (150 im 12/8-Takt, A-Dorisch), „Wasserfall“ (172, G-Dorisch). Neon: „Nachtlinie“ (100, a-Moll), „Leuchtreklame“ (112, d-Moll), „Regen auf Glas“ (92 im 12/8-Takt, e-Moll). Dünen: „Karawane“ (110, E-Phrygisch), „Sonnenbarke“ (122, A-Phrygisch-Dominant), „Skarabäus-Tanz“ (104 im 12/8-Takt, D-Phrygisch). Engel: „Aufwind“ (144, G-Lydisch), „Himmelsleiter“ (152, D-Lydisch). Das jeweils erste Stück hält den Stil der Zeile darüber, die weiteren weichen im Tempo oder in der Taktart bewusst ab. Auswahl reihum je Welt (`audio/song-rotation.mjs`): jeder neue Lauf, jedes Etappentor und jeder Engel-Flug nimmt das nächste Stück, nie zweimal dasselbe, Wechsel am Taktstrich; nur der Lauf direkt vom Startbild behält dessen Stück, damit dort weiter nur der Filter aufgeht.
+- **Dauerfeuer des Engels (Stand 2026-11-28, „der Feuer-Sound ist zu laut“):** höchstens ein Tick je Salve, mindestens 10 dB unter Landung, Treffer und Abschuss (auch A-bewertet), und der Strom wird mit höherer Schussrate etwas leiser, nie lauter (`audio/fire-sound.mjs`).
 - **Kopfhörer-Motiv:** Im Menü klingt die Musik gedämpft, beim Start geht der Filter auf, beim Bail klappt er kurz zu.
 - Ton ist nach dem ersten Tippen an, der Schalter bleibt sichtbar, die Wahl wird gespeichert. Auf iOS: Kontext in der Geste starten, bei `interrupted` wieder aufnehmen, Stummschalter respektieren.
 - Android: kurze Vibration bei Landung und Bail, abschaltbar. iOS hat keine verlässliche Vibration und bekommt keine.
@@ -494,3 +496,25 @@ Zeit `t` in Sekunden seit dem Start des Shooters:
 - `angel/` (frei von DOM und three.js, Node-testbar): `constants.mjs`, `field.mjs`, `angel-run.mjs`, `spawner.mjs`, `enemies.mjs`, `shots.mjs`, `transition.mjs`, `score.mjs`. Fester Schritt 1/60 s, eigener Seed aus dem Lauf-Seed, nur Grundrechenarten und `Math.sqrt` (Test wie bei `sim/`).
 - Darstellung in `render/angel-*.mjs`, Ablauf in `app/angel-flow.mjs`, Eingabe in `input/angel-input.mjs`, Anzeige in `ui/angel-*.mjs`, Texte in `i18n/angel.de.mjs`.
 - Budget aus Abschnitt 7 gilt auch hier (höchstens 90 Draw-Calls, 60.000 Dreiecke, p95 < 20 ms bei vierfacher Drosselung). Der Skate-Teil ändert sich nicht: `sim-golden` bleibt grün.
+
+### 16.9 Power-ups und Schwierigkeit (Stand 2026-11-28, Regelsatz `angel-v3`)
+
+Nach der Hörprobe vom 2026-11-28 („die powerups sollten früher kommen und sollte deutlich mehr geben auch schilde“). Die Gegnerliste aus Runde 2 (17 Arten in `angel/kinds.mjs`) bleibt; die Werte in 16.5 und 16.7 sind durch diesen Abschnitt und die Konstanten in `angel/constants.mjs` überholt.
+
+| Art | Form (nie nur Farbe) | Wirkung | Dauer oder Stufen |
+| --- | --- | --- | --- |
+| Schnellfeuer | Kachel mit Doppelwinkel, Cyan | Salvenabstand 0,15 → 0,12 → 0,095 → 0,075 s | 3 Stufen, je 12 s ohne Nachschub eine Stufe zurück |
+| Streuschuss | Kachel mit Fächer, Grün | 2 → 4 → 6 → 8 Federn je Salve | 3 Stufen, je 12 s |
+| Schild | Wappenschild, Violett | fängt einen Treffer, danach 1 s sicher | stapelt bis 3; ein Ring je Lage hinter der Figur |
+| Begleiter | Köpfchen mit Flügeln und Schein, Blassgold | fliegt neben dem Engel und feuert eine Feder mit | bis 2, 14 s ab dem letzten Einsammeln |
+| Durchschlag | Pfeil durch einen Balken, Eisweiß | Federn fliegen durch Gegner hindurch | 8 s |
+| Zielsuche | rundes Visier, Türkis | Federn lenken auf den nächsten Gegner | 8 s |
+| Schockwelle | achtzackiger Stern, Gelb | löscht alle Geschosse, 8 Schaden an jedem Gegner im Feld | sofort |
+| Zeitlupe | Sanduhr, Hellblau | Gegner und ihre Geschosse laufen halb so schnell | 5 s |
+| Punkte ×2 | sechseckige Münze mit „×2“, Gold | doppelte Abschusspunkte | 10 s |
+
+- **Wann sie fallen** (`angel/drops.mjs`, eigener Zufallsstrom, die Wellen hängen nicht davon ab): Eine Uhr schaltet den nächsten Abschuss scharf, erstmals nach 2,2 s, dann 4,5 s und danach je 6 s nach dem letzten Abwurf. Fällt 1,8 s lang nichts, kommt ein Geschenk von oben. Große Gegner werfen immer ab, die Hälfte davon einen Schild. Das erste Power-up ist Feuer oder Streuung, das zweite ein Schild; danach nach Gewicht (Feuer, Streuung, Schild je 18, Begleiter 10, Durchschlag und Zielsuche je 9, Schockwelle 7, Punkte ×2 6, Zeitlupe 5). Eine Art auf der höchsten Stufe zählt nur 4 und bringt beim Einsammeln 100 Punkte; ein voller Schild fällt nicht.
+- **Gemessen** (60 Seeds × 3 Welten × 3 Feldgrößen, stehender Engel): erstes Power-up nach 2,2–4,0 s, zweites spätestens nach 10,5 s; mittlerer Abstand im Flug 5,1–5,9 s.
+- **Ausgleich, damit es nicht leichter wird:** Wellen-Abstand `max(0,3; 0,75 − 0,005·t)` s (vorher `max(0,32; 1,05 − 0,011·t)`), dichter ab 36 Einheiten Feldhöhe; Gegner-Tempo × `1 + min(0,8; t/180)`; Fächerschuss der Götzen ab 70 s, Doppelwellen ab 55 s; große Gegner nach 12 s und dann alle 18 s (vorher 16/22); Trefferpunkte der meisten Gegner um ein Drittel bis die Hälfte erhöht (`angel/kinds.mjs`).
+- **Labor 2026-11-28** (200 Seeds, Median in Sekunden, Ziele: still < 10, grob 30–50, fein 50–90): still 7,2–8,6; grob mit Power-ups 31–46, ohne 18–22; fein mit 53–67, ohne 22–33; 1 700–4 100 Punkte je Flugminute. Tabelle je Welt und Feldgröße: `research/2026-11-14-skate-3d-relaunch/phase-6/runde-2/labor-engel.md`.
+- **Darstellung:** Formen in `render/angel-shapes-power.mjs`, alles über die vorhandenen Instanz-Pools (höchstens 30 Draw-Calls im Shooter, keine neuen Shader). Anzeige: unter dem Engel-Punktestand ein Chip je laufender Art mit Zeichen, Name und Stufe oder Restzeit (`ui/angel-powers.mjs`); im Hochformat nur Zeichen und Wert. Beim Einsammeln eine kurze Ansage über dem Feld.

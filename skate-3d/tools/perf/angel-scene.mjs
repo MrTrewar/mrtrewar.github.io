@@ -1,6 +1,7 @@
 // Render budget of the angel section (spec 16.6, section 7): from the crash through the
 // transition and FLIGHT_SECONDS of shooter flown by the dodging bot, until the hit and the card.
-// Used by run.mjs --scene angel.
+// Used by run.mjs --scene angel. The heap row only extrapolates 50 s of flight and says so: a leak
+// is told from the swing between two collections by angel-heap.mjs over minutes.
 import { VIEWPORTS, GAME_URL, newGamePage } from "../browser/launch.mjs";
 import { installFlyBot } from "../capture/angel-fly-bot.mjs";
 import { deterministicPage } from "../capture/page-scripts.mjs";
@@ -16,6 +17,13 @@ const FLIGHT_SECONDS = 60;
 const HEAP_FROM = 10;
 const MB = 1024 * 1024;
 const RUN_SEED = 3892833116;
+const HEAP_VERDICT =
+  "nicht belastbar (zu kurzes Fenster), siehe tools/perf/angel-heap.mjs";
+
+// A heap slope from FLIGHT_SECONDS − HEAP_FROM seconds is no evidence of a leak (phase 6 round 2:
+// 1.5–4.1 MB/min here, 0.2–0.3 MB/min over 5 minutes); the row shows the value, judges nothing.
+const heapNotJudged = (row) =>
+  row.id === "heapGrowth" ? { ...row, ok: null, note: "heap" } : row;
 
 const heapAt = (page) =>
   page.evaluate(() => {
@@ -91,7 +99,7 @@ export async function measureAngel(browser, { size, throttle, seed, world }) {
         shadersCompiledWhilePlaying: atEnd.programs - atStart.programs,
         heapGrowthMbPerMinute: heapGrowth,
         throttle,
-      }),
+      }).map(heapNotJudged),
     };
   } finally {
     await context.close();
@@ -117,7 +125,7 @@ export function renderAngelResult(result, number, verdict) {
     "| --- | --- | --- | --- |",
     ...result.budget.map(
       (row) =>
-        `| ${row.label.replace("zweiter Lauf", "Shooter ab 10 s")} | ${number(row.value, row.id === "frameTime" || row.id === "heapGrowth" ? 1 : 0)} | ${number(row.limit)} | ${verdict(row.ok)} |`,
+        `| ${row.label.replace("zweiter Lauf", `Shooter ${HEAP_FROM}–${FLIGHT_SECONDS} s hochgerechnet`)} | ${number(row.value, row.id === "frameTime" || row.id === "heapGrowth" ? 1 : 0)} | ${number(row.limit)} | ${row.note === "heap" ? HEAP_VERDICT : verdict(row.ok)} |`,
     ),
   ];
   if (result.errors.length)

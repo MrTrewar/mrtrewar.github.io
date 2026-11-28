@@ -5,22 +5,32 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
+import { ANGEL_GROUP, SONG_DATA } from "../../audio/songs/index.mjs";
 import { ensureServer, launchBrowser } from "../browser/launch.mjs";
 
 const LAB_URL = new URL("tools/audio/lab.html", process.env.TEST_URL || "http://127.0.0.1:4173/skate-3d/");
-const CASES = Object.freeze([
-  ["jungle", "Cruise", { flowStage: 0 }],
-  ["jungle", "Flow", { flowStage: 1 }],
-  ["jungle", "Fire", { flowStage: 2 }],
-  ["jungle", "SPECIAL", { flowStage: 2, special: true }],
-  ["jungle", "Startbild-Mix (Filter offen gemessen)", { scene: "menu" }],
-  ["neon", "Cruise", { flowStage: 0 }],
-  ["neon", "Fire", { flowStage: 2 }],
-  ["dunes", "Cruise", { flowStage: 0 }],
-  ["dunes", "Fire", { flowStage: 2 }],
-  ["angel", "Start", { scene: "angel", angelTime: 0 }],
-  ["angel", "ab 12 s", { scene: "angel", angelTime: 20 }],
+// Every piece at its quietest and fullest mix; the first piece also in between. Measured over
+// one whole run of the form, so both parts count.
+const RIDE = Object.freeze([
+  ["Cruise", { flowStage: 0 }],
+  ["Fire", { flowStage: 2 }],
 ]);
+const FIRST = Object.freeze([
+  ["Cruise", { flowStage: 0 }],
+  ["Flow", { flowStage: 1 }],
+  ["Fire", { flowStage: 2 }],
+  ["SPECIAL", { flowStage: 2, special: true }],
+  ["Startbild-Mix (Filter offen gemessen)", { scene: "menu" }],
+]);
+const FLIGHT = Object.freeze([
+  ["Start", { scene: "angel", angelTime: 0 }],
+  ["ab 12 s", { scene: "angel", angelTime: 20 }],
+]);
+const formSeconds = (song) => (song.bars * song.beatsPerBar * 60) / song.bpm;
+const CASES = Object.values(SONG_DATA).flatMap((song, index) => {
+  const mixes = song.group === ANGEL_GROUP ? FLIGHT : index === 0 ? FIRST : RIDE;
+  return mixes.map(([label, options]) => [song.id, label, options, formSeconds(song)]);
+});
 
 const { values } = parseArgs({ options: { out: { type: "string" } } });
 await ensureServer(LAB_URL.href);
@@ -30,14 +40,15 @@ await page.goto(LAB_URL.href);
 const { songs, effects, fire } = await page.evaluate(async (cases) => {
   const levels = await import("./levels-page.mjs");
   const songs = [];
-  for (const [song, label, options] of cases) songs.push([song, label, await levels.songLevels(song, options)]);
+  for (const [song, label, options, seconds] of cases)
+    songs.push([song, label, await levels.songLevels(song, options, seconds)]);
   return { songs, effects: await levels.effectLevels(), fire: await levels.fireLevels() };
 }, CASES);
 await browser.close();
 
 const number = (value) => value.toFixed(1).replace(".", ",");
 const lines = [
-  "# Pegel Phase 6 (Effekte 80 %, Musik 60 %, nach dem Limiter)",
+  "# Pegel Phase 6, Runde 2 (Effekte 80 %, Musik 60 %, nach dem Limiter)",
   "",
   "Lautheit = RMS über 50-ms-Fenster (Mittel über hörbare Fenster und 95. Perzentil), Spitze in dBFS. „RMS (A)“ ist dieselbe Messung mit A-Bewertung: So gewichtet das Ohr, und so klingt es auf kleinen Lautsprechern (tiefe Töne wie die Landung verlieren, helle Ticks nicht).",
   "",
@@ -45,7 +56,7 @@ const lines = [
   "",
   "| Stück | Stufe | Spitze | RMS | RMS p95 | RMS (A) |",
   "| --- | --- | --- | --- | --- | --- |",
-  ...songs.map(([song, label, level]) => `| ${song} | ${label} | ${number(level.peak)} | ${number(level.rms)} | ${number(level.p95)} | ${number(level.weighted)} |`),
+  ...songs.map(([song, label, level]) => `| ${SONG_DATA[song].title} | ${label} | ${number(level.peak)} | ${number(level.rms)} | ${number(level.p95)} | ${number(level.weighted)} |`),
   "",
   "## Effekte",
   "",

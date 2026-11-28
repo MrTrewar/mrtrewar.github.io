@@ -6,10 +6,11 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
+import { SONG_DATA } from "../../audio/songs/index.mjs";
 import { ensureServer, launchBrowser } from "../browser/launch.mjs";
 
 const LAB_URL = new URL("tools/audio/lab.html", process.env.TEST_URL || "http://127.0.0.1:4173/skate-3d/");
-const SONG_IDS = Object.freeze(["jungle", "neon", "dunes", "angel"]);
+const SONG_IDS = Object.freeze(Object.keys(SONG_DATA));
 
 const { values } = parseArgs({ options: { out: { type: "string" } } });
 await ensureServer(LAB_URL.href);
@@ -38,7 +39,7 @@ const text = [
   "",
   "| Drosselung | Stück | Noten | ms pro Sekunde Musik | Bild Median (ms) | Bild p95 (ms) | Bild Max (ms) |",
   "| --- | --- | --- | --- | --- | --- | --- |",
-  ...rows.map((row) => `| ×${row.throttle} | ${row.song} | ${row.notes} | ${ms(row.perSecond)} | ${ms(row.p50)} | ${ms(row.p95)} | ${ms(row.max)} |`),
+  ...rows.map((row) => `| ×${row.throttle} | ${SONG_DATA[row.song].title} | ${row.notes} | ${ms(row.perSecond)} | ${ms(row.p50)} | ${ms(row.p95)} | ${ms(row.max)} |`),
   "",
 ].join("\n");
 if (values.out) await writeFile(values.out, text);

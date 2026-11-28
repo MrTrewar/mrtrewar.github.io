@@ -6,7 +6,8 @@ import { GameAudio } from "../../audio/game-audio.mjs";
 import { ANGEL_LEAD_AFTER, mixFor } from "../../audio/mix.mjs";
 import { ANGEL_SFX } from "../../audio/sfx-angel.mjs";
 import { SKATE_SFX } from "../../audio/sfx-skate.mjs";
-import { SONG_DATA } from "../../audio/songs/index.mjs";
+import { barStepsOf } from "../../audio/songs/compile.mjs";
+import { ANGEL_GROUP, SONG_DATA, SONG_GROUPS } from "../../audio/songs/index.mjs";
 import { LAB } from "./lab-texts.mjs";
 
 const audio = new GameAudio();
@@ -31,8 +32,26 @@ const section = (title, hint, ...rows) =>
   element("section", {}, element("h2", {}, title), hint ? element("p", {}, hint) : "", ...rows);
 const row = (...items) => element("div", { class: "row" }, ...items);
 
+// "Kronendach · 160 bpm (4/4) · D-Dorisch · 16 Takte"
+function songLine(song) {
+  const note = LAB.notes[song.root % 12];
+  const key = fill(LAB.scales[song.scale], { note, minor: note.toLowerCase() });
+  const tempo = fill(LAB.tempoLine, { bpm: song.bpm, metre: LAB.metres[barStepsOf(song)] });
+  return fill(LAB.songLine, { title: song.title, tempo, key, bars: song.bars });
+}
+
+// One row per world: its name, then a button per piece.
+const songRows = () =>
+  Object.entries(SONG_GROUPS).map(([group, ids]) =>
+    row(
+      element("strong", { class: "group" }, LAB.songGroups[group]),
+      ...ids.map((id) => button(songLine(SONG_DATA[id]), () => playSong(id), lab.song === id)),
+    ),
+  );
+
 function currentMix() {
-  if (lab.song === "angel") return mixFor({ scene: "angel", angelTime: lab.angelLate ? ANGEL_LEAD_AFTER : 0 });
+  if (SONG_DATA[lab.song]?.group === ANGEL_GROUP)
+    return mixFor({ scene: "angel", angelTime: lab.angelLate ? ANGEL_LEAD_AFTER : 0 });
   return mixFor({ flowStage: lab.stage, special: lab.special });
 }
 
@@ -102,10 +121,9 @@ function render() {
     section(
       LAB.songs,
       LAB.songsHint,
-      row(
-        ...Object.keys(SONG_DATA).map((id) => button(LAB.songNames[id], () => playSong(id), lab.song === id)),
-        button(LAB.stop, stopSong),
-      ),
+      element("p", {}, LAB.songsHint2),
+      ...songRows(),
+      row(button(LAB.stop, stopSong)),
       row(
         ...LAB.stages.map((name, stage) => button(name, () => ((lab.stage = stage), refreshMix()), lab.stage === stage)),
         button(LAB.special, () => ((lab.special = !lab.special), refreshMix()), lab.special),
@@ -169,12 +187,17 @@ function frame(time) {
   audio.pump();
   const facts = audio.facts();
   const position = facts.music.position;
+  const playing = SONG_DATA[facts.music.song];
+  // Bar inside the form and its part: A is the first half, B the second.
+  const bar = position && playing ? position.bar % playing.bars : null;
   document.getElementById("status").textContent = facts.context
     ? fill(LAB.status, {
         context: facts.context,
         scene: facts.scene,
-        song: facts.music.song ?? "–",
-        bar: position ? position.bar + 1 : "–",
+        song: playing?.title ?? "–",
+        part: bar === null ? "–" : LAB.parts[bar < playing.bars / 2 ? 0 : 1],
+        bar: bar === null ? "–" : bar + 1,
+        bars: playing?.bars ?? "–",
         step: position ? position.step + 1 : "–",
         voices: facts.music.voices.length,
         active: facts.active,

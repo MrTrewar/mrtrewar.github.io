@@ -69,7 +69,7 @@
     <link rel="stylesheet" href="style/angel.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/tutorial.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/missions.css?v=phase-7-1" />
-    <link rel="stylesheet" href="style/notice.css?v=phase-7-2" />
+    <link rel="stylesheet" href="style/extras.css?v=phase-7-2" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -206,6 +206,16 @@
             href="../board.html"
             data-i18n="intro.sharedBoard"
           ></a>
+          <a
+            class="text-button legal-link"
+            href="impressum.html"
+            data-i18n="intro.imprint"
+          ></a>
+          <a
+            class="text-button legal-link"
+            href="datenschutz.html"
+            data-i18n="intro.privacy"
+          ></a>
         </nav>
         <p
           id="load-status"
@@ -255,6 +265,12 @@
 
     <footer class="footer">
       <span data-i18n-segments="page.footerLeftSegments"><i></i></span
+      ><nav
+        class="footer-legal"
+        data-i18n-attr="aria-label:page.legalLabel"
+      >
+        <a href="impressum.html" data-i18n="intro.imprint"></a>
+        <a href="datenschutz.html" data-i18n="intro.privacy"></a></nav
       ><span class="footer-right" data-i18n-segments="page.footerRightSegments"
         ><b data-i18n="page.footerCount"></b
       ></span>

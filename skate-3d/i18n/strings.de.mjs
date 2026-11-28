@@ -29,6 +29,7 @@ export const STRINGS = deepFreeze({
     footerLeftSegments: ["", " WILLKOMMEN IM DSCHUNGEL"],
     footerRightSegments: ["FAHREN. ENTDECKEN. NOCHMAL. ", ""],
     footerCount: "01 / ∞",
+    legalLabel: "Impressum und Datenschutz",
   },
   toolbar: {
     settings: "EINSTELLUNGEN",

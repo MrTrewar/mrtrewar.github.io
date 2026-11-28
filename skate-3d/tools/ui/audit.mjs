@@ -6,7 +6,8 @@
 // angel-power (every power-up chip showing, since 2026-11-28), card and the "Erste Line" (tutorial,
 // tutorial-push, tutorial-flip, tutorial-done). Phase 7: intro-daily (the daily line with its
 // countdown), toast ("MISSION ERFÜLLT" in the run) and card-shared (the note after TEILEN; the
-// share sheet itself is replaced by a recorder, headless Chromium has none).
+// share sheet itself is replaced by a recorder, headless Chromium has none). Phase 7 part 2:
+// card-update, intro-update (the update note), impressum, datenschutz (tools/ui/extras-audit.mjs).
 // node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>] [--shots <dir>]
 //   [--world neon|dunes] (phase 5 part 2: the run states in front of that world's backdrop; the
 //   "Erste Line" always rides in the jungle and is left out then)
@@ -25,7 +26,15 @@ import {
 } from "../browser/launch.mjs";
 import { deterministicPage } from "../capture/page-scripts.mjs";
 import { installPhase4Bot } from "../capture/phase4-bot.mjs";
-import { RULES, coverIssues, gap, textIssues, touchIssues } from "./checks.mjs";
+import {
+  RULES,
+  coverIssues,
+  gap,
+  noticeIssues,
+  textIssues,
+  touchIssues,
+} from "./checks.mjs";
+import { auditExtras } from "./extras-audit.mjs";
 import { contrastOverPixels, decodePng, parseColor } from "./pixels.mjs";
 import { installAuditProbe } from "./probe.mjs";
 import { keyboardChecks } from "./keyboard-checks.mjs";
@@ -48,11 +57,18 @@ const RUN_SEED = "3892833116";
 // The card and the dialogs must fit without scrolling at 844×390 and 390×844 (spec 10); at
 // 320×568 they may scroll (every control is reachable), but NOCHMAL has to be visible.
 const SCROLLING_CARD_ALLOWED = Object.freeze(["small"]);
+// With the update note (once per new version, phase 7 part 2) the card ends above the note on
+// portrait phones and may scroll there too.
+const cardMayScroll = (size, state) =>
+  SCROLLING_CARD_ALLOWED.includes(size) ||
+  (state === "card-update" && size === "phone");
 const options = { shots: null };
 
 async function measure(page, state, size) {
   if (options.shots)
-    await page.screenshot({ path: join(options.shots, `${size}-${state}.png`) });
+    await page.screenshot({
+      path: join(options.shots, `${size}-${state}.png`),
+    });
   const facts = await page.evaluate(() => ({
     ...window.auditFacts(),
     layout: window.layoutFacts(),
@@ -91,11 +107,12 @@ async function measure(page, state, size) {
         .filter((control) => !control.inside && !control.scrolls)
         .map((control) => `${control.key} außerhalb ${control.box.join(",")}`),
       ...(facts.controls.some((control) => control.scrolls) &&
-      !SCROLLING_CARD_ALLOWED.includes(size)
+      !cardMayScroll(size, state)
         ? [`Dialog ${facts.modal} scrollt`]
         : []),
       ...coverIssues(facts.layout, ignore),
-      ...(facts.cardScrolls && !SCROLLING_CARD_ALLOWED.includes(size)
+      ...noticeIssues(facts),
+      ...(facts.cardScrolls && !cardMayScroll(size, state)
         ? ["Ergebniskarte scrollt"]
         : []),
       ...(facts.retryVisible ? [] : ["NOCHMAL nicht sichtbar"]),
@@ -133,7 +150,9 @@ async function auditSize(browser, size, world) {
     [deterministicPage, 7],
   ]);
   const start = world ? `&world=${world}` : "";
-  await page.goto(`${GAME_URL}?seed=${RUN_SEED}${start}`, { waitUntil: "networkidle" });
+  await page.goto(`${GAME_URL}?seed=${RUN_SEED}${start}`, {
+    waitUntil: "networkidle",
+  });
   await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
   await page.evaluate(installPhase4Bot);
   await page.evaluate(installAuditProbe);
@@ -188,10 +207,14 @@ async function auditSize(browser, size, world) {
   states.push(await measure(page, "card", size));
   states.push(await sharedCard(page, size));
   keyboard.push(...(await keyboardChecks(page, {}, "card")));
+  if (!world)
+    states.push(...(await auditExtras(page, size, measure, options.shots)));
   await context.close();
   if (world) return { size, states, keyboard, errors };
-  const tutorial = await auditTutorial(browser, SIZES[size], (tutorialPage, state) =>
-    measure(tutorialPage, state, size),
+  const tutorial = await auditTutorial(
+    browser,
+    SIZES[size],
+    (tutorialPage, state) => measure(tutorialPage, state, size),
   );
   return {
     size,

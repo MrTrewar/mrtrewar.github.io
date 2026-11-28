@@ -78,3 +78,28 @@ export function textIssues(texts) {
     return issues;
   });
 }
+
+// The update note (phase 7 part 2) lies above the start screen and the card; nothing else that
+// shows may sit under it. facts.notice is its box or null, texts carry rects, controls a box.
+const IN_NOTICE = /^#update-(notice|reload)\b/;
+
+export function noticeIssues({ notice, texts, controls }) {
+  if (!notice) return [];
+  const boxes = [
+    ...texts.map((text) => ({
+      key: text.key,
+      boxes: text.rects.map((rect) => [
+        rect.x,
+        rect.y,
+        rect.x + rect.w,
+        rect.y + rect.h,
+      ]),
+    })),
+    ...controls.map((control) => ({ key: control.key, boxes: [control.box] })),
+  ];
+  const covered = boxes
+    .filter((entry) => !IN_NOTICE.test(entry.key))
+    .filter((entry) => entry.boxes.some((box) => overlap(box, notice)))
+    .map((entry) => `Hinweis verdeckt ${entry.key}`);
+  return [...new Set(covered)];
+}

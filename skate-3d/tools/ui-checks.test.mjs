@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { contrast, parseColor } from "./ui/pixels.mjs";
-import { coverIssues, gap, textIssues, touchIssues } from "./ui/checks.mjs";
+import {
+  coverIssues,
+  gap,
+  noticeIssues,
+  textIssues,
+  touchIssues,
+} from "./ui/checks.mjs";
 
 test("touch buttons need 64 px, the jump 96 px and 12 px between them", () => {
   const ok = [
@@ -52,4 +58,27 @@ test("contrast follows WCAG and colours parse from computed styles", () => {
     rgb: [10, 20, 30],
     alpha: 0.5,
   });
+});
+
+test("the update note may not lie over another text or control, its own parts are fine", () => {
+  const facts = {
+    notice: [200, 300, 400, 340],
+    texts: [
+      {
+        key: "#update-notice strong",
+        rects: [{ x: 210, y: 305, w: 80, h: 14 }],
+      },
+      { key: "#end p.share-status", rects: [{ x: 150, y: 310, w: 80, h: 14 }] },
+      { key: "#intro h1", rects: [{ x: 10, y: 10, w: 80, h: 30 }] },
+    ],
+    controls: [
+      { key: "#update-reload", box: [320, 304, 396, 336] },
+      { key: "#retry", box: [100, 330, 210, 370] },
+    ],
+  };
+  assert.deepEqual(noticeIssues(facts), [
+    "Hinweis verdeckt #end p.share-status",
+    "Hinweis verdeckt #retry",
+  ]);
+  assert.deepEqual(noticeIssues({ ...facts, notice: null }), []);
 });

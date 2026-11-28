@@ -65,8 +65,9 @@ export const SKATE_SFX = Object.freeze({
     level: 0.5,
     layers: [{ frequency: 1046, sustain: 0.05, release: 0.22, shape: 1, shapeCurve: 1.6, pitchJump: 523, pitchJumpTime: 0.06, sustainVolume: 0.8 }],
   },
+  // Round 2: 0.45 → 0.36, so it is no louder (A-weighted) than "flow.down".
   "flow.up": {
-    level: 0.45,
+    level: 0.36,
     layers: [{ frequency: 440, attack: 0.02, sustain: 0.08, release: 0.18, shape: 2, slide: 6, repeatTime: 0.09, sustainVolume: 0.7, filter: -3000 }],
   },
   "flow.down": {

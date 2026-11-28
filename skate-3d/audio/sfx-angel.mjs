@@ -1,6 +1,7 @@
 // Sound effects of the angel section (spec 16, phase 6), same format as audio/sfx-skate.mjs. The
-// own fire plays on every volley, so it is short, soft and low-passed ("Dauerfeuer darf nicht
-// nerven"); warnings announce what comes (subway horn, laser charge, rocket beeps).
+// own fire is a short, dull, very soft tick (round 2, user: "der fuer sound ist zu laut": level
+// 0.12 → 0.034, 1500 → 1000 Hz, low-pass 3500 → 2200 Hz); which volleys tick and how loud is in
+// audio/fire-sound.mjs. Warnings announce what comes (subway horn, laser charge, rocket beeps).
 export const ANGEL_SFX = Object.freeze({
   "angel.rise": {
     level: 0.5,
@@ -16,14 +17,14 @@ export const ANGEL_SFX = Object.freeze({
     layers: [{ frequency: 300, attack: 0.04, sustain: 0.02, release: 0.12, shape: 4, slide: -1, sustainVolume: 0.6, filter: -900 }],
   },
   fire: {
-    level: 0.12,
-    gap: 0.1,
-    spread: 0.06,
-    layers: [{ frequency: 1500, release: 0.045, shape: 1, slide: -8, filter: -3500 }],
+    level: 0.034,
+    gap: 0.07,
+    spread: 0.04,
+    layers: [{ frequency: 1000, release: 0.04, shape: 1, slide: -6, filter: -2200 }],
   },
   hit: {
     level: 0.2,
-    gap: 0.06,
+    gap: 0.09,
     spread: 0.1,
     layers: [{ frequency: 500, release: 0.03, shape: 4, filter: -2000 }],
   },

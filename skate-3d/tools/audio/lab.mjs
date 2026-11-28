@@ -1,6 +1,7 @@
 // Sound lab of phase 6 (developer page): every effect and piece on a click, with switches for the
 // flow stage, SPECIAL, the headphone filter, the ride loops and the angel's continuous fire. Uses
 // the game's own audio modules (audio/), so what plays here is what plays in the game.
+import { firePitch, fireTick } from "../../audio/fire-sound.mjs";
 import { GameAudio } from "../../audio/game-audio.mjs";
 import { ANGEL_LEAD_AFTER, mixFor } from "../../audio/mix.mjs";
 import { ANGEL_SFX } from "../../audio/sfx-angel.mjs";
@@ -10,7 +11,7 @@ import { LAB } from "./lab-texts.mjs";
 
 const audio = new GameAudio();
 audio.setEnabled(true);
-const RATES = Object.freeze([0.15, 0.11, 0.075]);
+const RATES = Object.freeze([0.15, 0.12, 0.095, 0.075]);
 const lab = { song: null, stage: 0, special: false, angelLate: false, menu: false, loops: false, rail: false, ending: false, braking: false, speed: 15, rate: 0, firing: null };
 const fakeRun = { speed: 15, support: 1, rail: null, grind: null, held: { brake: false }, distance: 0 };
 
@@ -63,6 +64,7 @@ function startFire() {
   clearInterval(lab.firing?.volley);
   const interval = RATES[lab.rate];
   const started = performance.now();
+  let volleys = 0;
   const volley = setInterval(() => {
     const age = performance.now() - started;
     if (age > 6000) {
@@ -70,7 +72,8 @@ function startFire() {
       lab.firing = null;
       return;
     }
-    audio.play("fire", { level: Math.sqrt(interval / 0.15) });
+    const level = fireTick(++volleys, interval);
+    if (level) audio.play("fire", { level, rate: firePitch(interval) });
     if (Math.random() < 0.25) audio.play("hit");
     if (Math.random() < 0.05) audio.play("kill");
   }, interval * 1000);

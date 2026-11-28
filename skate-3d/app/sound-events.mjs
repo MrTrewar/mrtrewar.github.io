@@ -4,6 +4,7 @@
 // has no event (push and brake presses, trick pieces locking in, flow stage, rail end, own fire,
 // warnings, lost power levels, arm strokes). The simulations stay untouched.
 import { ENEMIES } from "../angel/constants.mjs";
+import { firePitch, fireTick } from "../audio/fire-sound.mjs";
 import { flipTurns, grabScores, spinHalves } from "../sim/tricks.mjs";
 import { buzz } from "./haptics.mjs";
 import { audio } from "./session.mjs";
@@ -140,9 +141,11 @@ function watchWarnings(run) {
   angel.warned = warned;
 }
 
-// Own fire: one soft tick per volley, quieter the faster the rate (fire interval 0.15 → 0.075 s).
+// Own fire: at most one soft tick per volley, the stream never louder at a faster rate
+// (audio/fire-sound.mjs).
 export function watchAngel(run, interval) {
-  if (run.volleys > angel.volleys) audio.play("fire", { level: Math.sqrt(interval / 0.15) });
+  const level = run.volleys > angel.volleys ? fireTick(run.volleys, interval) : 0;
+  if (level) audio.play("fire", { level, rate: firePitch(interval) });
   angel.volleys = run.volleys;
   watchWarnings(run);
   const { power } = run;

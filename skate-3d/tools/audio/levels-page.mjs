@@ -1,15 +1,20 @@
 // Runs in the sound lab page (tools/audio/levels.mjs): renders the pieces and effects through the
-// game's own mix in an OfflineAudioContext and measures peak and loudness (RMS over 50 ms windows).
+// game's own mix in an OfflineAudioContext and measures peak and loudness (RMS over 50 ms windows),
+// plain and A-weighted (tools/audio/loudness.mjs), plus the stream of the angel's fire per rate.
+import { POWER } from "../../angel/constants.mjs";
 import { AudioEngine } from "../../audio/engine.mjs";
+import { firePitch, fireTick } from "../../audio/fire-sound.mjs";
 import { playDrum, playNote } from "../../audio/instruments.mjs";
 import { mixFor } from "../../audio/mix.mjs";
 import { Sequencer, stepSeconds } from "../../audio/sequencer.mjs";
 import { EFFECT_IDS } from "../../audio/sfx-bank.mjs";
 import { SoundEffects } from "../../audio/sfx.mjs";
 import { SONGS } from "../../audio/songs/index.mjs";
+import { aWeighted, decibel, rms } from "./loudness.mjs";
 
 const RATE = 44100;
 const VOLUMES = Object.freeze({ effects: 0.8, music: 0.6 });
+const FIRE_SECONDS = 4;
 
 function offlineEngine(seconds) {
   const engine = new AudioEngine({ createContext: () => new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE) });
@@ -19,26 +24,22 @@ function offlineEngine(seconds) {
   return engine;
 }
 
-const decibel = (value) => (value > 0 ? 20 * Math.log10(value) : -120);
-
-function measure(buffer, from = 0) {
-  const data = buffer.getChannelData(0).subarray(Math.floor(from * RATE));
-  const window = Math.floor(0.05 * RATE);
+function windows(data) {
+  const size = Math.floor(0.05 * RATE);
   const loudness = [];
-  let peak = 0;
-  for (let start = 0; start + window <= data.length; start += window) {
-    let sum = 0;
-    for (let index = start; index < start + window; index++) {
-      sum += data[index] * data[index];
-      peak = Math.max(peak, Math.abs(data[index]));
-    }
-    loudness.push(Math.sqrt(sum / window));
-  }
+  for (let start = 0; start + size <= data.length; start += size) loudness.push(rms(data.subarray(start, start + size)));
   loudness.sort((a, b) => a - b);
   const loud = loudness.filter((value) => value > 1e-4);
   const p95 = loud.length ? loud[Math.floor(loud.length * 0.95)] : 0;
   const mean = loud.length ? Math.sqrt(loud.reduce((sum, value) => sum + value * value, 0) / loud.length) : 0;
-  return { peak: decibel(peak), rms: decibel(mean), p95: decibel(p95) };
+  return { rms: decibel(mean), p95: decibel(p95) };
+}
+
+function measure(buffer, from = 0) {
+  const data = buffer.getChannelData(0).subarray(Math.floor(from * RATE));
+  let peak = 0;
+  for (const value of data) peak = Math.max(peak, Math.abs(value));
+  return { peak: decibel(peak), ...windows(data), weighted: windows(aWeighted(data, RATE)).rms };
 }
 
 export async function songLevels(song, options, seconds = 12) {
@@ -66,4 +67,32 @@ export async function effectLevels() {
     result[id] = measure(await engine.context.startRendering());
   }
   return result;
+}
+
+// The angel's fire as the game plays it (audio/fire-sound.mjs), per rate level: level of the whole
+// stream, pauses included, plain and A-weighted, and the ticks per second.
+export async function fireLevels() {
+  const rows = [];
+  for (const [level, interval] of POWER.rateIntervals.entries()) {
+    const engine = offlineEngine(FIRE_SECONDS);
+    const effects = new SoundEffects(engine);
+    let ticks = 0;
+    for (let volley = 1; volley * interval < FIRE_SECONDS - 0.2; volley++) {
+      const gainValue = fireTick(volley, interval);
+      if (!gainValue) continue;
+      ticks++;
+      const source = engine.context.createBufferSource();
+      source.buffer = effects.buffer("fire");
+      source.playbackRate.value = firePitch(interval);
+      const gain = engine.context.createGain();
+      gain.gain.value = gainValue;
+      source.connect(gain).connect(engine.bus.effectsFade);
+      source.start(volley * interval);
+    }
+    const data = (await engine.context.startRendering()).getChannelData(0);
+    let peak = 0;
+    for (const value of data) peak = Math.max(peak, Math.abs(value));
+    rows.push({ level, interval, perSecond: ticks / (FIRE_SECONDS - 0.2), peak: decibel(peak), stream: decibel(rms(data)), weighted: decibel(rms(aWeighted(data, RATE))) });
+  }
+  return rows;
 }

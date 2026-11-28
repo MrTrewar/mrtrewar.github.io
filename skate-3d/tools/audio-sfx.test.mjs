@@ -38,11 +38,12 @@ test("every effect renders finite samples at its level without Math.random", () 
   assert.equal(calls, 0);
 });
 
-test("the angel's own fire is short, soft and rate-limited", () => {
+// Which volleys tick and the level against landings and kills: tools/audio-fire.test.mjs.
+test("the angel's own fire is short and soft", () => {
   const fire = EFFECTS.fire;
   const samples = renderEffect(fire);
   assert.ok(samples.length / SAMPLE_RATE <= 0.06);
-  assert.ok(fire.gap >= 0.075, "never more than one tick per volley at the fastest rate");
+  assert.ok(fire.gap > 0, "fast repeats never pile up");
   const louder = ["kill", "land.clean", "jump", "bank"].map((id) => rms(renderEffect(EFFECTS[id])));
   for (const value of louder) assert.ok(rms(samples) < value / 2);
 });

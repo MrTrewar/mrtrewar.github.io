@@ -26,9 +26,11 @@
 | 4     | Oberfläche, Touch, Einstieg                             | fertig (Teil 1 und Teil 2, 2026-11-22)                                                                                      | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | fertig (Teil 1 und Teil 2, 2026-11-22), vom Nutzer abgenommen 2026-11-23 („gut geworden“)                                   | keine                        |
 | 6     | Ton                                                     | Phase 6 Runde 2: wartet auf Nutzer (2026-11-28; mehr Stücke, mehr Power-ups, leiseres Feuer)                                | keine                        |
-| 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | Teil 1 fertig (2026-11-28: Missionen, Tagesline mit Ghost, Teilen), Teil 2 offen (PWA, Rechtliches, Rangliste)              | **Gate D: Veröffentlichung** |
+| 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | Teil 1 fertig; Teil 2: PWA und Rechtsseiten-Gerüst fertig (2026-11-28), Angaben vom Nutzer, Rangliste offen                 | **Gate D: Veröffentlichung** |
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen                                                                                                                       | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen                                                                                                                       | keine                        |
+
+**Phase 7 Teil 2, erster Abschnitt fertig (2026-11-28).** Eigenes Manifest und Service Worker nur für `/skate-3d/` (Offline-Start, Update-Hinweis nur auf Startbildschirm und Karte), Impressum und Datenschutz als Gerüst mit 14 gekennzeichneten Platzhaltern und Entwurfs-Banner. Die Angaben liefert der Nutzer; Rangliste und Statistik offen. Anleitung mit der Liste der Angaben und fünf Fragen: `research/2026-11-14-skate-3d-relaunch/phase-7/teil-2/anleitung.md`. Kein Push.
 
 **Phase 7 Teil 1 fertig (2026-11-28).** Missionen (45 in 15 Sätzen, Sponsor-Level, Freischaltungen), Tagesline mit Ghost aus dem Eingabeprotokoll und Countdown, TEILEN mit Bildkarte und Ausweichkette, Vorschau-Metadaten. Teil 2 (Manifest/Service Worker, Impressum/Datenschutz, Rangliste, Statistik) offen. Notizen im Abschnitt „Phase 7“, Anleitung mit sechs Fragen: `research/2026-11-14-skate-3d-relaunch/phase-7/anleitung.md`. Kein Push.
 
@@ -446,8 +448,8 @@
 - [x] `meta/missions.mjs`: Missionssätze als Daten, drei aktiv, Sponsor-Level, Freischaltungen. Tests. (Teil 1)
 - [x] Tagesline mit Ghost aus dem Eingabeprotokoll. Countdown bis zum nächsten Tag. (Teil 1)
 - [x] `meta/share.mjs`: Textzeile, Bildkarte, Kette der Ausweichwege. `og:image` und Metadaten. (Teil 1)
-- [ ] Manifest und Service Worker nur für `/skate-3d/`, Cache-Präfix `jr-`, Update-Hinweis außerhalb eines Laufs. Die übrigen Unterseiten dürfen nicht betroffen sein (Test: Gym-Tracker und Board laden wie zuvor).
-- [ ] Seiten für Impressum und Datenschutz anlegen. Inhalte liefert der Nutzer. Platzhalter klar als solche kennzeichnen und nicht veröffentlichen.
+- [x] Manifest und Service Worker nur für `/skate-3d/`, Cache-Präfix `jr-`, Update-Hinweis außerhalb eines Laufs. Die übrigen Unterseiten dürfen nicht betroffen sein (Test: Gym-Tracker und Board laden wie zuvor). (Teil 2)
+- [x] Seiten für Impressum und Datenschutz anlegen. Inhalte liefert der Nutzer. Platzhalter klar als solche kennzeichnen und nicht veröffentlichen. (Teil 2: Gerüst; die 14 Angaben fehlen noch)
 - [ ] Rangliste Stufe 1, erst wenn die beiden Seiten stehen: SQL für `jr_scores` mit Zeilenschutz und Grenzen als Datei bereitstellen (der Nutzer führt sie selbst im Supabase-Editor aus), `meta/leaderboard.mjs` mit dem veröffentlichbaren Schlüssel. Kein Geheimschlüssel im Client.
 
 **Phase 7 Teil 1 (2026-11-28): fertig, Teil 2 offen.** Commits 17b58e2 (Ghost aus dem Eingabeprotokoll), 5751aff (Kursprüfer `--shift`), 864da57 (Missionen als Daten), fbea243 (Missionen im Spiel), 596a8ea (Countdown), 71ace14 (niedrige Fenster), 5fe281c (TEILEN), bc13c46 (Vorschau), 6523a67 (Browser-Suite), eebe01e (Audit), 1071058 und 489511f (Phase-6-Reste der Engel-Messung), 7eef4a3 (Perf mit Ghost), 29bd670 (Aufnahme), dazu der Doku-Commit. Anleitung und Belege: `research/…/phase-7/` (`anleitung.md`, `bilder/`, `perf-*.md`).
@@ -460,9 +462,30 @@
 - **Phase-6-Reste:** Speicher-Zeile der Engel-Messung urteilt nicht mehr („nicht belastbar, siehe angel-heap.mjs“); das Werkzeug füllt den Schild nach, Neon bei 844×390 fliegt jetzt 60 s statt 7 s.
 - **Offen (Teil 2 und Nutzer):** Manifest und Service Worker, Impressum und Datenschutz, Rangliste, Statistik; sechs Fragen in der Anleitung. Teilen nur in Chromium ohne Fenster geprüft (dort öffnet `navigator.share` kein Fenster, deshalb mit Mitschreiber), nicht in Safari, Firefox oder auf Geräten. Der Startbildschirm passt bei 561×501 und 900×520 weiterhin nicht ganz (schon vor Phase 7).
 
+**Phase 7 Teil 2, erster Abschnitt (2026-11-28): PWA und Rechtsseiten.** Commits fc0db44 (Manifest), 857ea5a (Service Worker), 6483f47 (Registrierung, Update-Hinweis), 55f10be (Impressum und Datenschutz), 9fa838a (PWA-Browser-Suite), ac2d17e (Hinweis verdeckt nichts), 7de73e1 (Audit), dazu der Doku-Commit. Anleitung und Belege: `research/…/phase-7/teil-2/` (`anleitung.md`, `bilder/`, `perf-fahrt.md`).
+
+- **App:** `skate-3d/manifest.webmanifest` (`id`/`start_url`/`scope` `/skate-3d/`, Vollbild, Querformat), Icons aus dem Favicon (`tools/art/app-icons.mjs`); das Wurzel-`manifest.json` ist unverändert.
+- **Service Worker:** `skate-3d/sw.js` mit der Liste `sw-files.js` (279 Dateien). Die Version ist ein Hash über alle Dateien und wird von `tools/pwa/precache.mjs` geschrieben; nach jeder Änderung an einer Spieldatei ausführen, sonst schlägt `pwa-precache.test.mjs` fehl. Cache `jr-<version>`, nur eigener Ursprung mit Status 200; beim Aktivieren werden nur alte `jr-`-Caches gelöscht. Der Worker antwortet nur auf gelistete Pfade, die Abfrage zählt nicht (also gehen `?seed=`, `?world=`, `?angel=off`). `tools/` und Anfragen von Werkzeug-Seiten gehen ans Netz. Registrierung nur unter https und localhost/127.0.0.1, nicht unter Playwright/Puppeteer (außer mit `?sw=on`); `?sw=off` entfernt Worker und `jr-`-Caches.
+- **Update-Hinweis:** `ui/update-notice.mjs`, sichtbar nur in den Zuständen `intro` und `over` ohne offenen Dialog. NEU LADEN schickt `skipWaiting` und lädt nach `controllerchange` nur diesen Tab neu. Auf eine neue Fassung wird beim Startbildschirm geprüft, höchstens stündlich.
+- **Rechtsseiten:** `skate-3d/impressum.html` und `datenschutz.html`, gebaut von `tools/legal/build.mjs` aus `i18n/legal*.de.mjs`. `[[…]]` wird zu „ANGABE FEHLT: …“, dazu kommen Banner und `noindex`. `tools/legal/check.mjs` ist die Freigabe-Prüfung (Exit 1, solange eine Angabe fehlt). Der Datenschutztext ist gegen den Code getestet: Speicherschlüssel, keine Netzaufrufe, keine Cookies in den Spielmodulen.
+- **Abweichungen:**
+  - Der Worker ist in Messwerkzeugen aus, sonst könnten alte Caches Suiten und Perf täuschen.
+  - Mit Hinweis scrollt die Karte bei 390×844 um etwa 70 px; das Audit erlaubt es nur im Zustand `card-update`.
+  - Die Rechtslinks stehen je nach Größe in der Fußzeile oder am Ende der Startbildschirm-Links.
+- **Abnahme:**
+  - 556 Node-Tests.
+  - side-, angel-, ui-, audio-, homepage-, meta- und neu pwa-browser grün. Die pwa-Suite prüft Offline-Start, -Lauf und -Engel, dass Gym-Tracker, Board und Startseite unberührt bleiben, dass Werkzeug-Seiten vom Netz kommen, dass der Hinweis nie im Lauf erscheint und `?sw=off`.
+  - UI-Audit „Alle Regeln erfüllt.“ in vier Größen mit `card-update`, `intro-update`, `impressum` und `datenschutz`.
+  - Perf Fahrt: ≤ 29 Draw-Calls, ≤ 10,7k Dreiecke, CPU p95 ≤ 3,6 ms bei ×4 (Wiederholung 1,3 ms), 0 Shader-Links.
+- **Offen:**
+  - Die 14 Angaben und fünf Fragen (Anleitung).
+  - Rangliste und Statistik.
+  - Safari, Firefox und Geräte sind ungeprüft (iOS erst unter https).
+  - Der Server auf 4173 liefert `.webmanifest` bis zum Neustart als octet-stream.
+
 **Abnahme:** Tests grün. Offline-Start nach einmaligem Laden funktioniert. Teilen funktioniert in Safari, Chrome und Firefox (jeweils der passende Ausweichweg).
 
-**Gate D (Veröffentlichung):** Der Nutzer bestätigt Impressum und Datenschutztext, führt das SQL aus und entscheidet über Rangliste und Statistik.
+**Gate D (Veröffentlichung):** Der Nutzer bestätigt Impressum und Datenschutztext, führt das SQL aus und entscheidet über Rangliste und Statistik. Vor der Veröffentlichung muss `node skate-3d/tools/legal/check.mjs` ohne Fehler enden (keine Platzhalter mehr).
 
 ---
 
@@ -481,6 +504,7 @@
 - [ ] Test auf echten Geräten (iPhone in Safari, ein Android-Gerät): Bildrate, Ton, Touch, Drehen, Startbildschirm-App.
 - [ ] Labor und Performance erneut messen, mit `baseline.md` vergleichen, Ergebnis als `ergebnis.md` daneben ablegen.
 - [ ] `README.md` des Spiels neu schreiben (kurz, mit Umlauten), `CLAUDE.md` abschließen.
+- [ ] Vor dem Pull Request: `node skate-3d/tools/legal/check.mjs` ohne Fehler und `node skate-3d/tools/pwa/precache.mjs` frisch (Test `pwa-precache` grün).
 - [ ] Pull Request nach `main` mit Vorher-Nachher-Bildern. Nach dem Zusammenführen die Live-Seite prüfen.
 
 ---

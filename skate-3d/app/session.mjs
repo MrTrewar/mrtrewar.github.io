@@ -2,7 +2,8 @@
 import { readTotalRecords } from "../meta/records.mjs";
 import { recordScope } from "../meta/settings.mjs";
 import { GameAudio } from "../audio/game-audio.mjs";
-import { dailyCourse, readProgress } from "../progress.mjs";
+import { dailyCourse } from "../meta/daily.mjs";
+import { readProgress } from "../progress.mjs";
 import { storedSettings } from "./settings.mjs";
 
 export const safeStorage = (action, fallback = null) => {
@@ -39,10 +40,8 @@ export const session = {
   lastBlastSound: 0,
   mode: "endless",
   runDaily: null,
-  ghostData: null,
-  ghostCursor: 0,
-  replayFrames: [],
-  nextReplayTime: 0.1,
+  // The best daily attempt riding along (meta/ghost-replay.mjs), else null.
+  ghost: null,
   progress: safeStorage(readProgress, { unlocked: [], selected: "default" }),
 };
 

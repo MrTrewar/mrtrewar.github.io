@@ -10,7 +10,8 @@ import {
   scope,
   session,
 } from "../app/session.mjs";
-import { CHALLENGES, dailyCourse, saveProgress } from "../progress.mjs";
+import { dailyCourse } from "../meta/daily.mjs";
+import { CHALLENGES, saveProgress } from "../progress.mjs";
 import { applyDeck } from "../render/rider.mjs";
 import { closeDialog, openDialog } from "./dialogs.mjs";
 import { t } from "./i18n.mjs";

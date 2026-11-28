@@ -1,5 +1,6 @@
-// ride-v5 storage keys, records, board colours taken over from side-jungle-v4, daily course and
-// ghost. Replaces the storage tests of wild-lines.test.mjs and simulation.test.mjs.
+// ride-v5 storage keys, records and board colours taken over from side-jungle-v4. Replaces the
+// storage tests of wild-lines.test.mjs and simulation.test.mjs. The daily course moved to
+// daily.test.mjs, the ghost (an input log since phase 7) to ghost.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -8,14 +9,10 @@ import {
   LEGACY_PROGRESS_KEY,
   PROGRESS_KEY,
   completeChallenges,
-  dailyCourse,
-  ghostAt,
-  readGhost,
   readProgress,
-  saveGhost,
   saveProgress,
 } from "../progress.mjs";
-import { COURSE_REVISION, RULESET } from "../sim/constants.mjs";
+import { RULESET } from "../sim/constants.mjs";
 import { RECORDS_KEY, readRecords, writeRecord } from "../sim/records.mjs";
 
 const memory = () => {
@@ -155,44 +152,4 @@ test("records keep the top 5 per scope and survive corrupt or blocked storage", 
       ),
     /Blocked/,
   );
-});
-
-test("daily courses agree across time zones and carry the course revision", () => {
-  const a = dailyCourse(new Date("2026-09-06T23:59:00Z"));
-  const b = dailyCourse(new Date("2026-09-07T01:59:00+02:00"));
-  assert.deepEqual(a, b);
-  assert.notEqual(a.seed, dailyCourse(new Date("2026-09-07T00:00:00Z")).seed);
-  assert.equal(a.scope, `daily:2026-09-06:${COURSE_REVISION}`);
-});
-
-test("ghosts keep the best score of the day and reject corrupt frames", () => {
-  const storage = memory();
-  const frames = [
-    [0, 0, 0, 0],
-    [1, 9, 0, 1],
-    [2, 20, 0, 0],
-  ];
-  assert.equal(saveGhost(storage, "2026-09-06", 100, frames), true);
-  assert.equal(saveGhost(storage, "2026-09-06", 99, frames), false);
-  assert.equal(readGhost(storage, "2026-09-07"), null);
-  const ghost = readGhost(storage, "2026-09-06");
-  assert.deepEqual(ghostAt(ghost.frames, 0.5), {
-    cursor: 0,
-    distance: 4.5,
-    x: 0,
-    y: 0.5,
-  });
-  assert.equal(ghostAt(ghost.frames, 3), null);
-  storage.setItem(
-    `jungle-ride:${RULESET}:${COURSE_REVISION}:ghost`,
-    JSON.stringify({
-      day: "2026-09-06",
-      score: 100,
-      frames: [
-        [1, 2, 3, 0],
-        [0, 3, 4, 0],
-      ],
-    }),
-  );
-  assert.equal(readGhost(storage, "2026-09-06"), null);
 });

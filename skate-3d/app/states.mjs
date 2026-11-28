@@ -2,19 +2,16 @@
 // section (spec 16): crashing → angel ⇄ paused → over, the card shows the summed score. The
 // tutorial (app/tutorial-flow.mjs): playing → crashing → playing (lesson again) → finished.
 // Pause and the 3-2-1: app/pause-flow.mjs.
-import {
-  completeChallenges,
-  dailyCourse,
-  readGhost,
-  saveGhost,
-  saveProgress,
-} from "../progress.mjs";
+import { completeChallenges, saveProgress } from "../progress.mjs";
 import {
   CARD_AFTER,
   CRASH_DURATION,
   RESTART_AFTER,
 } from "../crash-sequence.mjs";
 import { clearHeld } from "../input/held-actions.mjs";
+import { dailyCourse } from "../meta/daily.mjs";
+import { GhostReplay } from "../meta/ghost-replay.mjs";
+import { readGhost, saveGhost } from "../meta/ghost-store.mjs";
 import { releaseAllEntities } from "../render/entities.mjs";
 import { updateCamera, view } from "../render/scene.mjs";
 import { ReplayRecorder } from "../sim/replay.mjs";
@@ -84,13 +81,11 @@ export function resetRun() {
   session.run = newRun({ tutorial, daily: session.runDaily, onEvent });
   enterRunWorld(session.run, tutorial);
   session.recorder = new ReplayRecorder(session.run);
-  session.ghostData =
+  const bestAttempt =
     session.runDaily && !assist
-      ? safeStorage((storage) => readGhost(storage, session.runDaily.day))
+      ? safeStorage((storage) => readGhost(storage, session.runDaily))
       : null;
-  session.ghostCursor = 0;
-  session.replayFrames = [[0, 0, 0, 0]];
-  session.nextReplayTime = 0.1;
+  session.ghost = bestAttempt ? new GhostReplay(bestAttempt) : null;
   clearHeld();
   Object.assign(session, {
     finalResult: null,
@@ -196,19 +191,21 @@ function bookSkate() {
     saveProgress(storage, session.progress);
     return true;
   }, false);
+  // A log cut off at the recorder's limit would replay another run: no ghost then.
+  const { log, limit } = session.recorder;
   const ghostSaved =
-    session.runDaily && session.run.tempoScale === 1
-    ? safeStorage(
-        (storage) =>
-          saveGhost(
-            storage,
-            session.runDaily.day,
-            run.score,
-            session.replayFrames,
-          ),
-        false,
-      )
-    : false;
+    session.runDaily && run.tempoScale === 1 && log.length < limit
+      ? safeStorage(
+          (storage) =>
+            saveGhost(storage, session.runDaily, {
+              score: run.score,
+              distance: run.distance,
+              ticks: run.ticks,
+              log,
+            }),
+          false,
+        )
+      : false;
   renderRunReport({
     unlockedNew: session.progress.unlocked.length > previousUnlocks,
     ghostSaved,

@@ -179,7 +179,7 @@ const { virtualClock, tutorialSeen, guide, controller } = require('./browser/sid
     checks.push('blocks of three worlds ridden by the course bot','precision target markings match collision surfaces');
     await shot('ruins');const seed=later.seed;
     await page.keyboard.down('d');await page.evaluate(()=>advanceFrames(900));await page.keyboard.up('d');assert.equal((await inspect()).state,'over');
-    await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).gate.active,false);assert.equal((await inspect()).gate.fade,1);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghostFrames>10);assert.equal((await inspect()).ghostVisible,true);
+    await page.click('#retry');await page.evaluate(()=>advanceFrames(20));assert.equal((await inspect()).level,0);assert.equal((await inspect()).explosionBursts,0);assert.equal((await inspect()).gate.active,false);assert.equal((await inspect()).gate.fade,1);assert.equal((await inspect()).seed,seed);assert.ok((await inspect()).ghost.entries>10);assert.equal((await inspect()).ghostVisible,true);
     checks.push('upper route keyboard traversal','stage tempo','held tricks','grind sparks','perfect landings','combo banking','daily ghost');
     await page.keyboard.press('p');await page.click('#pause-menu');await guide(page,'unlocked');
     const selectedDeck=await page.$eval('#deck-options button[aria-pressed="true"]',e=>e.dataset.deck);

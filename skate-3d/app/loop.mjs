@@ -25,26 +25,14 @@ import { updateTutorial } from "./tutorial-flow.mjs";
 const MAX_FRAME_SECONDS = 0.1;
 const MAX_BACKLOG_SECONDS = 0.15;
 const HUD_INTERVAL_MS = 70;
-const REPLAY_INTERVAL = 0.1;
-const MAX_REPLAY_FRAMES = 12000;
-
-const roundMillis = (value) => Math.round(value * 1000) / 1000;
-
 function stepSimulation(dt) {
   const { run } = session;
   session.accumulator = Math.min(session.accumulator + dt, MAX_BACKLOG_SECONDS);
   while (session.accumulator >= FIXED_STEP && session.state === "playing") {
     run.tick(FIXED_STEP);
     session.accumulator -= FIXED_STEP;
-    const recordsReplay =
-      session.runDaily &&
-      run.time >= session.nextReplayTime &&
-      session.replayFrames.length < MAX_REPLAY_FRAMES;
-    if (!recordsReplay) continue;
-    session.replayFrames.push(
-      [run.time, run.distance, 0, run.y].map(roundMillis),
-    );
-    session.nextReplayTime += REPLAY_INTERVAL;
+    // The daily ghost is a second run of its own, one tick behind none (meta/ghost-replay.mjs).
+    session.ghost?.follow(run.ticks);
   }
 }
 

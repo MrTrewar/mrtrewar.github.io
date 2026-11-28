@@ -124,6 +124,29 @@ function runFacts() {
   };
 }
 
+// The daily ghost: the stored attempt and where its replay stands (meta/ghost-replay.mjs).
+function ghostFacts() {
+  const { ghost } = session;
+  if (!ghost) return null;
+  const { run } = ghost;
+  return {
+    entries: ghost.ghost.log.length,
+    bestScore: ghost.ghost.score,
+    bestTicks: ghost.ghost.ticks,
+    ticks: run.ticks,
+    distance: run.distance,
+    y: run.y,
+    score: run.score,
+    dead: run.dead,
+    finished: ghost.finished,
+    lands: run.stats.lands,
+    rails: run.stats.rails,
+    airborne: run.support === null,
+    boardRoll: ghostView.board?.rotation.z,
+    yaw: ghostView.pivot?.rotation.y,
+  };
+}
+
 // measure: also read the rider sprite back (GPU sync, QA only) for its drawn bounding box.
 function riderFacts(measure) {
   const { rider, trickRig, board, bones } = rig;
@@ -134,7 +157,7 @@ function riderFacts(measure) {
     riderBox: measure ? riderView.sprite?.measure(view.renderer) : undefined,
     bones: bones.size,
     ghostVisible: ghostView.group?.visible,
-    ghostFrames: session.ghostData?.frames.length || 0,
+    ghost: ghostFacts(),
     bodyPitch: rider?.rotation.x,
     modelPitch: trickRig?.rotation.x,
     boardPitch: board?.rotation.x,

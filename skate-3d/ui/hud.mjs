@@ -78,7 +78,7 @@ export function updateHud() {
   const tag =
     run.tempoScale !== 1
       ? t("hud.assist")
-      : session.ghostData
+      : session.ghost
         ? t("hud.ghost")
         : "";
   write("ghost-label", tag);

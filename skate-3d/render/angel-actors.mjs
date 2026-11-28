@@ -1,107 +1,45 @@
 // Enemies, shots, power-ups and warnings of the angel section as one InstancedMesh per shape
-// (spec 7.7), placed on whole game pixels in the play scene, plus the shield ring and pixel
-// bursts in the overlay. Kinds without instances draw nothing (round 2: 17 enemy shapes).
+// (spec 7.7), placed on whole game pixels in the play scene, plus the shield rings, the shock
+// wave and pixel bursts in the overlay. Kinds without instances draw nothing. Shapes and pool
+// sizes: angel-actor-tables.mjs.
 import * as THREE from "three";
 
+import {
+  ALONG,
+  BURST_COLORS,
+  CAPACITY,
+  ENEMY_DEPTH,
+  ENEMY_SHAPES,
+  FEATHER_SHAPES,
+  PICKUP_SHAPES,
+  SHOT_SHAPES,
+  SPINNING,
+  WAVE_SHAPES,
+} from "./angel-actor-tables.mjs";
 import { InstanceSet } from "./angel-instances.mjs";
 import { AngelMarks } from "./angel-marks.mjs";
-import {
-  ANGEL_COLORS,
-  blockShape,
-  featherShape,
-  ghostShape,
-  idolShape,
-  knotShape,
-  orbShape,
-} from "./angel-shapes.mjs";
-import * as DUNES from "./angel-shapes-dunes.mjs";
-import * as JUNGLE from "./angel-shapes-jungle.mjs";
-import * as NEON from "./angel-shapes-neon.mjs";
-import * as SHOTS from "./angel-shapes-shots.mjs";
 import { ParticlePool } from "./particle-pool.mjs";
 
-const CAPACITY = Object.freeze({
-  enemy: 24,
-  shot: 120,
-  enemyShot: 60,
-  pickup: 8,
-});
-const ENEMY_SHAPES = () => ({
-  knot: knotShape(),
-  block: blockShape(),
-  idol: idolShape(),
-  ghost: ghostShape(),
-  toucan: JUNGLE.toucanShape(),
-  snake: JUNGLE.snakeShape(),
-  monkey: JUNGLE.monkeyShape(),
-  drone: NEON.droneShape(),
-  flash: NEON.droneFlashShape(),
-  scooter: NEON.scooterShape(),
-  foodtruck: NEON.foodtruckShape(),
-  subway: NEON.subwayShape(),
-  robot: NEON.robotShape(),
-  jet: NEON.jetShape(),
-  scarab: DUNES.scarabShape(),
-  obelisk: DUNES.obeliskShape(),
-  rocket: DUNES.rocketShape(),
-  flame: DUNES.flameShape(),
-  pyramid: DUNES.pyramidShape(),
-  sphinx: DUNES.sphinxShape(),
-});
-// Depth in front of the play plane: big enemies at the back, flashes over their owner.
-const ENEMY_DEPTH = Object.freeze({
-  block: -0.5,
-  idol: -0.3,
-  ghost: 0.2,
-  monkey: -0.6,
-  robot: -0.6,
-  jet: -0.6,
-  pyramid: -0.6,
-  sphinx: -0.7,
-  subway: -0.4,
-  foodtruck: -0.4,
-  flash: 0.5,
-  flame: -0.1,
-});
-const SHOT_SHAPES = () => ({
-  orb: orbShape(),
-  venom: SHOTS.venomShape(),
-  banana: SHOTS.bananaShape(),
-  stone: SHOTS.stoneShape(),
-  sand: SHOTS.sandShape(),
-  bolt: SHOTS.boltShape(),
-  burger: SHOTS.burgerShape(),
-  doener: SHOTS.doenerShape(),
-  pizza: SHOTS.pizzaShape(),
-});
-// Thrown shots tumble; bolts and venom fly nose first.
-const SPINNING = new Set(["banana", "burger", "doener", "pizza", "stone"]);
-const ALONG = new Set(["bolt", "venom"]);
-const BURST_COLORS = Object.freeze({
-  knot: [ANGEL_COLORS.lime, ANGEL_COLORS.leafLight],
-  block: [ANGEL_COLORS.stone, ANGEL_COLORS.stoneLight],
-  idol: [ANGEL_COLORS.lime, ANGEL_COLORS.stone],
-  ghost: [ANGEL_COLORS.purple, ANGEL_COLORS.pale],
-  toucan: ["#fff3ac", "#ffd76a", "#2a2440"],
-  snake: ["#7ed957", "#2f7a3a"],
-  monkey: ["#6b3b4b", "#f2c6c0", "#ffe45c"],
-  drone: ["#5ce1ff", "#4a3f78"],
-  scooter: ["#e84a8a", "#f4f0ff"],
-  foodtruck: ["#ff5fa8", "#fff3ac", "#9fe8ff"],
-  robot: ["#3d4fb8", "#5ce1ff", "#e6ecff"],
-  scarab: ["#4a3a8a", "#ffd76a"],
-  obelisk: ["#f0dc9a", "#5ce1ff"],
-  rocket: ["#f4f0ff", "#e8435a", "#fff3ac"],
-  pyramid: ["#f0dc9a", "#ff3b5c", "#ffd76a"],
-  sphinx: ["#f0dc9a", "#3557e8", "#ffd76a"],
-  power: ["#5ce1ff", "#9dff6a", "#c8b6ff"],
-  angel: [ANGEL_COLORS.gold, ANGEL_COLORS.cream],
-});
 const FLASH = 0.12;
+// Shield rings sit behind the figure and in front of the enemies: radius of the first layer and
+// what every further one adds; neighbours turn against each other.
+const RING = Object.freeze({ base: 1.4, step: 0.36, depth: 0.6, turn: 0.8 });
+// The shock wave runs out to this many units in this time.
+const WAVE = Object.freeze({ time: 0.45, reach: 26 });
+const MATE_SIZE = 0.8;
 const tint = new THREE.Color();
 
 // Screen tilt that turns a down-pointing shape towards (dx, dy).
 const downAlong = (dx, dy) => Math.atan2(dx, -dy);
+
+// The angel's shots by what they do; darts and lances that steer point along their flight.
+function featherKind(shot) {
+  if (shot.pierce) return "lance";
+  return shot.homing ? "seeker" : "feather";
+}
+
+const featherLook = (shot) =>
+  shot.homing ? { tilt: Math.atan2(-shot.vx, shot.vy) } : undefined;
 
 function enemyLook(enemy, time) {
   if (enemy.kind === "toucan" && enemy.danger)
@@ -121,12 +59,11 @@ export class AngelActors {
       CAPACITY.enemy,
       ENEMY_DEPTH,
     );
-    this.shots = new InstanceSet(
-      play,
-      { feather: featherShape() },
-      CAPACITY.shot,
-      { feather: 1 },
-    );
+    this.shots = new InstanceSet(play, FEATHER_SHAPES(), CAPACITY.shot, {
+      feather: 1,
+      lance: 1,
+      seeker: 1,
+    });
     const enemyShots = SHOT_SHAPES();
     // Enemy shots in front of everything.
     const front = Object.fromEntries(
@@ -138,21 +75,24 @@ export class AngelActors {
       CAPACITY.enemyShot,
       front,
     );
+    const pickups = PICKUP_SHAPES();
     this.pickups = new InstanceSet(
       play,
-      {
-        rate: SHOTS.rateShape(),
-        spread: SHOTS.spreadShape(),
-        shield: SHOTS.shieldShape(),
-      },
+      pickups,
       CAPACITY.pickup,
-      { rate: 1.6, spread: 1.6, shield: 1.6 },
+      Object.fromEntries(
+        Object.keys(pickups).map((kind) => [
+          kind,
+          kind === "ring" ? RING.depth : 1.6,
+        ]),
+      ),
     );
     this.marks = new AngelMarks(play);
-    this.bubble = new InstanceSet(overlay, { ring: SHOTS.bubbleShape() }, 1, {
-      ring: 2,
+    this.bubble = new InstanceSet(overlay, WAVE_SHAPES(), CAPACITY.wave, {
+      wave: 2,
     });
     this.particles = new ParticlePool(overlay, 260);
+    this.waves = [];
   }
 
   // Draws the run's lists; the field's x = 0 is the view centre.
@@ -170,7 +110,7 @@ export class AngelActors {
     this.enemies.end();
     this.shots.begin();
     for (const shot of run?.shots ?? [])
-      this.shots.add("feather", shot.x, shot.y);
+      this.shots.add(featherKind(shot), shot.x, shot.y, featherLook(shot));
     this.shots.end();
     this.enemyShots.begin();
     for (const shot of run?.enemyShots ?? [])
@@ -181,13 +121,58 @@ export class AngelActors {
       this.pickups.add(pickup.kind, pickup.x, pickup.y, {
         tilt: Math.sin(pickup.age * 4) * 0.15,
       });
+    this.drawMates(run, time);
+    this.drawRings(run, time);
     this.pickups.end();
     this.marks.update(run);
     this.bubble.begin();
-    if (run?.power?.shield && !run.over)
-      this.bubble.add("ring", run.x, run.y, { tilt: time * 1.5 });
+    this.drawWaves(dt);
     this.bubble.end();
     this.particles.update(dt, 0, false);
+  }
+
+  // The wingmen beside the angel, bobbing a little.
+  drawMates(run, time) {
+    if (!run || run.over) return;
+    run
+      .wingPosts()
+      .forEach((post, index) =>
+        this.pickups.add(
+          "mate",
+          post.x,
+          post.y + Math.sin(time * 6 + index * 2) * 0.12,
+          { width: MATE_SIZE, height: MATE_SIZE },
+        ),
+      );
+  }
+
+  // One ring per shield layer, each a size larger than the one inside.
+  drawRings(run, time) {
+    if (!run || run.over) return;
+    for (let layer = 0; layer < run.power.shield; layer++) {
+      const size = RING.base + layer * RING.step;
+      this.pickups.add("ring", run.x, run.y, {
+        tilt: time * RING.turn * (layer % 2 === 0 ? 1 : -1),
+        width: size,
+        height: size,
+      });
+    }
+  }
+
+  drawWaves(dt) {
+    if (this.waves.length === 0) return;
+    this.waves = this.waves.filter((wave) => wave.age < WAVE.time);
+    for (const wave of this.waves) {
+      const size = 1 + (wave.age / WAVE.time) * WAVE.reach;
+      this.bubble.add("wave", wave.x, wave.y, { width: size, height: size });
+      wave.age += dt;
+    }
+  }
+
+  // A shock wave starts at the angel (event "shock").
+  shock(x, y) {
+    this.waves.push({ x, y, age: 0 });
+    this.burst("shock", x, y, 28, 14);
   }
 
   // A warning light over an enemy that attacks without a line (drone burst, sphinx wave, jet).
@@ -242,6 +227,7 @@ export class AngelActors {
 
   reset() {
     this.particles.reset();
+    this.waves = [];
     for (const set of [
       this.enemies,
       this.shots,

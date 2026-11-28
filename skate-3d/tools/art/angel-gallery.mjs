@@ -1,7 +1,9 @@
 // Gallery of the angel section's enemies, shots and power-ups (round 2 of 2026-11-23): every
 // kind of one world drawn by the real AngelActors in the shooter, frozen, at game size (one
 // screenshot per world) and enlarged ×4 without smoothing; plus a frame with every warning.
-// node skate-3d/tools/art/angel-gallery.mjs --out <ordner> [--size desk]
+// --only power (2026-11-28): every power-up, the three shield rings, both wingmen, the special
+// feathers and all HUD chips in one frame, and the shock wave in a second one.
+// node skate-3d/tools/art/angel-gallery.mjs --out <ordner> [--size desk,land,phone] [--only power]
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -21,10 +23,65 @@ const { values } = parseArgs({
   options: {
     out: { type: "string" },
     size: { type: "string", default: "desk" },
+    only: { type: "string" },
   },
 });
 if (!values.out) throw new Error("--out <ordner> fehlt");
 const out = path.resolve(values.out);
+
+// In the page: every power-up in rows, the feathers of each kind over the angel, all layers and
+// timers running so the rings, the wingmen and every HUD chip show; `wave`: a shock wave instead.
+function stagePower({ wave }) {
+  const run = window.angelFlow.flight.run;
+  run.tick = () => {};
+  Object.assign(run, { enemies: [], enemyShots: [], beams: [], pickups: [] });
+  run.shots = [];
+  Object.assign(run.power, {
+    rate: 2,
+    spread: 1,
+    shield: 3,
+    wings: 2,
+    wingsLeft: 9,
+    pierce: 6,
+    homing: 5,
+    slow: 3,
+    double: 8,
+  });
+  if (wave) {
+    run.power.shield = 0;
+    window.angelScene.angelView.actors.shock(run.x, run.y);
+    return;
+  }
+  const kinds = [
+    "rate",
+    "spread",
+    "shield",
+    "wing",
+    "pierce",
+    "homing",
+    "shock",
+    "slow",
+    "double",
+  ];
+  const perRow = run.width >= 17 ? 9 : 5;
+  kinds.forEach((kind, index) => {
+    const row = Math.floor(index / perRow);
+    const inRow = Math.min(perRow, kinds.length - row * perRow);
+    run.pickups.push({
+      kind,
+      x: ((index % perRow) - (inRow - 1) / 2) * 1.8,
+      y: run.height * 0.62 - row * 2.2,
+      age: 0,
+    });
+  });
+  const top = run.y + 3;
+  run.shots.push(
+    { x: run.x - 3, y: top, vx: 0, vy: 26 },
+    { x: run.x - 1, y: top, vx: 0, vy: 26, pierce: [] },
+    { x: run.x + 1, y: top, vx: 12, vy: 23, homing: true },
+    { x: run.x + 3, y: top, vx: -12, vy: 23, homing: true, pierce: [] },
+  );
+}
 
 // In the page: freeze the running section and lay out `scene` (lists of the run).
 function stage({ world, warnings }) {
@@ -71,7 +128,7 @@ function stage({ world, warnings }) {
       vy: -8,
     }),
   );
-  ["rate", "spread", "shield"].forEach((kind, index) =>
+  ["rate", "spread", "shield", "wing", "pierce"].forEach((kind, index) =>
     run.pickups.push({
       kind,
       x: width / 2 - 2 - index * 1.6,
@@ -79,7 +136,7 @@ function stage({ world, warnings }) {
       age: 0,
     }),
   );
-  run.power.shield = true;
+  run.power.shield = 1;
   if (!warnings) return;
   run.enemies = [];
   const lane = run.spawnEnemy(
@@ -121,11 +178,25 @@ function stage({ world, warnings }) {
   }
 }
 
+const POWER_ONLY = values.only === "power";
+// [file prefix, stage function, its options, frames to run afterwards]
+const variants = (index) =>
+  POWER_ONLY
+    ? [
+        ["power", stagePower, { wave: false }, 2],
+        ["schockwelle", stagePower, { wave: true }, 9],
+      ]
+    : [
+        ["galerie", stage, { world: index, warnings: false }, 2],
+        ["warnungen", stage, { world: index, warnings: true }, 2],
+      ];
+
 async function capture(browser, size) {
   const viewport = { ...VIEWPORTS[size], deviceScaleFactor: 1 };
   const files = [];
   for (const [index, world] of WORLDS.entries()) {
-    for (const warnings of [false, true]) {
+    if (POWER_ONLY && index > 0) break;
+    for (const [prefix, layout, options, frames] of variants(index)) {
       const { context, page } = await newGamePage(browser, viewport, [
         [deterministicPage, 7],
       ]);
@@ -137,6 +208,7 @@ async function capture(browser, size) {
       await page.evaluate(async () => {
         window.inspect = (await import("./app/main.mjs")).inspectGame;
         window.angelFlow = await import("./app/angel-flow.mjs");
+        window.angelScene = await import("./render/angel-scene.mjs");
         window.advanceFrames(10);
       });
       await page.click("#start");
@@ -149,9 +221,9 @@ async function capture(browser, size) {
           window.advanceFrames(1);
         window.advanceFrames(100);
       });
-      await page.evaluate(stage, { world: index, warnings });
-      await page.evaluate(() => window.advanceFrames(2));
-      const name = `${warnings ? "warnungen" : "galerie"}-${world}-${size}`;
+      await page.evaluate(layout, options);
+      await page.evaluate((count) => window.advanceFrames(count), frames);
+      const name = `${prefix}-${world}-${size}`;
       const file = path.join(out, `${name}.png`);
       await page.screenshot({ path: file });
       execFileSync("magick", [

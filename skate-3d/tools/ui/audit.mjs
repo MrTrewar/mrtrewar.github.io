@@ -2,8 +2,9 @@
 // state the smallest text, the contrast of every text over the real pixels behind it, the touch
 // buttons (64 px, jump 96 px, 12 px apart), controls outside the visible area, display parts over
 // the rider or the course ahead, and keyboard use of every dialog. States since part 2: intro,
-// help, boards, settings, pause, countdown, the run (start, run, flight, push, grind), angel, card
-// and the "Erste Line" (tutorial, tutorial-push, tutorial-flip, tutorial-done).
+// help, boards, settings, pause, countdown, the run (start, run, flight, push, grind), angel,
+// angel-power (every power-up chip showing, since 2026-11-28), card and the "Erste Line" (tutorial,
+// tutorial-push, tutorial-flip, tutorial-done).
 // node skate-3d/tools/ui/audit.mjs [--size desk,land,phone,small] [--out <file.json>] [--shots <dir>]
 //   [--world neon|dunes] (phase 5 part 2: the run states in front of that world's backdrop; the
 //   "Erste Line" always rides in the jungle and is left out then)
@@ -132,7 +133,26 @@ async function auditSize(browser, size, world) {
   const angel = await page.evaluate(() =>
     window.advanceUntil("r.state === 'angel'", 600, 240),
   );
-  if (angel.reached) states.push(await measure(page, "angel", size));
+  if (angel.reached) {
+    states.push(await measure(page, "angel", size));
+    // Every power-up running at once: the longest list of chips the angel's score block shows.
+    await page.evaluate(async () => {
+      const { flight } = await import("./app/angel-flow.mjs");
+      Object.assign(flight.run.power, {
+        rate: 3,
+        spread: 3,
+        shield: 3,
+        wings: 2,
+        wingsLeft: 14,
+        pierce: 8,
+        homing: 8,
+        slow: 5,
+        double: 10,
+      });
+      window.advanceFrames(2);
+    });
+    states.push(await measure(page, "angel-power", size));
+  }
   await page.evaluate(() =>
     window.advanceUntil("r.state === 'over'", 7200, 30),
   );

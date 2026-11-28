@@ -1,6 +1,7 @@
 // Enemy shots, power-ups and warning marks of the angel section (round 2 of 2026-11-23). Enemy
-// shots are round or food-shaped so they never read like the angel's upward feathers. Power-ups
-// are framed tiles with one clear sign each. Marks are unit shapes the actors scale.
+// shots are round or food-shaped so they never read like the angel's upward feathers. Rate and
+// spread are framed tiles with one clear sign each (the other power-ups: angel-shapes-power.mjs).
+// Marks are unit shapes the actors scale.
 import { ShapeBuilder } from "./shape-builder.mjs";
 
 const SHOTS = Object.freeze({
@@ -26,7 +27,7 @@ const SHOTS = Object.freeze({
   rate: "#5ce1ff",
   spread: "#9dff6a",
   shield: "#c8b6ff",
-  sign: "#f4f0ff",
+  shieldLight: "#f4f0ff",
   warn: "#ff3b5c",
   warnLight: "#fff3ac",
   beam: "#ff4d7a",
@@ -139,26 +140,19 @@ export function spreadShape() {
   return shape.build();
 }
 
-// Shield: a ring with a dot.
-export function shieldShape() {
-  const shape = new ShapeBuilder();
-  tile(shape, C.shield);
-  shape.disc(0, 0, 0.27, C.shield, 12);
-  shape.disc(0, 0, 0.17, C.black, 12);
-  shape.disc(0, 0, 0.07, C.sign, 6);
-  return shape.build();
-}
-
-// The dashed ring around a shielded angel (radius 1.3), drawn in the overlay; open in the middle.
+// The ring of one shield layer (radius 1, open in the middle), drawn behind the figure so the
+// face stays clear; the actors scale one ring per layer, each a size larger. Every fourth piece
+// is light, so a turning ring shimmers.
 export function bubbleShape() {
   const shape = new ShapeBuilder();
-  const segments = 24;
+  const segments = 32;
   const point = (angle, radius) => [Math.cos(angle) * radius, Math.sin(angle) * radius, 0];
-  for (let index = 0; index < segments; index += 2) {
+  for (let index = 0; index < segments; index++) {
     const from = (index / segments) * Math.PI * 2;
     const to = ((index + 1) / segments) * Math.PI * 2;
-    shape.triangle(point(from, 1.12), point(from, 1.3), point(to, 1.3), C.shield);
-    shape.triangle(point(from, 1.12), point(to, 1.3), point(to, 1.12), C.shield);
+    const hex = index % 4 === 0 ? C.shieldLight : C.shield;
+    shape.triangle(point(from, 0.91), point(from, 1), point(to, 1), hex);
+    shape.triangle(point(from, 0.91), point(to, 1), point(to, 0.91), hex);
   }
   return shape.build();
 }

@@ -1,7 +1,9 @@
 // Screen text of the angel section (spec 16.1, 16.6): the skip hint during the transition, the
 // title as the picture turns vertical, the score block top left like the skate display (angel
-// points big, skate points and flight height small) and the chain over the angel. The elements are built once and reused; every text comes from i18n/.
+// points big, skate points and flight height small, the running power-ups below: angel-powers.mjs)
+// and the chain over the angel. The elements are built once and reused; every text comes from i18n/.
 import { $, isMobile } from "../app/dom.mjs";
+import { buildAngelPowers, resetAngelPowers, updateAngelPowers } from "./angel-powers.mjs";
 import { t } from "./i18n.mjs";
 
 const IDS = Object.freeze([
@@ -38,8 +40,8 @@ export function buildAngelHud() {
   element("strong", "angel-score", "num", hud).hidden = false;
   const meta = element("p", "angel-meta", "score-meta", hud);
   meta.hidden = false;
-  for (const id of ["angel-label", "angel-skate", "angel-height", "angel-power"])
-    element("span", id, "", meta).hidden = false;
+  for (const id of ["angel-label", "angel-skate", "angel-height"]) element("span", id, "", meta).hidden = false;
+  buildAngelPowers(hud);
   element("span", "angel-chain", "angel-chain");
   const shout = element("p", "angel-callout", "angel-callout");
   shout.setAttribute("role", "status");
@@ -66,11 +68,7 @@ export function showAngelTitle(visible) {
 // skate: booked skate points; run: the AngelRun; point: CSS position over the angel's head.
 export function updateAngelHud(skate, run, point, now = 0) {
   if (now >= callout.until) $("angel-callout").hidden = true;
-  const { power } = run;
-  $("angel-power").textContent = t(power.shield ? "angel.powerShield" : "angel.power", {
-    rate: power.rate,
-    spread: power.spread,
-  });
+  updateAngelPowers(run.power);
   $("angel-hud").hidden = false;
   $("angel-label").textContent = t("angel.angel");
   $("angel-skate").textContent = `${t("angel.skate")} ${skate}`;
@@ -85,4 +83,5 @@ export function updateAngelHud(skate, run, point, now = 0) {
 
 export function hideAngelHud() {
   for (const id of IDS) if ($(id)) $(id).hidden = true;
+  resetAngelPowers();
 }

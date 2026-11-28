@@ -86,8 +86,9 @@ export const ANGEL_SFX = Object.freeze({
     spread: 0.08,
     layers: [{ frequency: 260, release: 0.07, slide: -3, filter: -1500 }],
   },
+  // Pickups come about three times as often since 2026-11-28: 0.5 → 0.42, shield 0.45 → 0.4.
   "power.up": {
-    level: 0.5,
+    level: 0.42,
     layers: [784, 988, 1175].map((frequency, index) => ({
       at: index * 0.06,
       volume: 0.7,
@@ -115,8 +116,42 @@ export const ANGEL_SFX = Object.freeze({
       { at: 0.09, frequency: 587, sustain: 0.03, release: 0.14, shape: 1 },
     ],
   },
+  // Power-ups of 2026-11-28: one short sign per kind, a little softer than the plain pickup.
+  "power.wing": {
+    level: 0.4,
+    layers: [
+      { frequency: 660, attack: 0.01, sustain: 0.05, release: 0.12, shape: 1, repeatTime: 0.04, tremolo: 0.5 },
+      { at: 0.1, volume: 0.8, frequency: 990, attack: 0.01, sustain: 0.05, release: 0.16, shape: 1, repeatTime: 0.04, tremolo: 0.5 },
+    ],
+  },
+  "power.pierce": {
+    level: 0.38,
+    layers: [{ frequency: 500, attack: 0.005, sustain: 0.04, release: 0.16, shape: 2, slide: 9, filter: -3800 }],
+  },
+  "power.homing": {
+    level: 0.22,
+    layers: [1320, 1760].map((frequency, index) => ({ at: index * 0.09, frequency, sustain: 0.03, release: 0.07, shape: 1 })),
+  },
+  "power.shock": {
+    level: 0.5,
+    layers: [
+      { frequency: 110, attack: 0.005, sustain: 0.06, release: 0.45, slide: -0.6 },
+      { volume: 0.5, frequency: 400, attack: 0.01, sustain: 0.04, release: 0.3, shape: 4, slide: -3, filter: -2500 },
+    ],
+  },
+  "power.slow": {
+    level: 0.32,
+    layers: [{ frequency: 620, attack: 0.02, sustain: 0.1, release: 0.3, shape: 1, slide: -1.6, filter: -2500 }],
+  },
+  "power.double": {
+    level: 0.24,
+    layers: [
+      { frequency: 1568, sustain: 0.02, release: 0.06, shape: 1 },
+      { at: 0.07, frequency: 2093, sustain: 0.03, release: 0.18, shape: 1 },
+    ],
+  },
   "shield.up": {
-    level: 0.45,
+    level: 0.4,
     layers: [{ frequency: 1200, attack: 0.02, sustain: 0.2, release: 0.3, repeatTime: 0.05, tremolo: 0.6, sustainVolume: 0.8 }],
   },
   "shield.break": {

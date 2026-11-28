@@ -10,6 +10,7 @@ export const PATTERNS = Object.freeze({
   perfect: [18, 30, 18],
   special: [20, 30, 20, 30, 40],
   shield: [30],
+  shock: [40],
   angelOver: [60, 40, 90],
 });
 

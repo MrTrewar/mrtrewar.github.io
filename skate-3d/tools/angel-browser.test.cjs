@@ -8,6 +8,7 @@ const chrome =
   process.env.CHROME_PATH ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const { virtualClock, tutorialSeen } = require("./browser/side-helpers.cjs");
+const { powerChecks } = require("./browser/angel-power-check.cjs");
 
 async function open(browser, viewport, errors) {
   const page = await browser.newPage();
@@ -130,7 +131,8 @@ const facts = (page) => page.evaluate(() => inspect());
       "pause holds the shooter",
       "draw calls within budget",
     );
-    // No more input: the angel is hit, the card follows 0.8 s later with skate + angel.
+    checks.push(...(await powerChecks(page)));
+    // No more input: the angel is hit (two shield layers first), the card follows 0.8 s later.
     const hit = await page.evaluate(() => until((r) => r.angel.over, 60 * 120));
     assert.equal(hit.angel.over, true);
     assert.equal(hit.state, "angel");

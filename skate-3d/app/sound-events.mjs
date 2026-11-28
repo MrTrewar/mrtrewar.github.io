@@ -2,7 +2,7 @@
 // (jump, landing per quality, grind, bank, gate, SPECIAL, props, crash), angel events (kills, hits,
 // power-ups, shield, big enemies, final hit) and watchers that read the state every frame for what
 // has no event (push and brake presses, trick pieces locking in, flow stage, rail end, own fire,
-// warnings, lost power levels, arm strokes). The simulations stay untouched.
+// warnings, lost power levels and wingmen, arm strokes). The simulations stay untouched.
 import { ENEMIES } from "../angel/constants.mjs";
 import { firePitch, fireTick } from "../audio/fire-sound.mjs";
 import { flipTurns, grabScores, spinHalves } from "../sim/tricks.mjs";
@@ -26,6 +26,17 @@ const SIMPLE = Object.freeze({
   crash: "crash",
 });
 const WARNINGS = Object.freeze({ subway: "warn.subway", pyramid: "warn.laser", rocket: "warn.rocket" });
+// Power-ups with a sign of their own (2026-11-28); rate and spread keep the plain pickup sound.
+const POWER_SOUNDS = Object.freeze({
+  wing: "power.wing",
+  pierce: "power.pierce",
+  homing: "power.homing",
+  shock: "power.shock",
+  slow: "power.slow",
+  double: "power.double",
+});
+// Every further shield layer sounds this much higher.
+const SHIELD_STEP = 0.12;
 const PUSH_REPEAT = 0.5;
 const RAIL_END_HZ = 7.5;
 // Arm stroke sound shortly before the lowest point of the stroke (render/angel-figure.mjs).
@@ -54,16 +65,21 @@ export function soundOfRunEvent(event) {
   if (event.type === "crash") buzz("crash");
 }
 
+function onPower({ kind, level = 1, full }) {
+  if (full) return audio.play("power.full");
+  if (kind === "shield") return audio.play("shield.up", { rate: 1 + SHIELD_STEP * (level - 1) });
+  audio.play(POWER_SOUNDS[kind] ?? "power.up");
+  if (kind === "shock") buzz("shock");
+}
+
 export function soundOfAngelEvent(event) {
   const { type, kind } = event;
   if (type === "kill") audio.play(ENEMIES[kind]?.big ? "kill.big" : "kill");
   else if (type === "hit") audio.play("hit");
   else if (type === "enemy-shot") audio.play("enemy.shot");
   else if (type === "big") audio.play("big");
-  else if (type === "power") {
-    if (kind === "shield") audio.play("shield.up");
-    else audio.play(event.full ? "power.full" : "power.up");
-  } else if (type === "shield") {
+  else if (type === "power") onPower(event);
+  else if (type === "shield") {
     audio.play("shield.break");
     buzz("shield");
   } else if (type === "over") {
@@ -117,10 +133,10 @@ export function watchRide(run, time) {
   ride.ringStep = ringStep;
 }
 
-const angel = { volleys: 0, warned: new Set(), rate: 0, spread: 0, shield: false, flap: -1 };
+const angel = { volleys: 0, warned: new Set(), rate: 0, spread: 0, wings: 0, flap: -1 };
 
 export function resetAngelWatch() {
-  Object.assign(angel, { volleys: 0, rate: 0, spread: 0, shield: false, flap: -1 });
+  Object.assign(angel, { volleys: 0, rate: 0, spread: 0, wings: 0, flap: -1 });
   angel.warned.clear();
 }
 
@@ -149,8 +165,8 @@ export function watchAngel(run, interval) {
   angel.volleys = run.volleys;
   watchWarnings(run);
   const { power } = run;
-  const lost = power.rate < angel.rate || power.spread < angel.spread;
-  // A broken shield also costs levels; its own sound covers that.
-  if (lost && !(angel.shield && !power.shield)) audio.play("power.down");
-  Object.assign(angel, { rate: power.rate, spread: power.spread, shield: power.shield });
+  // A level that ran out or wingmen that leave; the timed kinds end silently (the HUD counts down).
+  const lost = power.rate < angel.rate || power.spread < angel.spread || power.wings < angel.wings;
+  if (lost) audio.play("power.down");
+  Object.assign(angel, { rate: power.rate, spread: power.spread, wings: power.wings });
 }

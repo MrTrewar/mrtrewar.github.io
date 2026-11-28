@@ -1,7 +1,8 @@
 /* Angel section (spec 16, phase 4): skip hint, title, score block top left like the skate display
-   (style/hud.css .score-block) with the power levels, chain over the angel, callouts of power-ups
-   and big enemies (round 2). Solid ink chips behind text, so clouds and
-   sky never decide the contrast. */
+   (style/hud.css .score-block) with the running power-ups below (one row per kind: sign, name,
+   level or seconds; narrow screens: sign and value only), chain over the angel, callouts of
+   power-ups and big enemies. Solid ink chips behind text, so clouds and sky never decide the
+   contrast. */
 .angel-skip {
   position: fixed;
   inset: 0;
@@ -56,7 +57,65 @@
   top: calc(var(--edge-top) + 11px);
   left: var(--edge-left);
   z-index: 4;
+  display: grid;
+  grid-template-columns: auto 1fr;
   pointer-events: none;
+}
+.angel-powers {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  border-top: var(--hairline) solid var(--line);
+  list-style: none;
+}
+.angel-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  letter-spacing: var(--track);
+  white-space: nowrap;
+  color: var(--paper);
+}
+.angel-chip svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 1.8;
+}
+.angel-chip-value {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.angel-chip[data-kind="rate"] { --tone: #5ce1ff; }
+.angel-chip[data-kind="spread"] { --tone: #9dff6a; }
+.angel-chip[data-kind="shield"] { --tone: #c8b6ff; }
+.angel-chip[data-kind="wing"] { --tone: #ffe9a8; }
+.angel-chip[data-kind="pierce"] { --tone: #e6f6ff; }
+.angel-chip[data-kind="homing"] { --tone: #3fe0c0; }
+.angel-chip[data-kind="slow"] { --tone: #9fc8ff; }
+.angel-chip[data-kind="double"] { --tone: #ffc23d; }
+@media (max-width: 520px) {
+  .angel-powers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-3);
+    max-width: 52vw;
+  }
+  .angel-chip-name {
+    display: none;
+  }
+  .angel-chip-value {
+    margin-left: 0;
+    padding-left: 0;
+  }
 }
 #angel-score {
   min-width: 2ch;

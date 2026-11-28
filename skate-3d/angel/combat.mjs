@@ -104,7 +104,12 @@ export function hitAngel(run) {
   if (absorbHit(run)) {
     if (hit.shot) hit.shot.spent = true;
     keepWhere(run.enemyShots, (shot) => !shot.spent);
-    run.onEvent({ type: "shield", x: run.x, y: run.y });
+    run.onEvent({
+      type: "shield",
+      x: run.x,
+      y: run.y,
+      left: run.power.shield,
+    });
     return;
   }
   run.over = true;

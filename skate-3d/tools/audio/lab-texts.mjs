@@ -37,6 +37,8 @@ export const LAB = Object.freeze({
     "kill.big": "Abschuss groß", big: "Großer Gegner kommt", "warn.subway": "Warnung U-Bahn", "warn.laser": "Warnung Laser lädt",
     "warn.rocket": "Warnung Rakete", "warn.other": "Warnung sonst", "enemy.shot": "Gegnerschuss", "power.up": "Power-up",
     "power.full": "Power-up voll", "power.down": "Stufe verloren", "shield.up": "Schild", "shield.break": "Schild bricht",
+    "power.wing": "Begleiter", "power.pierce": "Durchschlag", "power.homing": "Zielsuche", "power.shock": "Schockwelle",
+    "power.slow": "Zeitlupe", "power.double": "Punkte ×2",
     "angel.over": "Engel getroffen",
   },
 });

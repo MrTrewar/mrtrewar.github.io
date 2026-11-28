@@ -22,6 +22,8 @@ import {
   installFrameSampler,
   instrumentWebGL,
   rendererInfo,
+  soundLine,
+  soundSummary,
 } from "./page-probes.mjs";
 
 const WARMUP_SECONDS = 10;
@@ -114,6 +116,7 @@ async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
     const { afterWarmup, afterRide } = secondRun;
     const egypt = firstRun.egypt;
     const atEnd = await snapshot(page);
+    const sound = await soundSummary(page);
     const frames = await page.evaluate(() => window.__perf.frames);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     const minutes = (afterRide.gameTime - afterWarmup.gameTime) / 60;
@@ -149,6 +152,7 @@ async function measureOne(browser, { size, throttle, seed, entryPath, world }) {
         textures: [afterWarmup.texturesLive, afterRide.texturesLive],
       },
       heapGrowthMbPerMinute: heapGrowth,
+      sound,
       worlds,
       budget: checkBudget({
         summary,
@@ -187,6 +191,7 @@ function renderResult(result) {
     "",
     `Shader-Programme: ${result.programs.atIntro} im Menü, ${result.programs.atEnd} nach dem Lauf (${result.programs.atEnd - result.programs.atStart} während des Spiels gelinkt). ` +
       `Lebende WebGL-Puffer ${result.liveObjects.buffers.join(" → ")}, Texturen ${result.liveObjects.textures.join(" → ")} (zweiter Lauf: nach ${WARMUP_SECONDS} s → Ende der Fahrt).`,
+    soundLine(result.sound),
     "",
     "| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |",
     "| --- | --- | --- | --- | --- | --- |",

@@ -104,3 +104,18 @@ export function rendererInfo() {
     ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
     : (gl?.getParameter(gl.RENDERER) ?? "kein WebGL 2");
 }
+
+// Phase 6: the sound runs in every measured run (on after the START click); the report names how
+// much it did, so a budget without sound cannot pass unnoticed.
+export const soundSummary = (page) =>
+  page.evaluate(async () => {
+    const audio = (await import("./app/main.mjs")).inspectGame().audio;
+    return audio
+      ? { context: audio.context, started: audio.started, planned: audio.music.planned }
+      : null;
+  });
+
+export const soundLine = (sound) =>
+  sound
+    ? `Ton: Kontext ${sound.context ?? "nie angelegt"}, ${sound.started} Quellen gestartet, davon ${sound.planned} Noten der Musik.`
+    : "Ton: nicht vorhanden.";

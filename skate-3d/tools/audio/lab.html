@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jungle Ride – Hörprobe Phase 6</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../style/tokens.css">
+<style>
+  body { margin: 0; padding: 16px; background: #10151a; color: #f2efe4; font: 16px/1.4 var(--font-text, monospace); }
+  h1 { font: 700 32px/1 var(--font-display, sans-serif); letter-spacing: .02em; margin: 0 0 4px; }
+  h2 { font: 700 22px/1.1 var(--font-display, sans-serif); margin: 24px 0 8px; color: #ffd76a; }
+  p { margin: 4px 0 8px; max-width: 70ch; color: #cfd8d2; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 12px; }
+  button { min-height: 48px; min-width: 48px; padding: 8px 14px; border: 2px solid #3d5a54; border-radius: 6px; background: #1c2a2a; color: #f2efe4; font: inherit; cursor: pointer; }
+  button:hover, button:focus-visible { border-color: #ffd76a; outline: none; }
+  button[aria-pressed="true"] { background: #ffd76a; color: #10151a; border-color: #ffd76a; }
+  button.big { font-size: 20px; padding: 12px 22px; background: #f88b22; color: #10151a; border-color: #f88b22; }
+  label { display: flex; gap: 8px; align-items: center; }
+  input[type="range"] { width: 180px; }
+  #status { font-size: 14px; color: #9fb7ae; min-height: 1.4em; }
+  .note { font-size: 14px; color: #9fb7ae; }
+</style>
+</head>
+<body>
+<h1>JUNGLE RIDE · HÖRPROBE</h1>
+<p>Phase 6: alle Effekte und Stücke einzeln. Zuerst „Ton starten“ tippen (Browser verlangen eine Geste). Auf dem iPhone den Stummschalter lösen.</p>
+<div class="row"><button id="unlock" class="big" type="button">TON STARTEN</button></div>
+<p id="status" aria-live="polite"></p>
+<div id="lab"></div>
+<script type="module" src="./lab.mjs"></script>
+</body>
+</html>

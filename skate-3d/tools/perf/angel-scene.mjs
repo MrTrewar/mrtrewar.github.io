@@ -5,7 +5,12 @@ import { VIEWPORTS, GAME_URL, newGamePage } from "../browser/launch.mjs";
 import { installFlyBot } from "../capture/angel-fly-bot.mjs";
 import { deterministicPage } from "../capture/page-scripts.mjs";
 import { checkBudget, summarizeFrames } from "./budget.mjs";
-import { installFrameSampler, instrumentWebGL } from "./page-probes.mjs";
+import {
+  installFrameSampler,
+  instrumentWebGL,
+  soundLine,
+  soundSummary,
+} from "./page-probes.mjs";
 
 const FLIGHT_SECONDS = 60;
 const HEAP_FROM = 10;
@@ -63,6 +68,7 @@ export async function measureAngel(browser, { size, throttle, seed, world }) {
         window.advanceFrames(1);
     });
     const atEnd = await heapAt(page);
+    const sound = await soundSummary(page);
     const frames = await page.evaluate(() => window.__perf.frames);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     const minutes = (late.time - early.time) / 60;
@@ -78,6 +84,7 @@ export async function measureAngel(browser, { size, throttle, seed, world }) {
       summary,
       flown: late.time,
       survived: state === "angel",
+      sound,
       programs: { atIntro: atIntro.programs, atEnd: atEnd.programs },
       budget: checkBudget({
         summary,
@@ -104,6 +111,7 @@ export function renderAngelResult(result, number, verdict) {
     `| CPU-Zeit pro Bild (ms) | ${number(summary.cpuMs.p50, 1)} | ${number(summary.cpuMs.p95, 1)} | ${number(summary.cpuMs.max, 1)} |`,
     "",
     `Shader-Programme: ${result.programs.atIntro} im Menü, ${result.programs.atEnd} an der Karte.`,
+    soundLine(result.sound),
     "",
     "| Budget | Wert | Grenze | Ergebnis |",
     "| --- | --- | --- | --- |",

@@ -26,9 +26,11 @@
 | 4     | Oberfläche, Touch, Einstieg                             | fertig (Teil 1 und Teil 2, 2026-11-22)                                                                                      | keine                        |
 | 5     | Strecke, Bausteine, Welten                              | fertig (Teil 1 und Teil 2, 2026-11-22), vom Nutzer abgenommen 2026-11-23 („gut geworden“)                                   | keine                        |
 | 6     | Ton                                                     | Phase 6 Runde 2: wartet auf Nutzer (2026-11-28; mehr Stücke, mehr Power-ups, leiseres Feuer)                                | keine                        |
-| 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | offen                                                                                                                       | **Gate D: Veröffentlichung** |
+| 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | Teil 1 fertig (2026-11-28: Missionen, Tagesline mit Ghost, Teilen), Teil 2 offen (PWA, Rechtliches, Rangliste)              | **Gate D: Veröffentlichung** |
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen                                                                                                                       | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen                                                                                                                       | keine                        |
+
+**Phase 7 Teil 1 fertig (2026-11-28).** Missionen (45 in 15 Sätzen, Sponsor-Level, Freischaltungen), Tagesline mit Ghost aus dem Eingabeprotokoll und Countdown, TEILEN mit Bildkarte und Ausweichkette, Vorschau-Metadaten. Teil 2 (Manifest/Service Worker, Impressum/Datenschutz, Rangliste, Statistik) offen. Notizen im Abschnitt „Phase 7“, Anleitung mit sechs Fragen: `research/2026-11-14-skate-3d-relaunch/phase-7/anleitung.md`. Kein Push.
 
 **Phase 6 Runde 2 fertig (2026-11-28), wartet auf Nutzer.** Alle drei Punkte der Rückmeldung sind umgesetzt: elf Stücke statt vier mit Wechsel je Lauf und Etappe, Power-ups im Engel-Flug früher und in neun Arten bei gleicher Schwierigkeit, Dauerfeuer 11–12 dB leiser. Notizen im Abschnitt „Phase 6“, Anleitung mit acht Fragen: `research/2026-11-14-skate-3d-relaunch/phase-6/runde-2/anleitung.md`. Kein Push.
 
@@ -441,12 +443,22 @@
 
 **Ziel:** Abschnitt 12. Vorher lesen: Abschnitte 4 bis 8 im Plattform-Bericht.
 
-- [ ] `meta/missions.mjs`: Missionssätze als Daten, drei aktiv, Sponsor-Level, Freischaltungen. Tests.
-- [ ] Tagesline mit Ghost aus dem Eingabeprotokoll. Countdown bis zum nächsten Tag.
-- [ ] `meta/share.mjs`: Textzeile, Bildkarte, Kette der Ausweichwege. `og:image` und Metadaten.
+- [x] `meta/missions.mjs`: Missionssätze als Daten, drei aktiv, Sponsor-Level, Freischaltungen. Tests. (Teil 1)
+- [x] Tagesline mit Ghost aus dem Eingabeprotokoll. Countdown bis zum nächsten Tag. (Teil 1)
+- [x] `meta/share.mjs`: Textzeile, Bildkarte, Kette der Ausweichwege. `og:image` und Metadaten. (Teil 1)
 - [ ] Manifest und Service Worker nur für `/skate-3d/`, Cache-Präfix `jr-`, Update-Hinweis außerhalb eines Laufs. Die übrigen Unterseiten dürfen nicht betroffen sein (Test: Gym-Tracker und Board laden wie zuvor).
 - [ ] Seiten für Impressum und Datenschutz anlegen. Inhalte liefert der Nutzer. Platzhalter klar als solche kennzeichnen und nicht veröffentlichen.
 - [ ] Rangliste Stufe 1, erst wenn die beiden Seiten stehen: SQL für `jr_scores` mit Zeilenschutz und Grenzen als Datei bereitstellen (der Nutzer führt sie selbst im Supabase-Editor aus), `meta/leaderboard.mjs` mit dem veröffentlichbaren Schlüssel. Kein Geheimschlüssel im Client.
+
+**Phase 7 Teil 1 (2026-11-28): fertig, Teil 2 offen.** Commits 17b58e2 (Ghost aus dem Eingabeprotokoll), 5751aff (Kursprüfer `--shift`), 864da57 (Missionen als Daten), fbea243 (Missionen im Spiel), 596a8ea (Countdown), 71ace14 (niedrige Fenster), 5fe281c (TEILEN), bc13c46 (Vorschau), 6523a67 (Browser-Suite), eebe01e (Audit), 1071058 und 489511f (Phase-6-Reste der Engel-Messung), 7eef4a3 (Perf mit Ghost), 29bd670 (Aufnahme), dazu der Doku-Commit. Anleitung und Belege: `research/…/phase-7/` (`anleitung.md`, `bilder/`, `perf-*.md`).
+
+- **Missionen:** 15 Sätze zu je 3 in fester Reihenfolge (`meta/mission-sets.mjs`), die erste Mission jedes Satzes ist die neue Mechanik; Zähler nur aus den Ereignissen des Laufs (`meta/mission-counters.mjs`), keine Regel berührt. Lohn: 9 Boards, 5 Rollenspuren, Startwelt Neonviertel; die drei alten Farben stecken in den Sätzen 5, 6, 12 und werden einmalig übernommen (`meta/mission-store.mjs`, Tests). Anzeige: Startbildschirm, Hinweis „MISSION ERFÜLLT“ im Punkteblock, Ergebniskarte, Boards-Dialog. Erste Line zählt nicht, Tagesline und Assist zählen; gebucht wird einmal je Lauf (Sturz, Neustart, Menü).
+- **Tagesline:** Seed aus Regeln, Kursrevision und UTC-Tag (`meta/daily.mjs`), Ghost als zweite Simulation aus dem gespeicherten Protokoll (`meta/ghost-replay.mjs`), beim Lesen geprüft (Form, Grenzen, Regeln, Kursrevision, Tag, Seed). Countdown auf dem Knopf, neuer Tag stellt den Startbildschirm um.
+- **Teilen:** Textzeile (Tag, Distanz, Etappe, beste Combo, Link `https://wiegero.com/skate-3d/`), Bildkarte 1200×630 im Spielstil, vorgezeichnet beim Füllen der Karte; Kette Datei → Text → Zwischenablage, AbortError beendet sie; Rückmeldung auf der Karte. `og:*` und `twitter:card` in `skate-3d/index.html`, Bild `skate-3d/assets/og-image.png`.
+- **Abweichungen:** „Remix-Welten“ = Startwelt Neonviertel (Dünen nicht, Prüfer verfehlt mit `--shift 2` ein Tor in 7 von 200 Seeds); die alten Challenges zählen jetzt über mehrere Läufe statt in einem; der Link führt auf die Startseite, nicht direkt in die Tagesline.
+- **Abnahme:** 489 Node-Tests (neu u. a. `missions`, `mission-counters`, `mission-store`, `daily`, `ghost`, `share`, `preview-meta`; `sim-golden` unverändert, `sim/` und `angel/` seit bb25d85 unberührt). side-, angel-, ui-, audio-, homepage-browser grün, neu `meta-browser` (Mission erfüllt ohne Verdecken, Karte, Neuladen; TEILEN in Chromium über den Datei-Weg mit echter PNG, ohne Web Share Zwischenablage; zweiter Tagesline-Versuch mit Ghost). Kursprüfer grün, Labor `--quick` bitgleich zu bb25d85. UI-Audit „Alle Regeln erfüllt.“ in vier Größen mit den neuen Zuständen intro-daily, toast, card-shared. Perf (desk/land/phone × 1/4): Fahrt ≤ 29 Draw-Calls, ≤ 10,7k Dreiecke, CPU p95 ≤ 1,9 ms bei ×4; mit Ghost ≤ 29 Draw-Calls, CPU p95 ≤ 2,4 ms bei ×4; 0 Shader-Links.
+- **Phase-6-Reste:** Speicher-Zeile der Engel-Messung urteilt nicht mehr („nicht belastbar, siehe angel-heap.mjs“); das Werkzeug füllt den Schild nach, Neon bei 844×390 fliegt jetzt 60 s statt 7 s.
+- **Offen (Teil 2 und Nutzer):** Manifest und Service Worker, Impressum und Datenschutz, Rangliste, Statistik; sechs Fragen in der Anleitung. Teilen nur in Chromium ohne Fenster geprüft (dort öffnet `navigator.share` kein Fenster, deshalb mit Mitschreiber), nicht in Safari, Firefox oder auf Geräten. Der Startbildschirm passt bei 561×501 und 900×520 weiterhin nicht ganz (schon vor Phase 7).
 
 **Abnahme:** Tests grün. Offline-Start nach einmaligem Laden funktioniert. Teilen funktioniert in Safari, Chrome und Firefox (jeweils der passende Ausweichweg).
 

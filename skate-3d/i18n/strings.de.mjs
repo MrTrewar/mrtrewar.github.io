@@ -2,6 +2,7 @@
 // Pure symbols (arrows, ×, II) stay in the markup. Title, meta description and
 // the <noscript> notice stay in index.html because they must work without JavaScript.
 import { ANGEL } from "./angel.de.mjs";
+import { LEGAL_LINKS, UPDATE } from "./app.de.mjs";
 import { DEATH, RESULT } from "./card.de.mjs";
 import { BOARDS, HELP } from "./help.de.mjs";
 import { CUES, CUES_TOUCH, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
@@ -79,6 +80,7 @@ export const STRINGS = deepFreeze({
     classic: "2D-KLASSIKER",
     training: "TRAINING",
     sharedBoard: "SHARED BOARD",
+    ...LEGAL_LINKS,
     loadStatus: "3D-Modell und Dschungel werden vorbereitet ...",
     loadReady: "BEREIT.",
   },
@@ -116,6 +118,7 @@ export const STRINGS = deepFreeze({
   missions: MISSIONS,
   unlocks: UNLOCKS,
   share: SHARE,
+  update: UPDATE,
   deathTips: DEATH,
   // Kept for sim/run.mjs (run.deathReason); the card shows deathTips with the current keys.
   death: {

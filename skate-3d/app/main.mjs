@@ -25,10 +25,12 @@ import {
 import { openEntry, submitEntry } from "../ui/result-card.mjs";
 import { shareResult } from "../ui/share.mjs";
 import { openSettings, wireSettings } from "../ui/settings.mjs";
+import { wireUpdateNotice } from "../ui/update-notice.mjs";
 import { buildViews } from "../ui/views/index.mjs";
 import { $ } from "./dom.mjs";
 import { animate } from "./loop.mjs";
 import { pause, resume } from "./pause-flow.mjs";
+import { wireServiceWorker } from "./service-worker.mjs";
 import { session } from "./session.mjs";
 import { wireSound } from "./sound.mjs";
 import {
@@ -153,6 +155,7 @@ async function init() {
     wireTouch();
     wireWindow();
     wireSound();
+    wireUpdateNotice();
     renderProgress();
     session.state = "intro";
     $("start").disabled = false;
@@ -160,6 +163,7 @@ async function init() {
     $("load-status").textContent = t("intro.loadReady");
     session.lastTime = performance.now();
     requestAnimationFrame(animate);
+    wireServiceWorker();
   } catch (error) {
     showError(t("error.loadFailed"));
     // Surfaces the cause in developer tools without a console call in production code.

@@ -69,6 +69,7 @@
     <link rel="stylesheet" href="style/angel.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/tutorial.css?v=phase-4-2" />
     <link rel="stylesheet" href="style/missions.css?v=phase-7-1" />
+    <link rel="stylesheet" href="style/notice.css?v=phase-7-2" />
     <script type="importmap">
       { "imports": { "three": "./vendor/three.module.js" } }
     </script>
@@ -213,6 +214,25 @@
           data-i18n="intro.loadStatus"
         ></p>
       </section>
+
+      <aside
+        id="update-notice"
+        class="update-notice"
+        hidden
+        role="status"
+        data-i18n-attr="aria-label:update.label"
+      >
+        <p>
+          <strong data-i18n="update.ready"></strong>
+          <span data-i18n="update.keep"></span>
+        </p>
+        <button
+          id="update-reload"
+          class="secondary"
+          type="button"
+          data-i18n="update.reload"
+        ></button>
+      </aside>
 
       <section id="error" class="modal-layer" hidden role="alert">
         <div class="dialog compact">

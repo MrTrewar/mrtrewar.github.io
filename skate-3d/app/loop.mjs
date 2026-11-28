@@ -9,7 +9,9 @@ import { updateCallouts, updateHud } from "../ui/hud.mjs";
 import { updateMissionToast } from "../ui/mission-toast.mjs";
 import { updateFloats } from "../ui/float-points.mjs";
 import { updateLandscapeHint } from "../ui/layout.mjs";
+import { openDialogId } from "../ui/dialogs.mjs";
 import { updateRiderTags } from "../ui/rider-tags.mjs";
+import { syncUpdateNotice } from "../ui/update-notice.mjs";
 import { angelView } from "../render/angel-scene.mjs";
 import {
   drawRisingAngel,
@@ -49,6 +51,8 @@ export function animate(time) {
   // Style hook for the layout (style/hud.css places the tools by state).
   if (document.body.dataset.state !== session.state)
     document.body.dataset.state = session.state;
+  // "New version ready" only on the start screen and the card (ui/update-notice.mjs).
+  syncUpdateNotice(session.state, openDialogId() !== null);
   // Angel section (spec 16): own scenes and grid once the skate frame has dissolved.
   if (angelView.active) {
     updateAngelFlow(dt);

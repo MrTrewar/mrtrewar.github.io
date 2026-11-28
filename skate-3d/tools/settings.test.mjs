@@ -7,6 +7,7 @@ import {
   ASSIST_TEMPO,
   DEFAULT_SETTINGS,
   SETTINGS_KEY,
+  SOUND_CHOICE,
   changeSettings,
   motionReduced,
   readSettings,
@@ -80,4 +81,24 @@ test("assist runs at 80 % and counts on its own record list", () => {
     900,
   );
   assert.equal(recordScope("endless", DEFAULT_SETTINGS), "endless");
+});
+
+test("sound is on by default (spec 15); a stored choice from before phase 6 does not count", () => {
+  assert.equal(DEFAULT_SETTINGS.sound, true);
+  const old = readSettings(
+    memoryStorage({ [SETTINGS_KEY]: '{"sound":false,"effects":50,"music":60}' }),
+  );
+  assert.equal(old.sound, true, "phase 4 stored sound off as its default");
+  assert.equal(old.effects, 50, "the other fields stay");
+});
+
+test("the sound switch and both volumes are stored since phase 6", () => {
+  const storage = memoryStorage();
+  const changed = changeSettings(DEFAULT_SETTINGS, { sound: false, effects: 30, music: 90 });
+  saveSettings(storage, changed);
+  const read = readSettings(storage);
+  assert.equal(read.sound, false);
+  assert.equal(read.effects, 30);
+  assert.equal(read.music, 90);
+  assert.equal(JSON.parse(storage.data[SETTINGS_KEY]).soundChoice, SOUND_CHOICE);
 });

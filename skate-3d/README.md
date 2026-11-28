@@ -229,7 +229,7 @@ Generator bleiben als separate Version erhalten.
 - `side-camera.mjs`: feste seitliche Kameraposition ohne Spieler-Verfolgung.
 - `trick-pose.mjs`: gemeinsame Koerper-/Boardposen.
 - `progress.mjs`: Tages-Seed, Ghost und Challenges.
-- `skate-audio.mjs`: optionale Web-Audio-Geraeusche, standardmaessig aus.
+- `audio/`: Ton (Phase 6): Effekte mit ZzFX (`vendor/zzfx.mjs`), Musik-Sequenzer mit vier Stimmen, Stücke als Daten in `audio/songs/`; an nach dem ersten Tippen.
 - `vendor/`: lokales Three.js 0.180.0 unter der [MIT-Lizenz](vendor/THREE-LICENSE.txt).
 
 ## Tests

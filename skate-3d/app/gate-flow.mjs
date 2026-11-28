@@ -4,7 +4,7 @@
 import { GateDissolve } from "../gate-dissolve.mjs";
 import { view } from "../render/scene.mjs";
 import { showWorldArrival } from "../ui/hud.mjs";
-import { audio, session } from "./session.mjs";
+import { session } from "./session.mjs";
 import { settings } from "./settings.mjs";
 
 export const gate = new GateDissolve();
@@ -33,7 +33,6 @@ export function updateGate(playing) {
     }
     view.world.setLevel(targetWorld());
     showWorldArrival();
-    audio.hit("bank");
   }
   if (gate.active) view.post.setFade(gate.update(session.visualTime));
 }

@@ -18,6 +18,7 @@ import {
 import { updateGate } from "./gate-flow.mjs";
 import { updateCountdown } from "./pause-flow.mjs";
 import { audio, session } from "./session.mjs";
+import { updateSound } from "./sound.mjs";
 import { updateCrash } from "./states.mjs";
 import { updateTutorial } from "./tutorial-flow.mjs";
 
@@ -60,6 +61,7 @@ export function animate(time) {
   // Angel section (spec 16): own scenes and grid once the skate frame has dissolved.
   if (angelView.active) {
     updateAngelFlow(dt);
+    updateSound();
     renderAngel(dt);
     requestAnimationFrame(animate);
     return;
@@ -80,7 +82,6 @@ export function animate(time) {
   updateEntities();
   if (!flight.posed) animateSkater(visualDt, isIntro);
   updateGhost();
-  audio.update(run, session.state === "playing");
   effects.update(
     visualDt,
     run,
@@ -89,13 +90,14 @@ export function animate(time) {
     cameraState(),
   );
   if (effects.burstCount > session.lastBlastSound) {
-    audio.hit("aftershock");
+    audio.play("aftershock");
     session.lastBlastSound = effects.burstCount;
   }
   updateCrash();
   updateTutorial();
   updateAngelFlow(dt);
   updatePalette(visualDt);
+  updateSound();
   if (time - session.lastHud > HUD_INTERVAL_MS) {
     updateHud();
     session.lastHud = time;

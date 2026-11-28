@@ -42,11 +42,11 @@ import {
   teardownAngel,
 } from "./angel-flow.mjs";
 import { $ } from "./dom.mjs";
-import { buzz } from "./haptics.mjs";
 import { resetGate } from "./gate-flow.mjs";
 import { dropCountdown } from "./pause-flow.mjs";
 import { enterRunWorld, newRun } from "./new-run.mjs";
 import { onJuiceEvent } from "./juice.mjs";
+import { soundOfRunEvent } from "./sound-events.mjs";
 import { audio, best, safeStorage, session } from "./session.mjs";
 import { settings, storedSettings } from "./settings.mjs";
 import {
@@ -62,7 +62,7 @@ const RUN_PANELS = ["end", "hud", "pause-panel", "touch-controls", "rider-tags"]
 
 export function showError(message) {
   session.state = "error";
-  audio.silence();
+  audio.halt();
   $("error-message").textContent = message;
   $("error").hidden = false;
   $("intro").hidden = true;
@@ -174,10 +174,7 @@ export function launchRun() {
   if (tutorial) showLesson(tutorial.lesson, tutorial.notice);
   // The landscape hint waits for the first real run (in the tutorial the dock shows the lesson).
   else offerLandscapeHint(safeStorage((storage) => storage), session.visualTime);
-  // Sound switched on in an earlier visit starts with this gesture.
-  if (storedSettings().sound && !audio.enabled) audio.enable(true);
   document.activeElement?.blur();
-  audio.hit("jump");
 }
 
 // From the start screen the first run of a browser is the tutorial (spec 10).
@@ -264,8 +261,6 @@ function onCrash() {
   // Phase 5: every fall ends on the ground of the world (river, wet street, sand).
   view.effects.splashGround(view.world.index, 0);
   session.lastBlastSound = 1;
-  audio.hit("crash");
-  buzz("crash");
   $("touch-controls").hidden = true;
   $("pause").disabled = true;
   // Keys go to the game, not to a focused button: Space and Enter restart from 0.4 s.
@@ -279,8 +274,8 @@ function onCrash() {
 
 export function onEvent(event) {
   onRunEvent(event);
+  soundOfRunEvent(event);
   onJuiceEvent(event);
   onTutorialEvent(event);
-  if (event.type === "land" && event.landing?.quality === "bail") buzz("bail");
   if (event.type === "crash") onCrash();
 }

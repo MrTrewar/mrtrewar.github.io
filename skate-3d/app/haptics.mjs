@@ -1,8 +1,17 @@
-// Vibration (spec 10, prepared for Android): short pulses on a crash and a bail while the setting
-// is on. Browsers without navigator.vibrate (iOS, desktop) ignore it.
+// Vibration (spec 9 and 10, Android): short pulses on landings, bails, SPECIAL and crashes, in the
+// angel section on a broken shield and the final hit, while the setting is on. Browsers without
+// navigator.vibrate (iOS, desktop) ignore it; Chrome needs a gesture first, which every run has.
 import { storedSettings } from "./settings.mjs";
 
-const PATTERNS = Object.freeze({ crash: [60, 40, 90], bail: [25] });
+export const PATTERNS = Object.freeze({
+  crash: [60, 40, 90],
+  bail: [25],
+  land: [12],
+  perfect: [18, 30, 18],
+  special: [20, 30, 20, 30, 40],
+  shield: [30],
+  angelOver: [60, 40, 90],
+});
 
 export const vibrationAvailable = () =>
   typeof globalThis.navigator?.vibrate === "function";

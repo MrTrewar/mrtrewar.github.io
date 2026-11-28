@@ -11,7 +11,7 @@ export const SETTINGS = {
   sound: "Ton",
   effects: "Effekte",
   music: "Musik",
-  musicHint: "Noch keine Musik im Spiel.",
+  musicHint: "Folgt deinem Flow. iPhone: Stummschalter gilt.",
   volume: "{value} %",
   vibration: "Vibration",
   vibrationHint: "Nur auf Geräten mit Vibration (Android).",

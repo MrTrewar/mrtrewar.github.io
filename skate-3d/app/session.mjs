@@ -1,7 +1,7 @@
 // Shared, mutable state of the running page. One object so modules see the same values.
 import { readTotalRecords } from "../meta/records.mjs";
 import { recordScope } from "../meta/settings.mjs";
-import { SkateAudio } from "../skate-audio.mjs";
+import { GameAudio } from "../audio/game-audio.mjs";
 import { dailyCourse, readProgress } from "../progress.mjs";
 import { storedSettings } from "./settings.mjs";
 
@@ -13,7 +13,8 @@ export const safeStorage = (action, fallback = null) => {
   }
 };
 
-export const audio = new SkateAudio();
+// Sound (phase 6): nothing is created before the first gesture (app/sound.mjs).
+export const audio = new GameAudio();
 
 export const session = {
   state: "loading",

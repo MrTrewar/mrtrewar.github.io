@@ -31,7 +31,7 @@ export function pause() {
   session.pausedFrom = session.state;
   clearHeld();
   clearAngelInput();
-  audio.silence();
+  audio.halt();
   session.state = "paused";
   session.accumulator = 0;
   updateHud();

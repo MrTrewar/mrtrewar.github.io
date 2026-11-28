@@ -29,6 +29,7 @@ import { $ } from "./dom.mjs";
 import { animate } from "./loop.mjs";
 import { pause, resume } from "./pause-flow.mjs";
 import { session } from "./session.mjs";
+import { wireSound } from "./sound.mjs";
 import { launchRun, resetRun, showError, showIntro, start } from "./states.mjs";
 import {
   beginTutorial,
@@ -144,6 +145,7 @@ async function init() {
     wireSettings();
     wireTouch();
     wireWindow();
+    wireSound();
     renderProgress();
     session.state = "intro";
     $("start").disabled = false;

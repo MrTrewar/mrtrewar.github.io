@@ -11,6 +11,7 @@ import { trickPieces } from "../sim/tricks.mjs";
 import { gate } from "./gate-flow.mjs";
 import { angelFacts } from "./inspect-angel.mjs";
 import { scope, session } from "./session.mjs";
+import { soundFacts } from "./sound.mjs";
 
 function cameraFacts() {
   const { camera, renderer, viewWidth, lookTarget } = view;
@@ -156,5 +157,6 @@ export function inspectGame({ measure = false } = {}) {
     state: session.state,
     mode: session.mode,
     scope: scope(),
+    audio: soundFacts(),
   };
 }

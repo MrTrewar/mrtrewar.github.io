@@ -1,10 +1,11 @@
-// Settings dialog (spec 10): sound and effect volume, music (prepared for phase 6), vibration
-// (Android), reduced motion, assist and the key bindings (ui/key-settings.mjs). Opened from the top
-// bar on the start screen and from the pause dialog; every change applies and is stored at once.
+// Settings dialog (spec 10): sound with effect and music volume (phase 6), vibration (Android),
+// reduced motion, assist and the key bindings (ui/key-settings.mjs). Opened from the top bar on the
+// start screen and from the pause dialog; every change applies and is stored at once.
 import { $, isMobile, prefersReducedMotion } from "../app/dom.mjs";
 import { vibrationAvailable } from "../app/haptics.mjs";
 import { audio } from "../app/session.mjs";
 import { storedSettings, updateSettings } from "../app/settings.mjs";
+import { applySoundSettings, unlockSound } from "../app/sound.mjs";
 import { motionReduced } from "../meta/settings.mjs";
 import { applyReducedMotion } from "../render/motion.mjs";
 import { closeDialog, openDialog } from "./dialogs.mjs";
@@ -28,8 +29,7 @@ export function renderSettings() {
   const stored = storedSettings();
   showSwitch("sound", stored.sound);
   showRange("effects", stored.effects, stored.sound);
-  // Music arrives with phase 6; the value is kept, the control waits.
-  showRange("music", stored.music, false);
+  showRange("music", stored.music, stored.sound);
   showSwitch("vibration", stored.vibration, vibrationAvailable());
   showSwitch("motion", motionReduced(stored, prefersReducedMotion));
   showSwitch("assist", stored.assist);
@@ -41,15 +41,17 @@ export function renderSettings() {
 async function toggleSound() {
   const sound = !storedSettings().sound;
   updateSettings({ sound });
-  await audio.enable(sound);
+  applySoundSettings();
   renderSettings();
+  if (sound && (await unlockSound())) audio.play("menu");
 }
 
-function setEffects() {
-  const effects = Number($("set-effects").value);
-  updateSettings({ effects });
-  audio.setVolume(effects / 100);
+// The sliders apply while they move; the tick lets the effect level be heard.
+function setVolume(name) {
+  updateSettings({ [name]: Number($(`set-${name}`).value) });
+  applySoundSettings();
   renderSettings();
+  if (name === "effects") audio.play("menu");
 }
 
 function toggle(name, patch) {
@@ -68,12 +70,12 @@ export function openSettings(event) {
   });
 }
 
-// Applies the stored settings at start-up (effect volume, motion on the page).
+// Applies the stored settings at start-up (motion on the page; sound: app/sound.mjs).
 export function wireSettings() {
-  audio.setVolume(storedSettings().effects / 100);
   applyReducedMotion(motionReduced(storedSettings(), prefersReducedMotion));
   $("set-sound").addEventListener("click", toggleSound);
-  $("set-effects").addEventListener("input", setEffects);
+  $("set-effects").addEventListener("input", () => setVolume("effects"));
+  $("set-music").addEventListener("input", () => setVolume("music"));
   $("set-vibration").addEventListener("click", () =>
     toggle("vibration", (stored) => ({ vibration: !stored.vibration })),
   );

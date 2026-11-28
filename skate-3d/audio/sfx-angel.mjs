@@ -86,7 +86,7 @@ export const ANGEL_SFX = Object.freeze({
     spread: 0.08,
     layers: [{ frequency: 260, release: 0.07, slide: -3, filter: -1500 }],
   },
-  // Pickups come about three times as often since 2026-11-28: 0.5 → 0.42, shield 0.45 → 0.4.
+  // Since 2026-11-28 about two pickups fall in the first 10 s (0.3–1.2 before): 0.5 → 0.42, shield 0.45 → 0.4.
   "power.up": {
     level: 0.42,
     layers: [784, 988, 1175].map((frequency, index) => ({

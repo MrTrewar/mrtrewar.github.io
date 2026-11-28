@@ -1,7 +1,7 @@
 // Music sequencer (spec 9, phase 6): look-ahead scheduling against a simulated
 // AudioContext.currentTime. Every note lies on the song's grid (origin + k · step, no drift over
-// five minutes), song and mix changes land exactly on a bar line, and the flow stage decides how
-// many of the four voices play.
+// five minutes, for every piece), song and mix changes land exactly on a bar line (also from and
+// to the 12/8 pieces), and the flow stage decides how many of the four voices play.
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -12,7 +12,7 @@ import {
   barSeconds,
   stepSeconds,
 } from "../audio/sequencer.mjs";
-import { SONGS } from "../audio/songs/index.mjs";
+import { SONG_GROUPS, SONGS } from "../audio/songs/index.mjs";
 
 const EPSILON = 1e-9;
 
@@ -47,28 +47,25 @@ const isOnGrid = (time, origin, step) => {
   return Math.abs(steps - Math.round(steps)) < 1e-6;
 };
 
-test("stays on the beat for five minutes: every step exactly once, no drift", () => {
-  const song = SONGS.jungle;
+// Five minutes of one piece at Fire: every note on the grid, one downbeat kick per bar.
+function fiveMinutes(id) {
+  const song = SONGS[id];
   const sequencer = new Sequencer(SONGS);
   const origin = 0.25;
-  sequencer.start({
-    song: "jungle",
-    at: origin,
-    mix: mixFor({ flowStage: 2 }),
-  });
+  sequencer.start({ song: id, at: origin, mix: mixFor({ flowStage: 2 }) });
   const events = runFor(sequencer, 300);
   const step = stepSeconds(song);
   const drumSteps = new Set();
   for (const event of events) {
-    assert.ok(isOnGrid(event.time, origin, step), `off grid at ${event.time}`);
+    assert.ok(isOnGrid(event.time, origin, step), `${id} off grid`);
     const index = Math.round((event.time - origin) / step);
-    assert.ok(Math.abs(origin + index * step - event.time) < EPSILON);
+    assert.ok(Math.abs(origin + index * step - event.time) < EPSILON, id);
     if (event.voice === "drums") drumSteps.add(`${index}:${event.drum}`);
   }
   const last = events.at(-1).time;
   assert.ok(
-    last > 299.8 && last < 300 + LOOKAHEAD,
-    "still scheduling at five minutes",
+    last > 299.6 && last < 300 + LOOKAHEAD,
+    `${id} still scheduling at five minutes`,
   );
   // Every bar of the loop repeats its first kick at the bar line: count the bar lines.
   const bars = Math.floor((last - origin) / barSeconds(song)) + 1;
@@ -79,12 +76,22 @@ test("stays on the beat for five minutes: every step exactly once, no drift", ()
   assert.equal(
     downbeats.length,
     bars,
-    "one downbeat kick per bar, none lost or doubled",
+    `${id}: one downbeat kick per bar, none lost or doubled`,
   );
   assert.equal(
     drumSteps.size,
-    events.filter((e) => e.voice === "drums").length,
+    events.filter((event) => event.voice === "drums").length,
+    id,
   );
+  return bars;
+}
+
+test("every piece stays on the beat for five minutes: every step exactly once, no drift", () => {
+  for (const id of Object.keys(SONGS)) {
+    const bars = fiveMinutes(id);
+    // All of the form was heard several times over.
+    assert.ok(bars >= SONGS[id].bars * 4, `${id}: ${bars} bars`);
+  }
 });
 
 test("a stalled timer skips the missed steps and stays on the grid", () => {
@@ -101,44 +108,59 @@ test("a stalled timer skips the missed steps and stays on the grid", () => {
   assert.ok(after.every((event) => event.time < 4.79 + LOOKAHEAD));
 });
 
-test("a song change lands exactly on the next bar line of the old song", () => {
+// Switches from one piece to another in mid-bar; returns what was heard.
+function switchSongs(from, to, askAfter) {
   const sequencer = new Sequencer(SONGS);
   const origin = 0.1;
-  sequencer.start({
-    song: "jungle",
-    at: origin,
-    mix: mixFor({ flowStage: 0 }),
-  });
-  const bar = barSeconds(SONGS.jungle);
+  sequencer.start({ song: from, at: origin, mix: mixFor({ flowStage: 0 }) });
+  const bar = barSeconds(SONGS[from]);
   let requestedAt = null;
-  const events = runFor(sequencer, 12, {
+  const events = runFor(sequencer, askAfter + bar * 3 + 2, {
     onTick: (now) => {
-      if (requestedAt === null && now > 3.37) {
+      if (requestedAt === null && now > askAfter) {
         requestedAt = now;
-        sequencer.request({ song: "dunes" });
+        sequencer.request({ song: to });
       }
     },
   });
-  const first = events.find((event) => event.song === "dunes");
-  assert.ok(first, "the new song plays");
-  const bars = (first.time - origin) / bar;
-  assert.ok(
-    Math.abs(bars - Math.round(bars)) < 1e-6,
-    "on a bar line of the old song",
-  );
-  assert.ok(first.time >= requestedAt, "not before the request");
-  assert.ok(
-    first.time - requestedAt <= bar + LOOKAHEAD,
-    "at the next bar, not later",
-  );
-  assert.equal(first.step, 0);
-  assert.equal(first.bar, 0, "the new song starts at its first bar");
-  const lastOld = events.filter((event) => event.song === "jungle").at(-1);
-  assert.ok(lastOld.time < first.time);
-  // The new song keeps its own grid from the switch on.
-  const step = stepSeconds(SONGS.dunes);
-  for (const event of events.filter((e) => e.song === "dunes"))
-    assert.ok(isOnGrid(event.time, first.time, step));
+  return { events, origin, bar, requestedAt };
+}
+
+test("a change of piece lands exactly on the next bar line, for every piece", () => {
+  const ids = Object.keys(SONGS);
+  ids.forEach((from, index) => {
+    // The next piece of the same group (a new stage) or of the next group (another world).
+    const group = SONG_GROUPS[SONGS[from].group];
+    const targets = [
+      group[(group.indexOf(from) + 1) % group.length],
+      ids[(index + 3) % ids.length],
+    ];
+    for (const to of targets) {
+      const label = `${from} → ${to}`;
+      const heard = switchSongs(from, to, 3.37);
+      const { events, origin, bar, requestedAt } = heard;
+      const first = events.find((event) => event.song === to);
+      assert.ok(first, `${label}: the new piece plays`);
+      const bars = (first.time - origin) / bar;
+      assert.ok(
+        Math.abs(bars - Math.round(bars)) < 1e-6,
+        `${label}: on a bar line of the old piece`,
+      );
+      assert.ok(first.time >= requestedAt, `${label}: not before the request`);
+      assert.ok(
+        first.time - requestedAt <= bar + LOOKAHEAD,
+        `${label}: at the next bar, not later`,
+      );
+      assert.equal(first.step, 0, label);
+      assert.equal(first.bar, 0, `${label}: starts at its first bar`);
+      const lastOld = events.filter((event) => event.song === from).at(-1);
+      assert.ok(lastOld.time < first.time, label);
+      // The new piece keeps its own grid from the switch on.
+      const step = stepSeconds(SONGS[to]);
+      for (const event of events.filter((e) => e.song === to))
+        assert.ok(isOnGrid(event.time, first.time, step), label);
+    }
+  });
 });
 
 test("a mix change waits for the bar line too", () => {
@@ -160,40 +182,41 @@ test("a mix change waits for the bar line too", () => {
   const firstPad = events.find((event) => event.voice === "pad");
   assert.ok(firstPad, "the pad comes in");
   assert.equal(firstPad.step, 0, "on the downbeat");
-  assert.ok(Math.abs(firstPad.time / bar - Math.round(firstPad.time / bar)) < 1e-6);
+  assert.ok(
+    Math.abs(firstPad.time / bar - Math.round(firstPad.time / bar)) < 1e-6,
+  );
   assert.ok(firstPad.time >= nextLine - EPSILON);
   assert.ok(firstPad.time <= nextLine + bar + EPSILON);
   const firstLead = events.find((event) => event.voice === "lead");
-  assert.ok(firstLead.time >= firstPad.time, "the melody joins in the same bar");
+  assert.ok(
+    firstLead.time >= firstPad.time,
+    "the melody joins in the same bar",
+  );
   assert.equal(firstLead.bar, firstPad.bar);
 });
 
-test("voices per flow stage: cruise 2, flow 3, fire 4, SPECIAL lifts the melody an octave", () => {
-  const voicesHeard = (mix) => {
-    const sequencer = new Sequencer(SONGS);
-    sequencer.start({ song: "neon", at: 0, mix });
-    return runFor(sequencer, barSeconds(SONGS.neon) * 4);
-  };
-  const cruise = voicesHeard(mixFor({ flowStage: 0 }));
-  assert.deepEqual([...new Set(cruise.map((e) => e.voice))].sort(), [
-    "bass",
-    "drums",
-  ]);
-  const flow = voicesHeard(mixFor({ flowStage: 1 }));
-  assert.deepEqual([...new Set(flow.map((e) => e.voice))].sort(), [
-    "bass",
-    "drums",
-    "pad",
-  ]);
-  const fire = voicesHeard(mixFor({ flowStage: 2 }));
-  assert.equal(new Set(fire.map((e) => e.voice)).size, 4);
-  const special = voicesHeard(mixFor({ flowStage: 2, special: true }));
-  const lead = fire.filter((e) => e.voice === "lead");
-  const high = special.filter((e) => e.voice === "lead");
-  assert.equal(high.length, lead.length);
-  high.forEach((event, index) =>
-    assert.equal(event.midi, lead[index].midi + 12),
-  );
+test("voices per flow stage in every piece: cruise 2, flow 3, fire 4, SPECIAL lifts the melody an octave", () => {
+  const voicesOf = (events) => [...new Set(events.map((e) => e.voice))].sort();
+  for (const id of Object.keys(SONGS)) {
+    const voicesHeard = (mix) => {
+      const sequencer = new Sequencer(SONGS);
+      sequencer.start({ song: id, at: 0, mix });
+      return runFor(sequencer, barSeconds(SONGS[id]) * 4);
+    };
+    const cruise = voicesHeard(mixFor({ flowStage: 0 }));
+    assert.deepEqual(voicesOf(cruise), ["bass", "drums"], id);
+    const flow = voicesHeard(mixFor({ flowStage: 1 }));
+    assert.deepEqual(voicesOf(flow), ["bass", "drums", "pad"], id);
+    const fire = voicesHeard(mixFor({ flowStage: 2 }));
+    assert.equal(voicesOf(fire).length, 4, id);
+    const special = voicesHeard(mixFor({ flowStage: 2, special: true }));
+    const lead = fire.filter((e) => e.voice === "lead");
+    const high = special.filter((e) => e.voice === "lead");
+    assert.ok(lead.length > 0 && high.length === lead.length, id);
+    high.forEach((event, index) =>
+      assert.equal(event.midi, lead[index].midi + 12, id),
+    );
+  }
   assert.equal(mixFor({ scene: "menu" }).voices.length, 3);
 });
 

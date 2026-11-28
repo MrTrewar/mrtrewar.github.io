@@ -1,12 +1,15 @@
 // When which sound plays (spec 9, phase 6). Sound is on by default and starts with the first
 // gesture on the page (spec 15: "nach dem ersten Tippen"); the switch in the settings stays and is
-// stored. Start screen: the world's piece behind the closed headphone filter; a run opens it,
-// flow stage and SPECIAL pick the voices; the angel section has its own piece. Pause, the 3-2-1, a
-// crash, the angel transition, the result card and a hidden tab are silent (every source ends).
+// stored. Start screen: a piece of the world behind the closed headphone filter; a run opens it,
+// flow stage and SPECIAL pick the voices; the angel section has its own pieces. Every new run,
+// every stage gate and every angel flight takes the next piece of its group (round 2:
+// audio/song-rotation.mjs), on the bar line. Pause, the 3-2-1, a crash, the angel transition, the
+// result card and a hidden tab are silent (every source ends).
 // iOS: the context starts in the gesture; after "interrupted" the next gesture resumes it.
 import { fireInterval } from "../angel/power.mjs";
 import { mixFor } from "../audio/mix.mjs";
-import { songOfWorld } from "../audio/songs/index.mjs";
+import { SongDirector } from "../audio/song-rotation.mjs";
+import { ANGEL_GROUP, SONG_GROUPS, groupOfWorld } from "../audio/songs/index.mjs";
 import { view } from "../render/scene.mjs";
 import { flight } from "./angel-flow.mjs";
 import { audio, session } from "./session.mjs";
@@ -23,6 +26,15 @@ const GESTURES = Object.freeze(["pointerup", "touchend", "keydown", "click"]);
 const FLAP = Object.freeze({ rise: 0.36, flight: 0.5 });
 
 const watched = { run: null, angel: null, rising: false };
+const director = new SongDirector(SONG_GROUPS);
+// Runs and angel flights get a running number, so each is an entry of its own for the director.
+const entries = new WeakMap();
+let entryCount = 0;
+
+function entryOf(item) {
+  if (!entries.has(item)) entries.set(item, ++entryCount);
+  return entries.get(item);
+}
 
 export function applySoundSettings() {
   const stored = storedSettings();
@@ -50,15 +62,29 @@ export function wireSound() {
 
 function sceneNow() {
   const { state, run } = session;
-  if (state === "intro") return { scene: "menu", song: songOfWorld(view.world?.index ?? 0), mix: mixFor({ scene: "menu" }) };
-  if (state === "playing")
+  const seed = run?.initialSeed ?? 0;
+  if (state === "intro") {
+    const group = groupOfWorld(view.world?.index ?? 0);
+    return { scene: "menu", song: director.songFor({ scene: "menu", group, seed }), mix: mixFor({ scene: "menu" }) };
+  }
+  if (state === "playing") {
+    // The run's own world, so the piece changes with the stage and not during the gate's dissolve.
+    const group = groupOfWorld(session.tutorial ? 0 : run.worldIndex);
+    const entry = `run ${entryOf(run)} stage ${run.stage}`;
     return {
       scene: "ride",
-      song: songOfWorld(session.tutorial ? 0 : view.world.index),
+      song: director.songFor({ scene: "ride", group, entry, seed }),
       mix: mixFor({ flowStage: run.flowStage, special: run.special }),
     };
-  if (state === "angel" && flight.run)
-    return { scene: "angel", song: "angel", mix: mixFor({ scene: "angel", angelTime: flight.run.time }) };
+  }
+  if (state === "angel" && flight.run) {
+    const entry = `flight ${entryOf(flight.run)}`;
+    return {
+      scene: "angel",
+      song: director.songFor({ scene: "angel", group: ANGEL_GROUP, entry, seed }),
+      mix: mixFor({ scene: "angel", angelTime: flight.run.time }),
+    };
+  }
   return { scene: "silent" };
 }
 

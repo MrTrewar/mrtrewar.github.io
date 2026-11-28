@@ -1,12 +1,14 @@
 // Songs are data (audio/songs/*.mjs): tempo, scale, root, one line per bar and voice. compileSong
-// turns them into a grid of note events per sixteenth of the loop; lines shorter than the song
-// repeat (bar mod lines). Pure, tested in Node (tools/audio-songs.test.mjs).
+// turns them into a grid of note events per step of the loop (a sixteenth, or a triplet eighth in
+// the 12/8 pieces with three steps per beat); lines shorter than the song repeat (bar mod lines). Pure, tested in Node (tools/audio-songs.test.mjs).
 import { midiOf, parseHits, parseLine } from "../notation.mjs";
 
 export const SCALES = Object.freeze({
   dorian: Object.freeze([0, 2, 3, 5, 7, 9, 10]),
   aeolian: Object.freeze([0, 2, 3, 5, 7, 8, 10]),
   phrygian: Object.freeze([0, 1, 3, 5, 7, 8, 10]),
+  // Phrygian with a major third: the step of three semitones between the second and third note.
+  phrygianDominant: Object.freeze([0, 1, 4, 5, 7, 8, 10]),
   lydian: Object.freeze([0, 2, 4, 6, 7, 9, 11]),
 });
 

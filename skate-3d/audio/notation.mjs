@@ -1,5 +1,6 @@
-// Notation of the songs (audio/songs/): one string of 16 characters per bar and voice, one
-// character per sixteenth. Melodic lines: a scale degree starts a note, "-" holds it, "." rests.
+// Notation of the songs (audio/songs/): one string per bar and voice, one character per step: 16
+// sixteenths in 4/4, 12 triplet eighths in the 12/8 pieces. Melodic lines: a scale degree starts
+// a note, "-" holds it, "." rests.
 // Degrees: A … G = −7 … −1 (the octave below), 0 … 9 and a … f = 0 … 15. Drum lines: "x" hit,
 // "o" soft hit (on the hat line: open hat), "." nothing. Pure, no Web Audio, tested in Node.
 const DEGREE_CHARS = "ABCDEFG0123456789abcdef";

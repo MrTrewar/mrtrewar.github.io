@@ -3,7 +3,8 @@
 // no context and no source before the first gesture; START opens the music; pause, a hidden tab,
 // a crash and the end of the angel section leave no source running; flow stage and SPECIAL pick
 // the voices at the next bar; the headphone filter is closed on the start screen; both volume
-// sliders act on the mix and are stored; sound off stays off after a reload.
+// sliders act on the mix and are stored; sound off stays off after a reload; every new run plays
+// another piece of its world (round 2).
 // node skate-3d/tools/audio-browser.test.cjs   (server on 4173 or TEST_URL)
 const assert = require("node:assert/strict");
 const puppeteer = require(process.env.PUPPETEER_MODULE || "puppeteer-core");
@@ -15,8 +16,10 @@ const {
   probe,
   wait,
 } = require("./browser/audio-helpers.cjs");
-
-const SETTINGS_KEY = "jungle-ride:ride-v5:settings";
+const {
+  piecesRotate,
+  volumesStored,
+} = require("./browser/audio-more-checks.cjs");
 
 async function noSoundBeforeGesture(page, checks) {
   await wait(page, 1200);
@@ -44,11 +47,11 @@ async function menuFilterThenRun(page, checks) {
   );
   await page.keyboard.press("Escape");
   await page.click("#start");
-  // The menu mix gives way at the next bar line (1.5 s at 160 bpm).
-  await wait(page, 1800);
+  // The menu mix gives way at the next bar line (at most 1.6 s, the 12/8 piece at 150).
+  await wait(page, 2000);
   const ride = await audio(page);
   assert.equal(ride.scene, "ride");
-  assert.equal(ride.music.song, "jungle");
+  assert.match(ride.music.song, /^jungle/, "a piece of the jungle");
   assert.deepEqual(
     ride.music.voices,
     ["drums", "bass"],
@@ -183,7 +186,7 @@ async function angelSection(browser, errors, checks) {
   await wait(page, 600);
   const before = await probe(page);
   const shooter = await audio(page);
-  assert.equal(shooter.music.song, "angel");
+  assert.match(shooter.music.song, /^angel/, "a piece of the angel");
   assert.equal(shooter.music.voices.length, 3);
   await frames(page, 60);
   await wait(page, 200);
@@ -197,70 +200,6 @@ async function angelSection(browser, errors, checks) {
   await page.close();
   checks.push(
     "angel: silent transition, own piece in the shooter (3 voices), 0 sources on the card",
-  );
-}
-
-async function volumesStored(browser, errors, checks) {
-  const page = await open(browser, errors);
-  await page.click("#settings-open");
-  await wait(page, 300);
-  for (const [name, value] of [
-    ["music", 30],
-    ["effects", 40],
-  ])
-    await page.evaluate(
-      ({ name, value }) => {
-        const range = document.getElementById(`set-${name}`);
-        range.value = String(value);
-        range.dispatchEvent(new Event("input", { bubbles: true }));
-      },
-      { name, value },
-    );
-  // Chrome only updates a gain while sound flows through it: a long effect keeps the bus busy.
-  await page.evaluate(async () => (await import("./app/session.mjs")).audio.play("gate"));
-  await wait(page, 300);
-  const facts = await audio(page);
-  assert.equal(facts.volumes.music, 0.3);
-  assert.equal(facts.volumes.effects, 0.4);
-  assert.ok(
-    Math.abs(facts.gains.music - 0.3 * 0.45) < 0.01,
-    `music gain ${facts.gains.music}`,
-  );
-  assert.ok(
-    Math.abs(facts.gains.effects - 0.4 * 0.9) < 0.01,
-    `effects gain ${facts.gains.effects}`,
-  );
-  assert.equal(
-    await page.$eval("#set-music", (e) => e.disabled),
-    false,
-    "music slider unlocked",
-  );
-  await page.click("#set-sound");
-  await wait(page, 500);
-  const off = await audio(page);
-  assert.equal(off.enabled, false);
-  assert.equal(off.active, 0);
-  assert.equal(await page.$eval("#set-music", (e) => e.disabled), true);
-  const stored = await page.evaluate(
-    (key) => JSON.parse(localStorage.getItem(key)),
-    SETTINGS_KEY,
-  );
-  assert.deepEqual(
-    [stored.sound, stored.music, stored.effects],
-    [false, 30, 40],
-  );
-  await page.reload({ waitUntil: "networkidle0" });
-  await page.waitForSelector("#start:not([disabled])", { timeout: 30000 });
-  await page.click("#start");
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  assert.equal(
-    (await probe(page)).contexts,
-    0,
-    "sound off: no context after a reload and START",
-  );
-  await page.close();
-  checks.push(
-    "music 30 % / effects 40 % reach the mix and are stored; sound off stays off after a reload",
   );
 }
 
@@ -286,6 +225,8 @@ async function volumesStored(browser, errors, checks) {
     await crashIsSilent(page, checks);
     await page.close();
     await angelSection(browser, errors, checks);
+    // Before the volume check: that one stores "sound off" for the pages after it.
+    await piecesRotate(browser, errors, checks);
     await volumesStored(browser, errors, checks);
     assert.deepEqual(errors, []);
     for (const check of checks) process.stdout.write(`ok  ${check}\n`);

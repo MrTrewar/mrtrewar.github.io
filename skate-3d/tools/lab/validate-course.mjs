@@ -10,7 +10,7 @@
 //   - every stage ends with a gate at its boundary, on a platform
 //   - at Fire the target's near edge (free jumps, stones) and the push arrows are in view 0.8 s
 //     before the take-off edge (p10 over the last stage, like the lab)
-// node skate-3d/tools/lab/validate-course.mjs [--seeds 200] [--stages 6]
+// node skate-3d/tools/lab/validate-course.mjs [--seeds 200] [--stages 6] [--shift 1|2]
 import { PHYSICS, TEMPO } from "../../sim/constants.mjs";
 import { stageAt, stageBase } from "../../sim/physics.mjs";
 import { launchFactor } from "../../sim/surfaces.mjs";
@@ -123,14 +123,19 @@ function checkGates(route, props, stages, fail) {
   }
 }
 
-export function validateCourses({ seeds = 200, stages = 6 } = {}) {
+// worldShift (phase 7): the course of a run that starts in Neon (1) or the Dunes (2), as the start
+// world unlocked by the sponsor levels lays it; the preview figures are measured on the default
+// course only.
+export function validateCourses({ seeds = 200, stages = 6, worldShift = 0 } = {}) {
   const failures = [];
   const tally = { jumps: 0, needing: 0 };
   const metres = TEMPO.stageLength * stages;
   for (const seed of dispersedSeeds(seeds)) {
     const fail = (text) =>
       failures.length < 40 && failures.push(`Seed ${seed}: ${text}`);
-    const { surfaces, props } = courseWithProps(seed, metres + 200);
+    const { surfaces, props } = courseWithProps(seed, metres + 200, {
+      worldShift,
+    });
     const route = surfaces.filter((surface) => !surface.optional);
     const jumps = jumpsOf(route).filter(
       (jump) => farEdge(jump.support) < metres,
@@ -172,6 +177,7 @@ if (isMain) {
   const result = validateCourses({
     seeds: option("seeds", 200),
     stages: option("stages", 6),
+    worldShift: option("shift", 0),
   });
   const lines = [
     `Sprünge ${result.jumps}, Pflicht-Eingaben ${(result.share * 100).toFixed(1)} %, kleinstes Fenster ${Math.round(result.metrics.minJumpWindowMs)} ms`,

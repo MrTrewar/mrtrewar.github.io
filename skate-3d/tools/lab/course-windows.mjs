@@ -14,9 +14,10 @@ export const INPUTS = Object.freeze(["none", "push", "brake"]);
 const nearEdge = (surface) => surface.at - surface.length / 2;
 const farEdge = (surface) => surface.at + surface.length / 2;
 
-// Surfaces and props of a course up to `metres`, sorted.
-export function courseWithProps(seed, metres) {
-  const run = new Run(seed);
+// Surfaces and props of a course up to `metres`, sorted. `options` are those of the Run (a world
+// shift lays the course of a run that starts in Neon or the Dunes).
+export function courseWithProps(seed, metres, options = {}) {
+  const run = new Run(seed, () => {}, options);
   const all = new Set(run.entities);
   const props = new Set();
   for (let position = 0; position <= metres; position += 50) {

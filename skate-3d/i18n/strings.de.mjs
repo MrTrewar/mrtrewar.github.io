@@ -7,6 +7,7 @@ import { BOARDS, HELP } from "./help.de.mjs";
 import { CUES, CUES_TOUCH, HUD, KEYS, LAYOUT, TOUCH } from "./hud.de.mjs";
 import { MISSIONS, UNLOCKS } from "./missions.de.mjs";
 import { SETTINGS } from "./settings.de.mjs";
+import { SHARE } from "./share.de.mjs";
 import { TRICKS } from "./tricks.de.mjs";
 import { COUNTDOWN, TUTORIAL } from "./tutorial.de.mjs";
 
@@ -114,6 +115,7 @@ export const STRINGS = deepFreeze({
   touch: TOUCH,
   missions: MISSIONS,
   unlocks: UNLOCKS,
+  share: SHARE,
   deathTips: DEATH,
   // Kept for sim/run.mjs (run.deathReason); the card shows deathTips with the current keys.
   death: {

@@ -12,6 +12,7 @@ import { rewardText } from "./boards.mjs";
 import { t } from "./i18n.mjs";
 import { renderRecords } from "./menus.mjs";
 import { renderCardMissions } from "./missions.mjs";
+import { prepareShare } from "./share.mjs";
 
 const BOARD_SIZE = 5;
 
@@ -65,6 +66,7 @@ export function renderResult({ result, run, best }) {
   );
   renderCombo();
   renderCardMissions();
+  prepareShare(result, run);
 }
 
 // What the run brought besides points: a finished mission set with its reward, a new daily ghost.

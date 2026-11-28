@@ -23,6 +23,7 @@ import {
   updateMode,
 } from "../ui/menus.mjs";
 import { openEntry, submitEntry } from "../ui/result-card.mjs";
+import { shareResult } from "../ui/share.mjs";
 import { openSettings, wireSettings } from "../ui/settings.mjs";
 import { buildViews } from "../ui/views/index.mjs";
 import { $ } from "./dom.mjs";
@@ -86,6 +87,7 @@ function wireButtons() {
     });
   }
   $("back-menu").addEventListener("click", showIntro);
+  on("share", shareResult);
   // A tap on the result card outside its controls starts the next run (spec 3.7).
   $("end").addEventListener("click", (event) => {
     if (event.target.closest(CARD_CONTROLS)) return;

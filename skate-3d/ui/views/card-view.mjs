@@ -85,6 +85,7 @@ function actionsPart() {
       class: "secondary",
       disabled: true,
       "data-i18n": "result.share",
+      "aria-describedby": "share-status",
     }),
     el("button", {
       id: "back-menu",
@@ -128,6 +129,7 @@ function recordsPart() {
   return el(
     "div",
     { class: "card-records" },
+    el("p", { id: "share-status", class: "unlock-report", role: "status" }),
     el("p", { id: "unlock-report", class: "unlock-report", role: "status" }),
     el("button", {
       id: "open-entry",

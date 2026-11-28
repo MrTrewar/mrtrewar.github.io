@@ -25,7 +25,7 @@
 | 3b    | Engel-Modus (nach dem Sturz, Spezifikation 16)          | fertig, Gate E freigegeben 2026-11-22; Engel-Modus Runde 2 und Fix Vordergrund vom Nutzer angenommen (2026-11-28, „weiter“) | **Gate E: Engel-Modus** |
 | 4     | Oberfläche, Touch, Einstieg                             | fertig (Teil 1 und Teil 2, 2026-11-22) | keine |
 | 5     | Strecke, Bausteine, Welten                              | fertig (Teil 1 und Teil 2, 2026-11-22), vom Nutzer abgenommen 2026-11-23 („gut geworden“) | keine                        |
-| 6     | Ton                                                     | in Arbeit (seit 2026-11-28) | keine                        |
+| 6     | Ton                                                     | fertig (2026-11-28), Nutzer hört Probe | keine                        |
 | 7     | Missionen, Tagesline, Teilen, PWA, Rechtliches          | offen  | **Gate D: Veröffentlichung** |
 | 8     | Optional: Nightpark, Gamepad, Assist, Rangliste Stufe 2 | offen  | keine                        |
 | 9     | Feinschliff und Auslieferung                            | offen  | keine                        |
@@ -395,13 +395,26 @@
 
 **Ziel:** Abschnitt 9. Vorher lesen: Abschnitte 1 und 2 in `berichte/plattform-audio-leaderboard-recht.md`.
 
-- [ ] ZzFX nach `vendor/` mit Lizenz. `audio/sfx.mjs` mit allen Effekten, Lautstärken getrennt für Effekte und Musik.
-- [ ] `audio/sequencer.mjs` mit Vorausplanung, vier Stimmen, Wechsel zum Takt. Je Welt ein Stück in `audio/songs/`.
-- [ ] Kopplung an Flow-Stufe und SPECIAL, Filter für das Kopfhörer-Motiv.
-- [ ] iOS: Start in der Geste, Wiederaufnahme nach Unterbrechung, Pause bei verstecktem Tab.
-- [ ] Vibration auf Android, abschaltbar.
+- [x] ZzFX nach `vendor/` mit Lizenz. `audio/sfx.mjs` mit allen Effekten, Lautstärken getrennt für Effekte und Musik.
+- [x] `audio/sequencer.mjs` mit Vorausplanung, vier Stimmen, Wechsel zum Takt. Je Welt ein Stück in `audio/songs/`.
+- [x] Kopplung an Flow-Stufe und SPECIAL, Filter für das Kopfhörer-Motiv.
+- [x] iOS: Start in der Geste, Wiederaufnahme nach Unterbrechung, Pause bei verstecktem Tab.
+- [x] Vibration auf Android, abschaltbar.
+- [ ] Der Nutzer hört Probe (`research/…/phase-6/anleitung.md`).
 
 **Abnahme:** Kein Ton ohne vorherige Nutzergeste. Kein hängender Ton nach Pause, Tabwechsel oder Sturz. Der Sequenzer bleibt über fünf Minuten im Takt (Test gegen `currentTime`). Der Nutzer hört Probe.
+
+**Phase 6 fertig (2026-11-28), Nutzer hört Probe.** Commits e5e0707 (ZzFX), a504ed2 (Sequenzer, Stücke), 3f7526a (Tonmaschine, Effekte), aca899a (Ton im Spiel, Einstellungen, Browser-Test), 41a954c (Hörprobe-Seite, Messwerkzeuge). Anleitung mit Fragen: `research/…/phase-6/anleitung.md`.
+
+- **ZzFX 1.4.0** (MIT) aus `registry.npmjs.org/zzfx/-/zzfx-1.4.0.tgz`, sha512/sha1 gegen das Register geprüft, als `vendor/zzfx.mjs` mit zwei dokumentierten Patches (`vendor/ZZFX-HERKUNFT.txt`): nur `buildSamples`/`getNote` (das Original legt beim Laden einen AudioContext an) und `Math.random` nur bei `randomness ≠ 0` (Aufnahmen mit festem Zufall bleiben gleich).
+- **Aufbau `audio/`:** `engine.mjs` (Kontext nur in der Geste, Effekt- und Musikbus, Kopfhörer-Tiefpass, Limiter, jede Quelle verfolgt, `halt()`/`suspend()`), `sfx-skate.mjs`/`sfx-angel.mjs` (41 Effekte als benannte ZzFX-Parameter), `sfx-bank.mjs` (Rendern, Normalisieren), `sfx.mjs` (Abspielen, `gap`, eigene Tonhöhen-Streuung), `loops.mjs` (Wind, Rollen, Grind mit Tonhöhe nach Tempo, Bremsen; nur während eines Laufs), `sequencer.mjs` (Vorausplanung 0,12 s, Takt aus Ursprung + Schritt × Länge), `instruments.mjs`, `music.mjs` (25-ms-Takt plus jedes Bild), `mix.mjs` (Stimmen je Stufe, Filterwerte), `notation.mjs`, `songs/` (Daten), `game-audio.mjs` (Fassade). Spiel: `app/sound.mjs` (Szenen, erste Geste, verdeckter Tab), `app/sound-events.mjs` (Ereignisse → Effekte und Vibration, Beobachter für Push, Bremse, Trick-Einrasten, Flow-Stufe, Rail-Ende, Feuer, Warnungen, Power-Verlust, Armschlag). `skate-audio.mjs` entfällt.
+- **Stücke (original):** Dschungel 160 bpm D-Dorisch, 8 Takte, Breakbeat (Dm–G–C–Am); Neon 100 bpm a-Moll, Synthwave mit Oktav-Bass (Am–F–C–G); Dünen 110 bpm E-Phrygisch mit E–F-Halbton und 3+3+2-Hi-Hat (Em–F–Dm–F/E); Engel 144 bpm G-Lydisch (G–A–Em–D). Stimmen: Schlagzeug, Bass, Fläche, Melodie.
+- **Kopplung:** Cruise Bass + Schlagzeug, Flow + Fläche, Fire + Melodie, SPECIAL Melodie +1 Oktave; Startbild 3 Stimmen hinter 650 Hz, Lauf 16 kHz, Bail klappt auf 600 Hz zu (0,03 s) und öffnet in 0,45 s; Engel 3 Stimmen, Melodie ab 12 s. Etappentor wechselt das Stück, alles zum nächsten Taktstrich. Still: Pause, 3-2-1, Sturz (Sturz-Effekt klingt aus), Engel-Übergang (nur Aufstieg und Armschläge), Karte, verdeckter Tab.
+- **Einstellungen:** Ton standardmäßig an (Spezifikation 15); ein gespeicherter Ton-Wert zählt nur mit `soundChoice: 6`, weil Phase 4 „aus“ als Vorgabe mitgespeichert hat. Musik-Regler frei, beide Regler wirken sofort und werden gespeichert. iOS: Sitzung „ambient“ (Stummschalter gilt, Frage 6 an den Nutzer), nach `interrupted` Wiederaufnahme in der nächsten Geste.
+- **Vibration (Android):** Landung 12 ms, PERFECT, SPECIAL, Bail, Sturz, im Engel Schildbruch und Treffer; Schalter wie bisher.
+- **Pegel** (`phase-6/pegel.md`): Musik-Grundpegel 0,55 → 0,45, damit sie bei den Vorgaben etwa 3 dB unter den Effekten liegt; Spitzen ≤ −4,3 dBFS nach dem Limiter. Eigenes Feuer RMS −35 dB (leiseste Ebene), höchstens alle 0,1 s.
+- **Abnahme:** 353 Node-Tests (neu `audio-sequencer`, `audio-songs`, `audio-sfx`, zwei Einstellungs-Tests; `sim-golden` unverändert). Neuer `audio-browser.test.cjs` unter echter Autoplay-Regel mit eigener Zählung von Kontexten und Quellen: kein Kontext und keine Quelle vor der Geste, nach Pause/verdecktem Tab/Sturz/Engel-Ende 0 Quellen, Stimmen je Stufe zum Takt, Regler gespeichert, AUS bleibt nach Neuladen. side-, angel-, ui-, homepage-browser grün; UI-Audit „Alle Regeln erfüllt.“ Perf mit Ton (desk/land/phone × 1/4): Dschungel, Neon, Dünen, Shooter je CPU p95 ≤ 1,6 ms bei ×4, Draw-Calls unverändert, 0 Shader-Links. Musik bei vier Stimmen (`musik-cpu.md`): ≤ 2 ms CPU je Sekunde Musik bei ×4, p95 pro Bild 0,1 ms.
+- **Offen:** Urteil des Nutzers (Lautstärke-Verhältnis, Dauerfeuer, Stücke, Filter, Stummschalter); kein Test auf echtem iPhone/Android (Phase 9); keine WAV-Dateien (`ffmpeg` fehlt, Hörprobe-Seite spielt den echten Ton); Stücke wiederholen sich nach 4 bzw. 8 Takten.
 
 ---
 

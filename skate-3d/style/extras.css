@@ -110,3 +110,16 @@ body:not([data-state="intro"]):not([data-state="over"]) .update-notice {
     padding-top: var(--space-1);
   }
 }
+/* Wide and tall windows: on the start screen the note sits above the footer line. */
+@media (min-width: 761px) and (min-height: 601px) {
+  body[data-state="intro"] .update-notice {
+    bottom: calc(var(--edge-bottom) + 44px);
+  }
+}
+/* Portrait phones: over the result card the card ends above the note (the note is 62 px
+   high there); the card then scrolls a little, NOCHMAL stays at its top. */
+@media (max-width: 560px) {
+  body:has(#update-notice:not([hidden])) #end {
+    padding-bottom: calc(var(--edge-bottom) + 70px);
+  }
+}

@@ -8,7 +8,7 @@
 //   query does not matter); everything else, and every request of a page under tools/, goes to
 //   the network as if there were no worker.
 // - message "jr-skip-waiting": the page asks for the new version (only outside a run).
-const PRECACHE_VERSION = "61feb32945db";
+const PRECACHE_VERSION = "735bfddda15d";
 importScripts(`./sw-files.js?v=${PRECACHE_VERSION}`);
 
 const CACHE_PREFIX = "jr-";

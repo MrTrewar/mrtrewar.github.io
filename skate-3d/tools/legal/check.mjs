@@ -2,13 +2,11 @@
 // to make and exits with 1 while there is one. The unit tests stay green on a draft (it carries
 // the banner and "noindex"); this check is the one that must pass before the pages go live.
 // node skate-3d/tools/legal/check.mjs
-import { readFileSync } from "node:fs";
-
-import { PAGES, pagePath } from "./build.mjs";
+import { PAGES, renderPage } from "./build.mjs";
 import { findPlaceholders } from "./placeholders.mjs";
 
 const open = PAGES.flatMap((page) =>
-  findPlaceholders(readFileSync(pagePath(page), "utf8")).map(
+  findPlaceholders(renderPage(page)).map(
     (entry) => `${page.file}: ${entry}`,
   ),
 );

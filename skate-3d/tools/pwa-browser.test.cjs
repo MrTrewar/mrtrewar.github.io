@@ -101,7 +101,11 @@ async function offline(context, page, base) {
     await page.goto(`${base}${query}`);
     await ready(page);
   }
-  for (const legal of ["impressum.html", "datenschutz.html"]) {
+  // Drafts are not shipped (tools/legal/build.mjs), so only the pages on disk.
+  const shippedLegal = ["impressum.html", "datenschutz.html"].filter((file) =>
+    require("node:fs").existsSync(require("node:path").join(__dirname, "..", file)),
+  );
+  for (const legal of shippedLegal) {
     const answer = await page.goto(`${base}${legal}`);
     assert.equal(answer.status(), 200, legal);
   }

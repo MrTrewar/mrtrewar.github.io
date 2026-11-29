@@ -461,6 +461,12 @@ const LEVELS = [
 - **Testing:** 556 node tests (`sim-golden` unchanged, `sim/` and `angel/` untouched), side/angel/ui/audio/homepage/meta-browser and the new pwa-browser pass; audit "Alle Regeln erfüllt." in four sizes. Perf ride (desk/land/phone × 1/4): ≤ 29 draw calls, ≤ 10.7k triangles, CPU p95 ≤ 3.6 ms at ×4 (land ×4 repeated: 1.3 ms), 0 shader links. Evidence, the list of missing entries and five questions: `docs/superpowers/research/2026-11-14-skate-3d-relaunch/phase-7/teil-2/anleitung.md`.
 - **Open:** the user's entries (the pages are drafts with `noindex`, `legal/check.mjs` exits 1); leaderboard and GoatCounter; not checked in Safari, Firefox or on devices (iOS needs https); the running 4173 server serves `.webmanifest` as octet-stream until restarted; `i18n/legal*.de.mjs` are precached though not loaded at runtime.
 
+### 2026-11-29 — Jungle Ride 3D relaunch, release without Impressum and Datenschutz
+
+- **Why:** the user wants the relaunch live now, without the legal pages ("ohne impressum und datenschutz etc pushe es"); the drafts still have 14 placeholders.
+- **Change:** a page with a placeholder is not shipped: `tools/legal/build.mjs` writes only finished pages and deletes drafts (`isShipped`), `tools/legal/check.mjs` reads the rendered texts. `skate-3d/impressum.html`, `datenschutz.html` and their links (start-screen links, footer) are gone; texts stay in `i18n/legal*.de.mjs`. `legal-pages.test.mjs`: a page is on disk and linked from `index.html` exactly when it has no placeholder, so filling the entries and running `build.mjs` makes the test ask for the links again. `extras-audit.mjs` and `pwa-browser.test.cjs` only visit pages on disk. Precache 279 → 277 files.
+- **Testing:** 556 node tests, homepage/pwa/ui/meta-browser pass, audit "Alle Regeln erfüllt." in four sizes. `side-browser` fails at `rails>=2` (1 rail) — also on c297ad4 without this change: the run there is the daily line, whose course follows the UTC date; the check needs a pinned date (phase 9).
+
 ---
 
 ## Conventions

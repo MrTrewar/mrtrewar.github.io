@@ -1,9 +1,12 @@
 // Builds skate-3d/impressum.html and skate-3d/datenschutz.html from i18n/legal*.de.mjs (phase 7
 // part 2, spec 12): static pages in the game's tokens that read without JavaScript. As long as a
-// page holds a [[…]] mark it gets the draft banner and "noindex". Run after every text change;
-// tools/legal-pages.test.mjs fails while a page is stale.
+// page holds a [[…]] mark it gets the draft banner and "noindex" and is NOT written: a draft is
+// never shipped (user decision 2026-11-29: release without Impressum and Datenschutz until the
+// entries exist). Run after every text change; tools/legal-pages.test.mjs fails while a shipped
+// page is stale or a draft file is still on disk. Once a page ships, link it from index.html
+// again (intro links + footer); the test asks for it.
 // node skate-3d/tools/legal/build.mjs
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -11,6 +14,7 @@ import { LEGAL } from "../../i18n/legal.de.mjs";
 import { IMPRINT } from "../../i18n/legal-imprint.de.mjs";
 import { PRIVACY } from "../../i18n/legal-privacy.de.mjs";
 import { STORAGE_LABELS } from "../../i18n/legal-storage.de.mjs";
+import { findPlaceholders } from "./placeholders.mjs";
 
 const GAME_DIR = path.resolve(
   fileURLToPath(new URL("../../", import.meta.url)),
@@ -127,11 +131,19 @@ ${page.sections.map(section).join("\n")}
 
 export const pagePath = (page) => path.join(GAME_DIR, page.file);
 
+// A page goes out only without any placeholder left.
+export const isShipped = (page) => findPlaceholders(renderPage(page)).length === 0;
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
   for (const page of PAGES) {
+    if (!isShipped(page)) {
+      rmSync(pagePath(page), { force: true });
+      process.stdout.write(`${page.file}: Entwurf, nicht ausgeliefert\n`);
+      continue;
+    }
     writeFileSync(pagePath(page), renderPage(page));
     process.stdout.write(`${page.file}\n`);
   }

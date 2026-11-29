@@ -3,13 +3,19 @@
 // Impressum and Datenschutz (card → MENÜ → link, at most two clicks), and both pages themselves:
 // every text ≥ 12 px and ≥ 4.5:1 over the real pixels, scrolled through screen by screen, and no
 // sideways scrolling. The pages scroll by design, so controls below the fold are fine there.
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import { textIssues } from "./checks.mjs";
 import { contrastOverPixels, decodePng, parseColor } from "./pixels.mjs";
 import { installAuditProbe } from "./probe.mjs";
 
-const LEGAL_FILES = Object.freeze(["impressum.html", "datenschutz.html"]);
+// Only the pages that ship (a draft with placeholders is not written, see tools/legal/build.mjs).
+const LEGAL_FILES = Object.freeze(
+  ["impressum.html", "datenschutz.html"].filter((file) =>
+    existsSync(new URL(`../../${file}`, import.meta.url)),
+  ),
+);
 
 const withContrast = (image, texts) =>
   texts.map((text) => {
@@ -104,7 +110,7 @@ export async function auditExtras(page, size, measure, shots) {
   for (const file of LEGAL_FILES)
     if (!(await visibleLink(page, file)))
       path.push(`kein sichtbarer Link zu ${file} auf dem Startbildschirm`);
-  if (await follow(page, LEGAL_FILES[0])) {
+  if (LEGAL_FILES.length && (await follow(page, LEGAL_FILES[0]))) {
     states.push(await legalState(page, "impressum", size, shots));
     if (await follow(page, LEGAL_FILES[1]))
       states.push(await legalState(page, "datenschutz", size, shots));

@@ -2,7 +2,7 @@
 // and flagged as a draft, and the privacy text kept true to the code (storage keys, no network
 // calls, cookies or other storage in the game modules).
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
@@ -14,11 +14,11 @@ import { TOTAL_RECORDS_KEY } from "../meta/records.mjs";
 import { SETTINGS_KEY } from "../meta/settings.mjs";
 import { TUTORIAL_DONE_KEY } from "../meta/tutorial.mjs";
 import { RECORDS_KEY } from "../sim/records.mjs";
-import { PAGES, pagePath, renderPage } from "./legal/build.mjs";
+import { PAGES, isShipped, pagePath, renderPage } from "./legal/build.mjs";
 import { findPlaceholders, isDraft } from "./legal/placeholders.mjs";
 
 const GAME_DIR = path.resolve(new URL("../", import.meta.url).pathname);
-const pageHtml = (page) => readFileSync(pagePath(page), "utf8");
+const pageHtml = (page) => renderPage(page);
 // ui/layout.mjs reads matchMedia at import, so its key is read from the source.
 const LANDSCAPE_HINT_KEY = readFileSync(
   path.join(GAME_DIR, "ui/layout.mjs"),
@@ -58,13 +58,17 @@ function gameModules() {
 
 const source = (file) => readFileSync(path.join(GAME_DIR, file), "utf8");
 
-test("both pages are built from the current texts", () => {
-  for (const page of PAGES)
+test("a page is on disk only when it has no placeholder, and then built from the current texts", () => {
+  for (const page of PAGES) {
+    const onDisk = existsSync(pagePath(page));
     assert.equal(
-      pageHtml(page),
-      renderPage(page),
+      onDisk,
+      isShipped(page),
       `node skate-3d/tools/legal/build.mjs ausführen (${page.file})`,
     );
+    if (onDisk)
+      assert.equal(readFileSync(pagePath(page), "utf8"), renderPage(page), page.file);
+  }
 });
 
 test("placeholders are found as marks, raw marks and plain words", () => {
@@ -110,10 +114,10 @@ test("each page links the other one and back to the game", () => {
   }
 });
 
-test("the start screen links both pages", () => {
+test("the start screen links a legal page exactly when it is shipped", () => {
   const index = source("index.html");
   for (const page of PAGES)
-    assert.ok(index.includes(`href="${page.file}"`), page.file);
+    assert.equal(index.includes(`href="${page.file}"`), isShipped(page), page.file);
 });
 
 test("the storage list names exactly the keys the game uses", () => {

@@ -1,0 +1,298 @@
+/* Start screen (spec 10): title, mode, start, quick help, links; shared buttons. Strict grid,
+   hairlines, one accent per world. Short landscape screens split it into two columns. */
+.intro {
+  position: absolute;
+  z-index: 3;
+  left: max(var(--edge-left), 7vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(560px, calc(100vw - 2 * var(--edge-left)));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "eyebrow" "title" "copy" "modes" "info" "actions" "quick" "extras" "status";
+  align-content: start;
+}
+.intro .eyebrow {
+  grid-area: eyebrow;
+}
+.intro h1 {
+  grid-area: title;
+}
+.intro-copy {
+  grid-area: copy;
+}
+.mode-picker {
+  grid-area: modes;
+}
+.mode-info {
+  grid-area: info;
+}
+.intro-actions {
+  grid-area: actions;
+}
+.quick-help {
+  grid-area: quick;
+}
+.extras {
+  grid-area: extras;
+}
+.load-status {
+  grid-area: status;
+}
+.rider-slot {
+  display: none;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--accent);
+}
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.intro h1 {
+  margin: 0;
+  font-size: clamp(56px, 8vw, 104px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.intro h1 span {
+  color: var(--accent);
+}
+.intro-copy {
+  margin: var(--space-4) 0;
+  max-width: 440px;
+  font-size: var(--text-s);
+  line-height: 1.7;
+  color: var(--paper);
+}
+.mode-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  max-width: 420px;
+  margin-top: var(--space-4);
+}
+.mode-picker button {
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border: var(--hairline) solid var(--line);
+  background: var(--chip);
+  color: var(--paper);
+  font-size: var(--text-s);
+  font-weight: 700;
+  letter-spacing: var(--track);
+}
+.mode-picker button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.mode-picker small {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.mode-info {
+  max-width: 420px;
+  min-height: 2.8em;
+  margin: var(--space-2) 0 var(--space-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.intro-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+.best-intro {
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+}
+.best-intro strong {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--paper);
+}
+.quick-help {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 470px;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: var(--hairline) solid var(--line);
+  list-style: none;
+}
+.quick-help li {
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--paper);
+}
+.quick-help .keycap {
+  min-width: 22px;
+  height: 22px;
+  margin: 0 2px;
+  padding: 0 5px;
+  vertical-align: middle;
+  background: transparent;
+  border: var(--hairline) solid var(--paper);
+  color: var(--paper);
+}
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-2);
+}
+.text-button {
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.text-button:hover,
+.text-button.accent {
+  color: var(--accent);
+}
+.load-status {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--paper);
+}
+/* Buttons shared by start screen, dialogs and card. */
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 48px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent);
+  border: 0;
+  color: var(--on-accent);
+  font-size: var(--text-s);
+  font-weight: 800;
+  letter-spacing: var(--track);
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--outline);
+  transition: transform 0.12s;
+}
+.primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+.primary:disabled {
+  opacity: 0.7;
+}
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--hairline) solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  text-decoration: none;
+}
+.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.secondary:disabled {
+  color: var(--muted);
+  border-style: dashed;
+}
+/* Short landscape (844×390): title and quick help left, mode and start right. */
+@media (max-height: 500px) and (min-width: 561px) {
+  .intro {
+    top: calc(var(--edge-top) + 48px);
+    transform: none;
+    width: calc(100vw - var(--edge-left) - var(--edge-right) - 7vw);
+    /* The middle column stays free for the rider (render/scene.mjs reads #intro-rider-slot); the
+       course explanation is in the help (STRECKE LESEN), so the right column stays short. */
+    grid-template-columns: minmax(0, 1fr) 76px minmax(0, 290px);
+    grid-template-areas:
+      "eyebrow slot modes" "title slot actions" "quick slot extras" "quick slot ."
+      "status status status";
+    column-gap: var(--space-4);
+  }
+  .rider-slot {
+    display: block;
+    grid-area: slot;
+  }
+  .intro .mode-info {
+    display: none;
+  }
+  .intro h1 {
+    font-size: 52px;
+  }
+  .mode-picker {
+    margin-top: 0;
+  }
+  .intro-copy,
+  .load-status {
+    display: none;
+  }
+  .quick-help {
+    margin-top: var(--space-3);
+  }
+}
+/* Portrait and narrow screens: from the top, without the long copy. */
+@media (max-width: 560px) {
+  .intro {
+    top: calc(var(--edge-top) + 52px);
+    left: var(--edge-left);
+    transform: none;
+  }
+  .intro h1 {
+    font-size: clamp(48px, 15vw, 72px);
+  }
+  .intro-copy {
+    display: none;
+  }
+}
+@media (max-width: 560px) and (max-height: 640px) {
+  .intro .eyebrow,
+  .load-status {
+    display: none;
+  }
+  .intro h1 {
+    font-size: 44px;
+  }
+  .mode-info {
+    display: none;
+  }
+}
+@media (max-height: 760px) and (min-height: 501px) and (min-width: 561px) {
+  .intro {
+    top: calc(var(--edge-top) + 64px);
+    transform: none;
+  }
+  .intro-copy {
+    display: none;
+  }
+}

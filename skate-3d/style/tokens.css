@@ -1,0 +1,141 @@
+/* Tokens (spec 10): two self-hosted OFL fonts, a spacing and type scale with a 12 px floor,
+   one accent per world. Worlds override the colour tokens via body[data-level]. */
+@font-face {
+  font-family: "Sofia Sans XC";
+  src: url("../vendor/fonts/sofia-sans-extra-condensed-latin.woff2")
+    format("woff2");
+  font-weight: 1 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../vendor/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  --font-display: "Sofia Sans XC", "Arial Narrow", sans-serif;
+  --font-text: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  /* Type scale: nothing below 12 px. */
+  --text-xs: 12px;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 20px;
+  --text-xl: 30px;
+  --text-xxl: 44px;
+  --track: 0.08em;
+  /* Spacing on a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --hairline: 1px;
+  /* Safe edges (notch, home bar) with a 16 px floor. */
+  --edge-top: max(var(--space-3), env(safe-area-inset-top));
+  --edge-right: max(var(--space-4), env(safe-area-inset-right));
+  --edge-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  --edge-left: max(var(--space-4), env(safe-area-inset-left));
+  /* Jungle Ruins (spec 6.2): panel ink from the sky top, accent from the rail. */
+  --ink: #0d2522;
+  --ink-soft: #13332e;
+  --paper: #f3ecd2;
+  --muted: #c3c9b0;
+  --accent: #ffd76a;
+  --on-accent: #1a1024;
+  --line: #f3ecd240;
+  --scrim: #081b18d9;
+  --outline: #1a1024;
+}
+/* Derived colours live on body so the world colours below reach them. */
+body {
+  --chip: color-mix(in srgb, var(--ink) 86%, transparent);
+}
+body[data-level="city"] {
+  --ink: #0a0f24;
+  --ink-soft: #151a3f;
+  --paper: #e6f2f5;
+  --muted: #b4c4d6;
+  --accent: #58e8ee;
+  --line: #e6f2f540;
+  --scrim: #070b1cd9;
+}
+body[data-level="egypt"] {
+  --ink: #241640;
+  --ink-soft: #2f1f52;
+  --paper: #fff1d6;
+  --muted: #dcc7b4;
+  --accent: #2fc4b2;
+  --line: #fff1d640;
+  --scrim: #1c1033d9;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-text);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  border-radius: 0;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  margin: 0;
+}
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.noscript {
+  position: fixed;
+  inset: 30%;
+  background: var(--ink);
+  padding: var(--space-6);
+  z-index: 99;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

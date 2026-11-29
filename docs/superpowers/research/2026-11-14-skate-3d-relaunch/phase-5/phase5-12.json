@@ -1,0 +1,38 @@
+[
+ {
+  "size": "desk",
+  "taken": [
+   "desk-water.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 15.520416666666693,
+   "state": "crashing"
+  },
+  "errors": []
+ },
+ {
+  "size": "land",
+  "taken": [
+   "land-water.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 15.520416666666693,
+   "state": "crashing"
+  },
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "taken": [
+   "phone-water.png"
+  ],
+  "missing": [],
+  "facts": {
+   "distance": 15.520416666666693,
+   "state": "crashing"
+  },
+  "errors": []
+ }
+]

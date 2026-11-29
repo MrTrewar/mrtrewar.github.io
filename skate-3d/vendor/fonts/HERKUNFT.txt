@@ -1,0 +1,33 @@
+Schriften von Jungle Ride (skate-3d), selbst gehostet, Stand 2026-11-22.
+Beide stehen unter der SIL Open Font License 1.1 (Lizenztext jeweils daneben), ohne
+Reserved Font Name. Geladen über HTTPS aus dem Google-Fonts-Repository (github.com/google/fonts),
+nur mit fontTools 4.55.3 (pyftsubset) auf Latein untersetzt und nach woff2 gewandelt.
+
+1. sofia-sans-extra-condensed-latin.woff2  (Display, schmal, Tabellenziffern über tnum)
+   Name:     Sofia Sans Extra Condensed, variabel wght 1–1000
+   Version:  4.101
+   Entwurf:  Lettersoup, Botio Nikoltchev, Ani Petrova (github.com/lettersoup/Sofia-Sans)
+   Quelle:   https://raw.githubusercontent.com/google/fonts/main/ofl/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf
+             (google/fonts Commit 8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5)
+   SHA-256 Quelle: 69b42c883ad334def49b044fffa5391358f6b1a668259f18fdcdc0bfe854fc45
+   SHA-256 woff2:  cd34b183f6e3b6a0119c2d33f3f29848d18c39b0554f82d2d2239ef5de3e1232
+   Lizenz:   OFL-SofiaSansExtraCondensed.txt
+
+2. jetbrains-mono-latin.woff2  (Text, Monospace: alle Ziffern gleich breit)
+   Name:     JetBrains Mono, variabel wght 100–800
+   Version:  2.211
+   Entwurf:  JetBrains, Philipp Nurullin, Konstantin Bulenkov (github.com/JetBrains/JetBrainsMono)
+   Quelle:   https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf
+             (google/fonts Commit 6e4b84c976cadb3c49a40fd9a1c203e4f7fcf2da)
+   SHA-256 Quelle: 48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda
+   SHA-256 woff2:  3dce1037028dc62782d14f100e869c9c286a32259778d346768b6014fdde1216
+   Lizenz:   OFL-JetBrainsMono.txt
+
+Zeichensatz beider Dateien:
+U+0020-007E, U+00A0-00FF (Umlaute, ß, ×, ·), U+2013-2014, U+2018-201E (deutsche Anführungen),
+U+2022, U+2026, U+2030, U+20AC, U+2190-2193 und U+2197 (Pfeile der Tasten), U+2212, U+221E.
+Merkmale: kern, liga, tnum, lnum, case (Sofia); kern, tnum, zero, case (JetBrains).
+
+Neu bauen (in einem leeren Ordner, Quellen wie oben laden):
+pyftsubset <quelle>.ttf --unicodes="<Zeichensatz>" --layout-features='<Merkmale>' \
+  --flavor=woff2 --output-file=<ziel>.woff2

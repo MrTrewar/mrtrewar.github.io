@@ -1,0 +1,3344 @@
+[
+ {
+  "size": "desk",
+  "facts": [
+   {
+    "state": "intro",
+    "file": "vorher-desk-intro.png",
+    "time": 0,
+    "gameState": "intro",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     726,
+     342,
+     830,
+     494
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1211,
+       25,
+       1402,
+       60
+      ]
+     }
+    ]
+   },
+   {
+    "state": "start",
+    "file": "vorher-desk-start.png",
+    "time": 0.6000000000000002,
+    "gameState": "playing",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     380,
+     342,
+     484,
+     494
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       92,
+       608,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       38,
+       202,
+       355,
+       231
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       38,
+       776,
+       254,
+       845
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       543,
+       801,
+       897,
+       845
+      ]
+     }
+    ]
+   },
+   {
+    "state": "run",
+    "file": "vorher-desk-run.png",
+    "time": 5.2166666666666535,
+    "gameState": "playing",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     380,
+     346,
+     484,
+     498
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       92,
+       633,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       38,
+       202,
+       355,
+       231
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       38,
+       776,
+       254,
+       845
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       543,
+       801,
+       897,
+       845
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       1218,
+       106,
+       1397,
+       143
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       1349,
+       151,
+       1397,
+       162
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       458,
+       360,
+       498,
+       389
+      ]
+     }
+    ]
+   },
+   {
+    "state": "flight",
+    "file": "vorher-desk-flight.png",
+    "time": 7.283333333333313,
+    "gameState": "playing",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     380,
+     222,
+     484,
+     374
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       92,
+       599,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       38,
+       202,
+       355,
+       231
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       38,
+       776,
+       254,
+       845
+      ]
+     }
+    ]
+   },
+   {
+    "state": "push",
+    "file": "vorher-desk-push.png",
+    "time": 14.283333333333623,
+    "gameState": "playing",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     388,
+     342,
+     492,
+     494
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       92,
+       597,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       38,
+       202,
+       355,
+       231
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       38,
+       776,
+       254,
+       845
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       588,
+       801,
+       852,
+       845
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       1159,
+       106,
+       1397,
+       143
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       458,
+       214,
+       598,
+       237
+      ]
+     }
+    ]
+   },
+   {
+    "state": "grind",
+    "file": "vorher-desk-grind.png",
+    "time": 77.38333333333023,
+    "gameState": "playing",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": [
+     316,
+     330,
+     420,
+     482
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       92,
+       618,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       38,
+       202,
+       364,
+       231
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       38,
+       776,
+       254,
+       845
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       498,
+       801,
+       942,
+       845
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       1205,
+       106,
+       1397,
+       143
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       1349,
+       151,
+       1397,
+       162
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       394,
+       362,
+       444,
+       391
+      ]
+     }
+    ]
+   },
+   {
+    "state": "angel",
+    "file": "vorher-desk-angel.png",
+    "time": 79.38333333333011,
+    "gameState": "angel",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       117,
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "state": "card",
+    "file": "vorher-desk-card.png",
+    "time": 79.38333333333011,
+    "gameState": "over",
+    "viewport": [
+     1440,
+     900
+    ],
+    "canvas": [
+     0,
+     0,
+     1440,
+     900
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       25,
+       293,
+       60
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       1219,
+       25,
+       1402,
+       60
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       118,
+       139
+      ]
+     },
+     {
+      "selector": "#end .dialog",
+      "id": "",
+      "box": [
+       475,
+       125,
+       965,
+       775
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "size": "land",
+  "facts": [
+   {
+    "state": "intro",
+    "file": "vorher-land-intro.png",
+    "time": 0,
+    "gameState": "intro",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     420,
+     123,
+     489,
+     224
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       615,
+       18,
+       806,
+       53
+      ]
+     }
+    ]
+   },
+   {
+    "state": "start",
+    "file": "vorher-land-start.png",
+    "time": 0.6000000000000002,
+    "gameState": "playing",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     219,
+     123,
+     288,
+     224
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       62,
+       587,
+       135
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       18,
+       130,
+       335,
+       142
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       279,
+       312,
+       459,
+       368
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       281,
+       259,
+       563,
+       300
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       312,
+       64,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       312,
+       122,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       640,
+       312,
+       688,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       696,
+       312,
+       744,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       752,
+       312,
+       830,
+       368
+      ]
+     }
+    ]
+   },
+   {
+    "state": "run",
+    "file": "vorher-land-run.png",
+    "time": 5.2166666666666535,
+    "gameState": "playing",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     219,
+     125,
+     288,
+     227
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       62,
+       611,
+       135
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       18,
+       130,
+       335,
+       142
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       279,
+       312,
+       459,
+       368
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       281,
+       259,
+       563,
+       300
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       698,
+       70,
+       824,
+       96
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       776,
+       107,
+       824,
+       118
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       279,
+       128,
+       309,
+       150
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       312,
+       64,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       312,
+       122,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       640,
+       312,
+       688,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       696,
+       312,
+       744,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       752,
+       312,
+       830,
+       368
+      ]
+     }
+    ]
+   },
+   {
+    "state": "flight",
+    "file": "vorher-land-flight.png",
+    "time": 7.283333333333313,
+    "gameState": "playing",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     219,
+     43,
+     288,
+     144
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       62,
+       587,
+       135
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       18,
+       130,
+       335,
+       142
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       279,
+       312,
+       459,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       312,
+       64,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       312,
+       122,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       640,
+       312,
+       688,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       696,
+       312,
+       744,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       752,
+       312,
+       830,
+       368
+      ]
+     }
+    ]
+   },
+   {
+    "state": "push",
+    "file": "vorher-land-push.png",
+    "time": 14.283333333333623,
+    "gameState": "playing",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     224,
+     123,
+     293,
+     224
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       62,
+       587,
+       135
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       18,
+       130,
+       335,
+       142
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       279,
+       312,
+       459,
+       368
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       312,
+       259,
+       532,
+       300
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       656,
+       70,
+       824,
+       96
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       279,
+       28,
+       419,
+       51
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       312,
+       64,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       312,
+       122,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       640,
+       312,
+       688,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       696,
+       312,
+       744,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       752,
+       312,
+       830,
+       368
+      ]
+     }
+    ]
+   },
+   {
+    "state": "grind",
+    "file": "vorher-land-grind.png",
+    "time": 77.38333333333023,
+    "gameState": "playing",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     843,
+     389
+    ],
+    "rider": [
+     183,
+     115,
+     252,
+     216
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       38,
+       62,
+       587,
+       135
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       18,
+       130,
+       344,
+       142
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       279,
+       312,
+       459,
+       368
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       232,
+       246,
+       612,
+       300
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       688,
+       70,
+       824,
+       96
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       776,
+       107,
+       824,
+       118
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       243,
+       136,
+       281,
+       158
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       312,
+       64,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       312,
+       122,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       640,
+       312,
+       688,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       696,
+       312,
+       744,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       752,
+       312,
+       830,
+       368
+      ]
+     }
+    ]
+   },
+   {
+    "state": "angel",
+    "file": "vorher-land-angel.png",
+    "time": 79.38333333333011,
+    "gameState": "angel",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     844,
+     390
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       117,
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "state": "card",
+    "file": "vorher-land-card.png",
+    "time": 79.38333333333011,
+    "gameState": "over",
+    "viewport": [
+     844,
+     390
+    ],
+    "canvas": [
+     0,
+     0,
+     844,
+     390
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       38,
+       18,
+       293,
+       53
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       623,
+       18,
+       806,
+       53
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       122,
+       139
+      ]
+     },
+     {
+      "selector": "#end .dialog",
+      "id": "",
+      "box": [
+       177,
+       18,
+       667,
+       372
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "facts": [
+   {
+    "state": "intro",
+    "file": "vorher-phone-intro.png",
+    "time": 0,
+    "gameState": "intro",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     185,
+     368,
+     237,
+     444
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       246,
+       17,
+       372,
+       46
+      ]
+     }
+    ]
+   },
+   {
+    "state": "start",
+    "file": "vorher-phone-start.png",
+    "time": 0.6000000000000002,
+    "gameState": "playing",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     91,
+     368,
+     143,
+     444
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       378,
+       145
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       300,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       105,
+       654,
+       285,
+       709
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       62,
+       609,
+       328,
+       644
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       723,
+       64,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       723,
+       122,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       186,
+       723,
+       234,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       242,
+       723,
+       290,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       298,
+       723,
+       376,
+       779
+      ]
+     }
+    ]
+   },
+   {
+    "state": "run",
+    "file": "vorher-phone-run.png",
+    "time": 5.2166666666666535,
+    "gameState": "playing",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     91,
+     370,
+     143,
+     446
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       378,
+       151
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       105,
+       654,
+       285,
+       709
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       62,
+       609,
+       328,
+       644
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       251,
+       194,
+       372,
+       219
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       331,
+       228,
+       372,
+       237
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       143,
+       366,
+       183,
+       395
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       723,
+       64,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       723,
+       122,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       186,
+       723,
+       234,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       242,
+       723,
+       290,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       298,
+       723,
+       376,
+       779
+      ]
+     }
+    ]
+   },
+   {
+    "state": "flight",
+    "file": "vorher-phone-flight.png",
+    "time": 7.283333333333313,
+    "gameState": "playing",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     91,
+     308,
+     143,
+     384
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       378,
+       145
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       105,
+       654,
+       285,
+       709
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       723,
+       64,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       723,
+       122,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       186,
+       723,
+       234,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       242,
+       723,
+       290,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       298,
+       723,
+       376,
+       779
+      ]
+     }
+    ]
+   },
+   {
+    "state": "push",
+    "file": "vorher-phone-push.png",
+    "time": 14.283333333333623,
+    "gameState": "playing",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     96,
+     368,
+     148,
+     444
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       378,
+       145
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       105,
+       654,
+       285,
+       709
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       93,
+       609,
+       297,
+       644
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       211,
+       194,
+       372,
+       219
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       143,
+       290,
+       283,
+       313
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       723,
+       64,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       723,
+       122,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       186,
+       723,
+       234,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       242,
+       723,
+       290,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       298,
+       723,
+       376,
+       779
+      ]
+     }
+    ]
+   },
+   {
+    "state": "grind",
+    "file": "vorher-phone-grind.png",
+    "time": 77.38333333333023,
+    "gameState": "playing",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     390,
+     844
+    ],
+    "rider": [
+     78,
+     362,
+     130,
+     438
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       378,
+       151
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       309,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       105,
+       654,
+       285,
+       709
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       20,
+       596,
+       371,
+       644
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       242,
+       194,
+       372,
+       219
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       331,
+       228,
+       372,
+       237
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       130,
+       378,
+       180,
+       407
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       723,
+       64,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       72,
+       723,
+       122,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       186,
+       723,
+       234,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       242,
+       723,
+       290,
+       779
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       298,
+       723,
+       376,
+       779
+      ]
+     }
+    ]
+   },
+   {
+    "state": "angel",
+    "file": "vorher-phone-angel.png",
+    "time": 79.38333333333011,
+    "gameState": "angel",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     389,
+     843
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       117,
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "state": "card",
+    "file": "vorher-phone-card.png",
+    "time": 79.38333333333011,
+    "gameState": "over",
+    "viewport": [
+     390,
+     844
+    ],
+    "canvas": [
+     0,
+     0,
+     389,
+     843
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       228,
+       17,
+       372,
+       46
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       132,
+       139
+      ]
+     },
+     {
+      "selector": "#end .dialog",
+      "id": "",
+      "box": [
+       18,
+       63,
+       372,
+       781
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": []
+ },
+ {
+  "size": "small",
+  "facts": [
+   {
+    "state": "intro",
+    "file": "vorher-small-intro.png",
+    "time": 0,
+    "gameState": "intro",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     147,
+     230,
+     199,
+     306
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       176,
+       17,
+       302,
+       46
+      ]
+     }
+    ]
+   },
+   {
+    "state": "start",
+    "file": "vorher-small-start.png",
+    "time": 0.6000000000000002,
+    "gameState": "playing",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     70,
+     230,
+     122,
+     306
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       308,
+       190
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       300,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       70,
+       378,
+       250,
+       433
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       27,
+       333,
+       293,
+       368
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       447,
+       58,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       66,
+       447,
+       110,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       140,
+       447,
+       182,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       190,
+       447,
+       232,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       240,
+       447,
+       306,
+       503
+      ]
+     }
+    ]
+   },
+   {
+    "state": "run",
+    "file": "vorher-small-run.png",
+    "time": 5.2166666666666535,
+    "gameState": "playing",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     70,
+     232,
+     122,
+     308
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       308,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       70,
+       378,
+       250,
+       433
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       27,
+       333,
+       293,
+       368
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       181,
+       194,
+       302,
+       219
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       261,
+       228,
+       302,
+       237
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       122,
+       228,
+       162,
+       257
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       447,
+       58,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       66,
+       447,
+       110,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       140,
+       447,
+       182,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       190,
+       447,
+       232,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       240,
+       447,
+       306,
+       503
+      ]
+     }
+    ]
+   },
+   {
+    "state": "flight",
+    "file": "vorher-small-flight.png",
+    "time": 7.283333333333313,
+    "gameState": "playing",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     70,
+     170,
+     122,
+     246
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       308,
+       190
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       70,
+       378,
+       250,
+       433
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       447,
+       58,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       66,
+       447,
+       110,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       140,
+       447,
+       182,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       190,
+       447,
+       232,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       240,
+       447,
+       306,
+       503
+      ]
+     }
+    ]
+   },
+   {
+    "state": "push",
+    "file": "vorher-small-push.png",
+    "time": 14.283333333333623,
+    "gameState": "playing",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     75,
+     230,
+     127,
+     306
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       308,
+       190
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       304,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       70,
+       378,
+       250,
+       433
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       58,
+       333,
+       262,
+       368
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       141,
+       194,
+       302,
+       219
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       122,
+       152,
+       262,
+       175
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       447,
+       58,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       66,
+       447,
+       110,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       140,
+       447,
+       182,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       190,
+       447,
+       232,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       240,
+       447,
+       306,
+       503
+      ]
+     }
+    ]
+   },
+   {
+    "state": "grind",
+    "file": "vorher-small-grind.png",
+    "time": 77.38333333333023,
+    "gameState": "playing",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": [
+     60,
+     224,
+     112,
+     300
+    ],
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": "#hud",
+      "id": "hud",
+      "box": [
+       12,
+       75,
+       308,
+       200
+      ]
+     },
+     {
+      "selector": "#run-strip",
+      "id": "run-strip",
+      "box": [
+       23,
+       156,
+       309,
+       180
+      ]
+     },
+     {
+      "selector": "#level-progress",
+      "id": "level-progress",
+      "box": [
+       70,
+       378,
+       250,
+       433
+      ]
+     },
+     {
+      "selector": "#coach",
+      "id": "coach",
+      "box": [
+       16,
+       320,
+       304,
+       368
+      ]
+     },
+     {
+      "selector": "#trick",
+      "id": "trick",
+      "box": [
+       172,
+       194,
+       302,
+       219
+      ]
+     },
+     {
+      "selector": "#quality",
+      "id": "quality",
+      "box": [
+       261,
+       228,
+       302,
+       237
+      ]
+     },
+     {
+      "selector": ".float-points span",
+      "id": "",
+      "box": [
+       113,
+       240,
+       163,
+       269
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "left",
+      "box": [
+       14,
+       447,
+       58,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "right",
+      "box": [
+       66,
+       447,
+       110,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "grab",
+      "box": [
+       140,
+       447,
+       182,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "flip",
+      "box": [
+       190,
+       447,
+       232,
+       503
+      ]
+     },
+     {
+      "selector": ".touch-controls button",
+      "id": "jump",
+      "box": [
+       240,
+       447,
+       306,
+       503
+      ]
+     }
+    ]
+   },
+   {
+    "state": "angel",
+    "file": "vorher-small-angel.png",
+    "time": 79.38333333333011,
+    "gameState": "angel",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       117,
+       139
+      ]
+     }
+    ]
+   },
+   {
+    "state": "card",
+    "file": "vorher-small-card.png",
+    "time": 79.38333333333011,
+    "gameState": "over",
+    "viewport": [
+     320,
+     568
+    ],
+    "canvas": [
+     0,
+     0,
+     320,
+     568
+    ],
+    "rider": null,
+    "panels": [
+     {
+      "selector": ".topbar .wordmark",
+      "id": "",
+      "box": [
+       18,
+       17,
+       135,
+       46
+      ]
+     },
+     {
+      "selector": ".toolbar",
+      "id": "",
+      "box": [
+       158,
+       17,
+       302,
+       46
+      ]
+     },
+     {
+      "selector": ".angel-hud",
+      "id": "angel-hud",
+      "box": [
+       16,
+       62,
+       132,
+       139
+      ]
+     },
+     {
+      "selector": "#end .dialog",
+      "id": "",
+      "box": [
+       18,
+       18,
+       302,
+       550
+      ]
+     }
+    ]
+   }
+  ],
+  "errors": []
+ }
+]

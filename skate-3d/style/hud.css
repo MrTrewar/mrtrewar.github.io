@@ -1,0 +1,185 @@
+/* Game screen (spec 10): canvas, the display band at the top (stage line, score), the flow bar
+   at the bottom left, the handheld split line. Top bar and footer: frame.css.
+   --hud-band is the height the camera keeps free of the rider (ui/layout.mjs hudBand). */
+:root {
+  --hud-band: calc(var(--edge-top) + 56px);
+}
+#world {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: block;
+  touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrim);
+  opacity: 0.55;
+  transition: opacity 0.4s;
+}
+.playing .vignette {
+  opacity: 0;
+}
+.hud-band-probe {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: var(--hud-band);
+  visibility: hidden;
+  pointer-events: none;
+}
+/* Display band. */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+.stage-line {
+  position: absolute;
+  top: var(--edge-top);
+  left: var(--edge-left);
+  right: calc(var(--edge-right) + 6px);
+  height: 3px;
+  background: var(--line);
+}
+.stage-line i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+/* The gate at the end of the stage: two posts and a lintel. */
+.stage-gate {
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  width: 8px;
+  height: 10px;
+  border: 2px solid var(--paper);
+  border-bottom: 0;
+}
+.score-block {
+  position: absolute;
+  top: calc(var(--edge-top) + 11px);
+  left: var(--edge-left);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+}
+#score {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.score-meta {
+  display: grid;
+  white-space: nowrap;
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  letter-spacing: var(--track);
+  color: var(--muted);
+}
+#stage-label {
+  color: var(--paper);
+}
+#ghost-label {
+  color: var(--accent);
+}
+#ghost-label:empty {
+  display: none;
+}
+.level-banner {
+  margin: 0;
+  white-space: nowrap;
+  padding-left: var(--space-3);
+  border-left: var(--hairline) solid var(--line);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--accent);
+}
+/* Narrow: while the world line shows, it takes the place of score label and stage. */
+@media (max-width: 560px) {
+  .score-block:has(.level-banner:not([hidden])) .score-meta {
+    display: none;
+  }
+  .level-banner {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+/* Flow bar with marks at 34 (Flow) and 67 (Fire). */
+.flow-meter {
+  position: absolute;
+  left: var(--edge-left);
+  bottom: var(--edge-bottom);
+  width: 172px;
+  display: grid;
+  gap: 6px;
+  padding: 6px var(--space-3) 8px;
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+}
+.flow-track {
+  position: relative;
+  height: 4px;
+  background: var(--line);
+}
+.flow-track i {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.flow-meter[data-stage="2"] .flow-track i,
+.flow-meter[data-stage="special"] .flow-track i {
+  background: var(--accent);
+}
+.flow-meter[data-stage="special"] #flow-label {
+  color: var(--accent);
+}
+.flow-mark {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 10px;
+  background: var(--paper);
+}
+/* Handheld: hairline between field and button dock. */
+body[data-layout="handheld"] main::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: var(--field-h);
+  height: 1px;
+  background: var(--line);
+}
+/* Landscape touch: the arrows own the lower left, so the flow bar joins the band at the top,
+   left of the tools (the rider rides low there and must not meet it). */
+body[data-layout="touch"] .flow-meter {
+  top: calc(var(--edge-top) + 11px);
+  bottom: auto;
+  left: auto;
+  right: calc(var(--edge-right) + 212px);
+  width: min(172px, calc(100vw - 420px));
+}
+body[data-layout="handheld"] .flow-meter {
+  top: calc(var(--field-h) + var(--space-3));
+  bottom: auto;
+  width: min(172px, calc(100vw - var(--edge-left) - var(--edge-right) - 176px));
+}

@@ -1,0 +1,29 @@
+ZzFX in Jungle Ride (skate-3d), Phase 6 (Ton), Stand 2026-11-28.
+
+Datei:     vendor/zzfx.mjs (Klangerzeuger der Effekte, genutzt von audio/sfx.mjs)
+Name:      ZzFX - Zuper Zmall Zound Zynth
+Version:   1.4.0
+Autor:     Frank Force (github.com/KilledByAPixel/ZzFX)
+Lizenz:    MIT, Lizenztext unverändert in ZZFX-LICENSE.txt
+Quelle:    npm-Paket zzfx@1.4.0, geladen über HTTPS aus dem offiziellen npm-Register:
+           https://registry.npmjs.org/zzfx/-/zzfx-1.4.0.tgz
+           (package.json des Pakets: repository git+https://github.com/KilledByAPixel/ZzFX.git)
+Prüfsummen des Pakets (gegen die Angaben des npm-Registers geprüft, beide gleich):
+  sha1   9d9c64c2c57497f5cfa2bff5fb83a4cb35874ef6 (dist.shasum)
+  sha512 yV/7JnIBPThWh/ZLVZLlmadms5bHQQeoWKKA+DafX4554FHypsop1BQrDHhsf2xxXweUmwjWrnpiB42uBGyGlQ== (dist.integrity)
+SHA-256 der Originaldatei package/ZzFX.js:  43f321101a935892c112a291e2e943b4da33159b43fcd4a21f3eae710f4a27ff
+SHA-256 der Lizenz package/LICENSE:         8917d3dfd55d69fb08e7786d4ac5bf01a4f7eb89c6008713bb4e48c3016ce537
+SHA-256 von vendor/zzfx.mjs (nach Patch):   b9dcb5a240f1efbfc9a935ed20b9889d7ad0985785af40968ae7bd3733369466
+
+Änderungen gegenüber ZzFX.js (MIT erlaubt Änderungen; Kopf und Lizenz bleiben erhalten):
+  1. Nur buildSamples (Proben erzeugen) und getNote übernommen, Zeilen 101–233 des Originals.
+     Entfernt: audioContext (das Original legt beim Laden des Moduls einen AudioContext an, also vor
+     jeder Nutzergeste), play, playSamples und die Klasse ZZFXSound. Das Spiel legt seinen Kontext
+     erst in der ersten Geste an und spielt die Proben über die eigene Mischung (audio/engine.mjs).
+  2. In buildSamples wird Math.random() nur noch aufgerufen, wenn randomness nicht 0 ist:
+     (randomness ? 1 + randomness*2*Math.random() - randomness : 1). Für randomness > 0 gleich wie
+     vorher. Grund: Die Effekte werden einmal mit randomness 0 vorberechnet, die Tonhöhen-Streuung
+     kommt aus einem eigenen Zufallsstrom; so bleiben Aufnahmen mit festem Math.random gleich.
+  3. Zeilenenden CRLF -> LF.
+Prüfen: diff <(sed -n 101,233p ZzFX.js | tr -d '\r') <(sed -n '/build an array of samples/,$p' zzfx.mjs)
+zeigt genau eine geänderte Zeile (Änderung 2).

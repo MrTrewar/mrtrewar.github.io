@@ -1,0 +1,141 @@
+# Performance (2026-11-22, ./app/main.mjs)
+
+Grafik: ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version). Chrome ohne Fenster, Seed 7.
+
+### desk (1440×900), CPU-Drosselung ×1
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.811 | 8.276 | 8.483 |
+| CPU-Zeit pro Bild (ms) | 0,1 | 0,6 | 65,0 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.811 / 8.483 | 0,6 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.483 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 0,6 | 20 | nicht bewertet |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,1 | 2 | eingehalten |
+
+### desk (1440×900), CPU-Drosselung ×4
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.811 | 8.276 | 8.483 |
+| CPU-Zeit pro Bild (ms) | 0,6 | 1,3 | 8,3 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.811 / 8.483 | 1,3 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.483 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 1,3 | 20 | eingehalten |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,1 | 2 | eingehalten |
+
+### land (844×390), CPU-Drosselung ×1
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.807 | 8.274 | 8.481 |
+| CPU-Zeit pro Bild (ms) | 0,1 | 0,3 | 54,8 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.807 / 8.481 | 0,3 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.481 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 0,3 | 20 | nicht bewertet |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,0 | 2 | eingehalten |
+
+### land (844×390), CPU-Drosselung ×4
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.807 | 8.274 | 8.481 |
+| CPU-Zeit pro Bild (ms) | 0,5 | 1,0 | 7,0 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.807 / 8.481 | 1,0 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.481 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 1,0 | 20 | eingehalten |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,1 | 2 | eingehalten |
+
+### phone (390×844), CPU-Drosselung ×1
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.807 | 8.274 | 8.481 |
+| CPU-Zeit pro Bild (ms) | 0,1 | 0,5 | 65,1 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.807 / 8.481 | 0,5 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.481 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 0,5 | 20 | nicht bewertet |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,2 | 2 | eingehalten |
+
+### phone (390×844), CPU-Drosselung ×4
+2127 Bilder in zwei Läufen vom Start bis zur Endkarte, Ägypten nicht erreicht.
+
+| Größe | Median | p95 | Maximum |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild | 22 | 24 | 27 |
+| Dreiecke pro Bild | 7.807 | 8.274 | 8.481 |
+| CPU-Zeit pro Bild (ms) | 0,5 | 1,1 | 8,9 |
+
+Shader-Programme: 28 im Menü, 28 nach dem Lauf (0 während des Spiels gelinkt). Lebende WebGL-Puffer 123 → 123, Texturen 23 → 23 (zweiter Lauf: nach 10 s → Ende der Fahrt).
+
+| Welt | Bilder | Draw-Calls Median / Max | Dreiecke Median / Max | CPU p95 (ms) | Shader-Links |
+| --- | --- | --- | --- | --- | --- |
+| Dschungel | 2127 | 22 / 27 | 7.807 / 8.481 | 1,1 | 0 |
+
+| Budget (gesamter Lauf) | Wert | Grenze | Ergebnis |
+| --- | --- | --- | --- |
+| Draw-Calls pro Bild (Maximum) | 27 | 90 | eingehalten |
+| Dreiecke pro Bild (Maximum) | 8.481 | 60.000 | eingehalten |
+| Shader-Programme im Spiel gelinkt | 0 | 0 | eingehalten |
+| CPU-Zeit pro Bild p95 (ms, Drosselung ×4) | 1,1 | 20 | eingehalten |
+| JS-Speicherzuwachs (MB pro Spielminute, zweiter Lauf) | 0,1 | 2 | eingehalten |

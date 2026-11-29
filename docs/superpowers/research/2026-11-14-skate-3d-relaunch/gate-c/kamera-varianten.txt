@@ -1,0 +1,14 @@
+Vorschau bei Fire in Etappe 6, 200 Seeds, 2807 Absprünge (Sekunden vor der Absprungkante)
+
+| Kamera | Nahkante p10 | kleinste | Median | Ziel ≥ 0,8 s |
+| --- | --- | --- | --- | --- |
+| 30 Einheiten, 30 % (Stand Teil 1) | 0.50 | 0.44 | 0.65 | verfehlt |
+| 30 Einheiten, 22 % fest | 0.62 | 0.56 | 0.78 | verfehlt |
+| 30 Einheiten, 12 % fest | 0.78 | 0.72 | 0.94 | verfehlt |
+| 30 Einheiten, 30→22 % nach Tempo | 0.62 | 0.56 | 0.78 | verfehlt |
+| 31,6 Einheiten, 30→22 % nach Tempo | 0.69 | 0.63 | 0.85 | verfehlt |
+| 36 Einheiten, 30 % fest | 0.72 | 0.65 | 0.87 | verfehlt |
+| 36 Einheiten, 30→22 % nach Tempo (gewählt, Desk) | 0.87 | 0.80 | 1.03 | erreicht |
+| 39,5 Einheiten, 30→22 % nach Tempo (gewählt, 844×390) | 1.02 | 0.94 | 1.17 | erreicht |
+| 45 Einheiten, 30 % fest | 1.05 | 0.98 | 1.21 | erreicht |
+| 45 Einheiten, 30→22 % nach Tempo | 1.24 | 1.17 | 1.40 | erreicht |

@@ -1,0 +1,12 @@
+Vorschau bei Fire in Etappe 6, 200 Seeds (Sekunden vor der Absprungkante)
+
+| Kamera | Nahkante frei/Bremse p10 | kleinste | Nahkante Push-Lücke p10 | Ziel ≥ 0,8 s (frei/Bremse) |
+| --- | --- | --- | --- | --- |
+| 36 Einheiten, 30→22 % (Phase 3) | 0.78 | 0.54 | 0.14 | verfehlt |
+| 36 Einheiten, 30→22 % über 13→21 m/s | 0.78 | 0.54 | 0.14 | verfehlt |
+| 36 Einheiten, 30→15 % über 13→21 m/s (gewählt, Desk) | 0.89 | 0.62 | 0.22 | erreicht |
+| 36 Einheiten, 30→12 % über 13→21 m/s | 0.94 | 0.65 | 0.25 | erreicht |
+| 39,5 Einheiten, 30→22 % (Phase 3) | 0.90 | 0.62 | 0.23 | erreicht |
+| 39,5 Einheiten, 30→15 % (gewählt, 844×390) | 1.03 | 0.71 | 0.31 | erreicht |
+| 45 Einheiten, 30→22 % (Phase 3) | 1.09 | 0.75 | 0.36 | erreicht |
+| 45 Einheiten, 30→12 % | 1.29 | 0.89 | 0.50 | erreicht |

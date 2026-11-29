@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
+import { STRINGS } from '../i18n/strings.de.mjs';
 
 const root = new URL('../../', import.meta.url);
 const home = readFileSync(new URL('index.html', root), 'utf8');
@@ -35,5 +36,6 @@ test('3D navigation and WebGL fallback preserve the classic, training and shared
     assert.ok(game.includes(`href="../${path}"`));
     assert.ok(existsSync(new URL(path, root)), path);
   }
-  assert.match(game, /href="\.\.\/game.html" class="secondary">ZUM 2D-SPIEL/);
+  assert.match(game, /href="\.\.\/game\.html"\s+class="secondary"\s+data-i18n="error\.classic"/);
+  assert.equal(STRINGS.error.classic, 'ZUM 2D-SPIEL');
 });

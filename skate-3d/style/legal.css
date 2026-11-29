@@ -1,0 +1,122 @@
+/* Impressum and Datenschutz (phase 7 part 2): one readable column in the game's tokens, ink
+   ground, hairlines, no blur or gradients. The game locks page scrolling (tokens.css); these
+   pages scroll normally. */
+html,
+body.legal-page {
+  height: auto;
+  overflow: auto;
+}
+body.legal-page {
+  min-height: 100%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text-m);
+  line-height: 1.6;
+}
+.legal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--edge-top) var(--edge-right) var(--space-3) var(--edge-left);
+  border-bottom: var(--hairline) solid var(--line);
+}
+.legal-top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--paper);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  text-decoration: none;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.legal-top a:hover,
+.legal-top a[aria-current="page"] {
+  color: var(--accent);
+}
+.legal-top nav {
+  display: flex;
+  gap: var(--space-4);
+}
+.legal {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: var(--space-6) var(--edge-right) var(--space-7) var(--edge-left);
+}
+.legal .eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--accent);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+}
+.legal h1 {
+  font-size: var(--text-xxl);
+  text-transform: uppercase;
+}
+.legal h2 {
+  margin-top: var(--space-6);
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+}
+.legal p,
+.legal ul,
+.legal dl {
+  margin: var(--space-3) 0 0;
+}
+.legal ul {
+  padding-left: var(--space-5);
+}
+.legal-lead {
+  color: var(--paper);
+  font-size: var(--text-m);
+}
+.legal code {
+  font-family: var(--font-text);
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.legal-storage div {
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.legal-storage dt {
+  font-size: var(--text-s);
+}
+.legal-storage dd {
+  margin: var(--space-1) 0 0;
+}
+.legal-storage small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.legal .placeholder {
+  padding: 0 var(--space-1);
+  background: var(--ink-soft);
+  color: var(--accent);
+  outline: var(--hairline) dashed var(--accent);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.legal-draft {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 4px 4px 0 var(--outline);
+}
+.legal-draft strong {
+  font-size: var(--text-m);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+.legal-draft p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-s);
+}
+.legal-updated {
+  margin-top: var(--space-6);
+  color: var(--muted);
+  font-size: var(--text-s);
+}

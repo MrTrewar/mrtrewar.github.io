@@ -1,0 +1,2 @@
+Sprünge 12789, Pflicht-Eingaben 45.1 %, kleinstes Fenster 317 ms
+Strecke: alle Garantien erfüllt.

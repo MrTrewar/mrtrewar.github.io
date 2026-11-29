@@ -1,0 +1,18 @@
+## jungle
+desk: Schrift ≥ 12 px, Kontrast ≥ 6.19, Tasten ≥ null px, Abstand ≥ null px, Zustände tutorial tutorial-push tutorial-flip tutorial-done intro help boards settings pause countdown start run flight push grind angel card
+land: Schrift ≥ 12 px, Kontrast ≥ 4.80, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände tutorial tutorial-push tutorial-flip tutorial-done intro help boards settings pause countdown start run flight push grind angel card
+phone: Schrift ≥ 12 px, Kontrast ≥ 6.19, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände tutorial tutorial-push tutorial-flip tutorial-done intro help boards settings pause countdown start run flight push grind angel card
+small: Schrift ≥ 12 px, Kontrast ≥ 6.19, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände tutorial tutorial-push tutorial-flip tutorial-done intro help boards settings pause countdown start run flight push grind angel card
+Alle Regeln erfüllt.
+## neon
+desk: Schrift ≥ 12 px, Kontrast ≥ 9.36, Tasten ≥ null px, Abstand ≥ null px, Zustände help boards settings pause countdown start run flight push grind angel card
+land: Schrift ≥ 12 px, Kontrast ≥ 8.26, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+phone: Schrift ≥ 12 px, Kontrast ≥ 9.36, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+small: Schrift ≥ 12 px, Kontrast ≥ 8.03, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+Alle Regeln erfüllt.
+## dunes
+desk: Schrift ≥ 12 px, Kontrast ≥ 5.82, Tasten ≥ null px, Abstand ≥ null px, Zustände help boards settings pause countdown start run flight push grind angel card
+land: Schrift ≥ 12 px, Kontrast ≥ 5.64, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+phone: Schrift ≥ 12 px, Kontrast ≥ 6.37, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+small: Schrift ≥ 12 px, Kontrast ≥ 5.27, Tasten ≥ 64 px, Abstand ≥ 12 px, Zustände help boards settings pause countdown start run flight push grind angel card
+Alle Regeln erfüllt.

@@ -1,0 +1,170 @@
+/* Angel section (spec 16, phase 4): skip hint, title, score block top left like the skate display
+   (style/hud.css .score-block) with the running power-ups below (one row per kind: sign, name,
+   level or seconds; narrow screens: sign and value only), chain over the angel, callouts of
+   power-ups and big enemies. Solid ink chips behind text, so clouds and sky never decide the
+   contrast. */
+.angel-skip {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: max(48px, env(safe-area-inset-bottom));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.angel-skip-text {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  color: var(--paper);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  text-align: center;
+  animation: angel-pulse 1.2s steps(2) infinite;
+}
+.angel-title {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+  text-align: center;
+}
+.angel-title strong {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 7vw, 84px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 3px 0 var(--outline);
+}
+.angel-title span {
+  padding: var(--space-1) var(--space-3);
+  background: var(--chip);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--paper);
+}
+.angel-hud {
+  position: fixed;
+  top: calc(var(--edge-top) + 11px);
+  left: var(--edge-left);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  pointer-events: none;
+}
+.angel-powers {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-1) 0 0;
+  border-top: var(--hairline) solid var(--line);
+  list-style: none;
+}
+.angel-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  letter-spacing: var(--track);
+  white-space: nowrap;
+  color: var(--paper);
+}
+.angel-chip svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--tone, var(--accent));
+  stroke-width: 1.8;
+}
+.angel-chip-value {
+  margin-left: auto;
+  padding-left: var(--space-2);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.angel-chip[data-kind="rate"] { --tone: #5ce1ff; }
+.angel-chip[data-kind="spread"] { --tone: #9dff6a; }
+.angel-chip[data-kind="shield"] { --tone: #c8b6ff; }
+.angel-chip[data-kind="wing"] { --tone: #ffe9a8; }
+.angel-chip[data-kind="pierce"] { --tone: #e6f6ff; }
+.angel-chip[data-kind="homing"] { --tone: #3fe0c0; }
+.angel-chip[data-kind="slow"] { --tone: #9fc8ff; }
+.angel-chip[data-kind="double"] { --tone: #ffc23d; }
+@media (max-width: 520px) {
+  .angel-powers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-3);
+    max-width: 52vw;
+  }
+  .angel-chip-name {
+    display: none;
+  }
+  .angel-chip-value {
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+#angel-score {
+  min-width: 2ch;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+}
+#angel-label {
+  color: var(--paper);
+}
+.angel-chain {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  padding: 2px var(--space-2);
+  background: var(--chip);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  color: var(--accent);
+}
+.angel-callout {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--edge-top) + 18%);
+  z-index: 4;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-3);
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  font-weight: 800;
+  letter-spacing: var(--track);
+  white-space: nowrap;
+  color: var(--accent);
+}
+@keyframes angel-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .angel-skip-text {
+    animation: none;
+  }
+}

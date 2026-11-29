@@ -1,0 +1,35 @@
+{
+  "out": "docs/superpowers/research/2026-11-14-skate-3d-relaunch/gate-c/bilder",
+  "sizes": [
+    "desk",
+    "land",
+    "phone"
+  ],
+  "scales": {
+    "desk": 1,
+    "land": 3,
+    "phone": 3
+  },
+  "seed": 7,
+  "runSeed": "3892833116",
+  "results": [
+    {
+      "size": "desk",
+      "scale": 1,
+      "notes": [],
+      "errors": []
+    },
+    {
+      "size": "land",
+      "scale": 3,
+      "notes": [],
+      "errors": []
+    },
+    {
+      "size": "phone",
+      "scale": 3,
+      "notes": [],
+      "errors": []
+    }
+  ]
+}

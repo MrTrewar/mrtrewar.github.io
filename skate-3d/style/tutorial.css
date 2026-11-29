@@ -1,0 +1,98 @@
+/* "Erste Line" (spec 10): the lesson takes the place of score and flow bar in the band (landscape)
+   or sits in the dock under the tools (handheld); the 3-2-1 after a pause in the middle of the
+   field. Tools by state: settings on the start screen, pause (and skip) in a run. */
+body.playing #settings-open,
+body:not(.playing) #pause {
+  display: none;
+}
+body[data-tutorial] .score-block,
+body[data-tutorial] .flow-meter {
+  display: none;
+}
+.tutorial-block {
+  position: absolute;
+  top: calc(var(--edge-top) + 11px);
+  left: var(--edge-left);
+  max-width: min(
+    560px,
+    calc(100vw - var(--edge-left) - var(--edge-right) - 250px)
+  );
+  padding: var(--space-1) var(--space-3);
+  background: var(--chip);
+  border: var(--hairline) solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+.tutorial-block p {
+  margin: 0;
+}
+.tutorial-step {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+}
+.tutorial-step b {
+  font-weight: 400;
+}
+.tutorial-step strong {
+  color: var(--accent);
+}
+.tutorial-text {
+  font-size: var(--text-s);
+  line-height: 1.5;
+  color: var(--paper);
+}
+.tutorial-block[data-notice="retry"] .tutorial-text,
+.tutorial-block[data-notice="clean"] .tutorial-text {
+  color: var(--accent);
+}
+.tutorial-text .keycap {
+  min-width: 22px;
+  height: 20px;
+  margin: 0 2px;
+  padding: 0 5px;
+  vertical-align: 1px;
+}
+/* Handheld: below the tools in the dock, where the landscape hint shows in a real run. */
+body[data-layout="handheld"] .tutorial-block {
+  position: fixed;
+  top: calc(var(--field-h) + 64px);
+  right: var(--edge-right);
+  max-width: none;
+}
+/* Short handheld (320×568): the dock has no room left between tools and buttons, so the lesson
+   takes the free band at the top of the field (score and flow bar are hidden in the tutorial). */
+@media (max-height: 700px) {
+  body[data-layout="handheld"] .tutorial-block {
+    top: calc(var(--edge-top) + 11px);
+    left: var(--edge-left);
+  }
+}
+.countdown {
+  position: fixed;
+  z-index: 19;
+  top: calc(var(--field-h, 100vh) / 2);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 132px;
+  padding: var(--space-3) var(--space-5);
+  background: var(--ink);
+  border: var(--hairline) solid var(--line);
+  box-shadow: 6px 6px 0 var(--outline);
+  font-size: var(--text-xs);
+  letter-spacing: var(--track);
+  color: var(--muted);
+}
+.countdown[hidden] {
+  display: none;
+}
+.countdown strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xxl);
+  line-height: 1;
+  color: var(--accent);
+}

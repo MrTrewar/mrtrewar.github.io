@@ -1,0 +1,116 @@
+[
+ {
+  "size": "desk",
+  "taken": [
+   "desk-neon-start.png",
+   "desk-neon-flight.png",
+   "desk-neon-post.png",
+   "desk-neon-kicker.png",
+   "desk-neon-beats.png",
+   "desk-neon-push.png",
+   "desk-neon-cassette.png",
+   "desk-neon-signature.png",
+   "desk-neon-mover.png",
+   "desk-neon-grind.png",
+   "desk-neon-gate.png",
+   "desk-neon-gate-dissolve.png",
+   "desk-neon-brake.png",
+   "desk-neon-block.png",
+   "desk-neon-crash.png"
+  ],
+  "missing": [
+   "slope",
+   "crumble",
+   "crumble-shake",
+   "spring"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "city",
+    "visibleWorlds": 1,
+    "signs": 5,
+    "train": true,
+    "rain": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "land",
+  "taken": [
+   "land-neon-start.png",
+   "land-neon-flight.png",
+   "land-neon-post.png",
+   "land-neon-kicker.png",
+   "land-neon-beats.png",
+   "land-neon-push.png",
+   "land-neon-cassette.png",
+   "land-neon-signature.png",
+   "land-neon-mover.png",
+   "land-neon-grind.png",
+   "land-neon-gate.png",
+   "land-neon-gate-dissolve.png",
+   "land-neon-brake.png",
+   "land-neon-block.png",
+   "land-neon-crash.png"
+  ],
+  "missing": [
+   "slope",
+   "crumble",
+   "crumble-shake",
+   "spring"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "city",
+    "visibleWorlds": 1,
+    "signs": 5,
+    "train": true,
+    "rain": true
+   }
+  },
+  "errors": []
+ },
+ {
+  "size": "phone",
+  "taken": [
+   "phone-neon-start.png",
+   "phone-neon-flight.png",
+   "phone-neon-post.png",
+   "phone-neon-kicker.png",
+   "phone-neon-beats.png",
+   "phone-neon-push.png",
+   "phone-neon-cassette.png",
+   "phone-neon-signature.png",
+   "phone-neon-mover.png",
+   "phone-neon-grind.png",
+   "phone-neon-gate.png",
+   "phone-neon-gate-dissolve.png",
+   "phone-neon-brake.png",
+   "phone-neon-block.png",
+   "phone-neon-crash.png"
+  ],
+  "missing": [
+   "slope",
+   "crumble",
+   "crumble-shake",
+   "spring"
+  ],
+  "facts": {
+   "distance": 4714,
+   "state": "crashing",
+   "environment": {
+    "id": "city",
+    "visibleWorlds": 1,
+    "signs": 5,
+    "train": true,
+    "rain": true
+   }
+  },
+  "errors": []
+ }
+]

@@ -1,0 +1,1352 @@
+[
+  {
+    "world": "jungle",
+    "size": "desk",
+    "mode": "ohne",
+    "file": "vorher-jungle-desk-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "jungle",
+    "size": "desk",
+    "mode": "d",
+    "file": "vorher-jungle-desk-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3208,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3444,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.3639,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.3806,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4014,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.4208,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.4375,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.4514,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.4625,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.4694,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "jungle",
+    "size": "desk",
+    "mode": "a",
+    "file": "vorher-jungle-desk-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.2778,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2542,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.2347,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.2167,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.2014,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1903,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1861,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1861,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1861,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1861,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  },
+  {
+    "world": "jungle",
+    "size": "land",
+    "mode": "ohne",
+    "file": "vorher-jungle-land-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "jungle",
+    "size": "land",
+    "mode": "d",
+    "file": "vorher-jungle-land-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3365,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3744,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.4076,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.436,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4716,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.5047,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.5332,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.5569,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.5782,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.59,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "jungle",
+    "size": "land",
+    "mode": "a",
+    "file": "vorher-jungle-land-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.263,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2227,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.1872,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.1588,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.1327,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1137,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1066,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1043,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1043,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1043,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "desk",
+    "mode": "ohne",
+    "file": "vorher-neon-desk-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "desk",
+    "mode": "d",
+    "file": "vorher-neon-desk-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3208,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3444,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.3639,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.3806,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4014,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.4208,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.4375,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.4514,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.4625,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.4694,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "desk",
+    "mode": "a",
+    "file": "vorher-neon-desk-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.2778,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2542,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.2347,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.2167,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.2014,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1903,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1861,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1861,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1861,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1861,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "land",
+    "mode": "ohne",
+    "file": "vorher-neon-land-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "land",
+    "mode": "d",
+    "file": "vorher-neon-land-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3365,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3744,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.4076,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.436,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4716,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.5047,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.5332,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.5569,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.5782,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.59,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "neon",
+    "size": "land",
+    "mode": "a",
+    "file": "vorher-neon-land-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.263,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2227,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.1872,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.1588,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.1327,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1137,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1066,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1043,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1043,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1043,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "desk",
+    "mode": "ohne",
+    "file": "vorher-dunes-desk-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "desk",
+    "mode": "d",
+    "file": "vorher-dunes-desk-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3208,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3444,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.3639,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.3806,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4014,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.4208,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.4375,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.4514,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.4625,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.4694,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "desk",
+    "mode": "a",
+    "file": "vorher-dunes-desk-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.2778,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2542,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.2347,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.2167,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.2014,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1903,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1861,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1861,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1861,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1861,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "land",
+    "mode": "ohne",
+    "file": "vorher-dunes-land-ohne.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 47.21
+      },
+      {
+        "frame": 24,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 50
+      },
+      {
+        "frame": 36,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 52.79
+      },
+      {
+        "frame": 48,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 55.57
+      },
+      {
+        "frame": 60,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 58.58
+      },
+      {
+        "frame": 72,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 61.35
+      },
+      {
+        "frame": 84,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 64.11
+      },
+      {
+        "frame": 96,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 66.87
+      },
+      {
+        "frame": 108,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 69.63
+      },
+      {
+        "frame": 120,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 72.38
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "land",
+    "mode": "d",
+    "file": "vorher-dunes-land-d.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.3365,
+        "offset": 0.967,
+        "distance": 48.23
+      },
+      {
+        "frame": 24,
+        "x": 0.3744,
+        "offset": 1.993,
+        "distance": 52.29
+      },
+      {
+        "frame": 36,
+        "x": 0.4076,
+        "offset": 2.863,
+        "distance": 56.33
+      },
+      {
+        "frame": 48,
+        "x": 0.436,
+        "offset": 3.602,
+        "distance": 60.37
+      },
+      {
+        "frame": 60,
+        "x": 0.4716,
+        "offset": 4.541,
+        "distance": 65.01
+      },
+      {
+        "frame": 72,
+        "x": 0.5047,
+        "offset": 5.416,
+        "distance": 69.46
+      },
+      {
+        "frame": 84,
+        "x": 0.5332,
+        "offset": 6.161,
+        "distance": 73.9
+      },
+      {
+        "frame": 96,
+        "x": 0.5569,
+        "offset": 6.795,
+        "distance": 78.35
+      },
+      {
+        "frame": 108,
+        "x": 0.5782,
+        "offset": 7.335,
+        "distance": 82.8
+      },
+      {
+        "frame": 120,
+        "x": 0.59,
+        "offset": 7.646,
+        "distance": 87.11
+      }
+    ]
+  },
+  {
+    "world": "dunes",
+    "size": "land",
+    "mode": "a",
+    "file": "vorher-dunes-land-a.png",
+    "errors": [],
+    "track": [
+      {
+        "frame": 0,
+        "x": 0.3009,
+        "offset": 0,
+        "distance": 44.4
+      },
+      {
+        "frame": 12,
+        "x": 0.263,
+        "offset": -0.984,
+        "distance": 46.02
+      },
+      {
+        "frame": 24,
+        "x": 0.2227,
+        "offset": -2.046,
+        "distance": 47.32
+      },
+      {
+        "frame": 36,
+        "x": 0.1872,
+        "offset": -2.951,
+        "distance": 48.62
+      },
+      {
+        "frame": 48,
+        "x": 0.1588,
+        "offset": -3.72,
+        "distance": 49.92
+      },
+      {
+        "frame": 60,
+        "x": 0.1327,
+        "offset": -4.426,
+        "distance": 51.33
+      },
+      {
+        "frame": 72,
+        "x": 0.1137,
+        "offset": -4.937,
+        "distance": 52.63
+      },
+      {
+        "frame": 84,
+        "x": 0.1066,
+        "offset": -5.104,
+        "distance": 53.93
+      },
+      {
+        "frame": 96,
+        "x": 0.1043,
+        "offset": -5.144,
+        "distance": 55.23
+      },
+      {
+        "frame": 108,
+        "x": 0.1043,
+        "offset": -5.153,
+        "distance": 56.53
+      },
+      {
+        "frame": 120,
+        "x": 0.1043,
+        "offset": -5.155,
+        "distance": 57.83
+      }
+    ]
+  }
+]

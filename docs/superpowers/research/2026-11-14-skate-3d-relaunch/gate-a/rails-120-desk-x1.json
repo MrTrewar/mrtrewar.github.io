@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:4173/skate-3d/",
+  "size": "desk",
+  "scale": 1,
+  "frames": 120,
+  "framesWithRails": 120,
+  "measuredColumns": 56030,
+  "thicknessHistogram": {
+    "9": 56030
+  },
+  "modeThickness": 9,
+  "offModeShare": 0
+}

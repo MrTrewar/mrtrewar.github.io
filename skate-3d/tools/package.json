@@ -1,0 +1,17 @@
+{
+  "name": "jungle-ride-tools",
+  "private": true,
+  "description": "Entwicklungswerkzeuge für Jungle Ride (skate-3d): Tests, Screenshots, Labor, Performance. Wird nicht ausgeliefert.",
+  "scripts": {
+    "test": "node --test ./*.test.mjs",
+    "test:browser": "node ./side-browser.test.cjs",
+    "serve": "node ./serve.mjs",
+    "capture": "node ./capture/run.mjs",
+    "lab": "node ./lab/report.mjs",
+    "perf": "node ./perf/run.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.1",
+    "puppeteer-core": "25.16.0"
+  }
+}

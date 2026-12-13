@@ -1,0 +1,34 @@
+@font-face{font-family:Stage;src:url(../skate-3d/vendor/fonts/sofia-sans-extra-condensed-latin.woff2);font-weight:100 1000;font-display:swap}
+@font-face{font-family:Type;src:url(../skate-3d/vendor/fonts/jetbrains-mono-latin.woff2);font-weight:100 800;font-display:swap}
+:root{--ink:#081e26;--gold:#ffda43;--mint:#60ffda;color:#fff4d9;background:radial-gradient(ellipse at 90% 0,#164442,transparent 65%),var(--ink);min-height:100%;font:700 14px Type,monospace}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1100px;padding:clamp(18px,4vw,52px);min-height:100vh}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--mint);outline-offset:5px}
+.rush,b,h1,h2,strong{font:950 25px/.95 Stage;text-transform:uppercase}
+.rush{display:inline-flex;align-items:center;gap:12px}
+.rush:hover,footer a:hover{color:var(--mint)}
+b{background:var(--gold);color:var(--ink);padding:8px 12px;transform:skew(-6deg)}
+h1{font-size:clamp(52px,11vw,112px);transform:skew(-8deg);margin:.43em 0 .29em}
+span{color:var(--gold)}
+.game{display:block;position:relative;isolation:isolate;overflow:hidden;margin-top:16px;padding:clamp(18px,3vw,36px);border-left:5px solid var(--mint);background:#08242a}
+.game::before,.game::after{content:"";position:absolute;inset:0;z-index:-2}
+.game::before{background:url(../assets/images/backgrounds/level1_bg.jpg) center 48%/cover;transition:transform .22s}
+.game::after{background:linear-gradient(95deg,#061821 0%,#051b21ee 34%,transparent 76%);z-index:-1}
+.sprite{position:absolute;top:14%;height:72%;right:22%;aspect-ratio: .58;transform:translateX(50%) rotate(6deg)}
+.sprite img{display:block;width:100%}
+.sprite img+img{margin-top:-9%}
+.skate{border-color:var(--gold)}
+.skate::before{left:48%;mask-image:linear-gradient(90deg,transparent 41%,black 50%);background:url(../skate-3d/assets/og-image.png) 56% 49%/max(200%,620px) auto;image-rendering:pixelated}
+small{color:var(--mint);text-transform:uppercase;letter-spacing:.09em}
+.skate small{color:var(--gold)}
+h2{font-size:clamp(30px,5.2vw,60px);margin:.24em 0 .42em;transform:skew(-6deg);max-width:65%;text-wrap:balance}
+strong{letter-spacing:.035em}
+.game:hover strong{color:var(--gold)}
+footer{display:flex;gap:22px;margin-top:30px;font-size:12px}
+@media(max-width:700px){
+  .skate::before{background-position:56% 50%;mask-image:linear-gradient(90deg,transparent 22%,black 45%)}
+  .game::after{background:linear-gradient(90deg,#061821 0%,#061821bf 43%,transparent 80%)}
+  .sprite{right:20%;height:60%;top:21%}
+}
+@media(prefers-reduced-motion:no-preference){.game:hover::before{transform:scale(1.03)}}

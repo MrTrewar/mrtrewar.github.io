@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="gaming">
+  <meta name="theme-color" content="#0a222a">
+  <title>Jungle Ride / Rush</title>
+  <meta name="description" content="Fahr durch drei 3D-Skatewelten, grinde über dem Abgrund und rette deine Line mit einem Luft-Boost.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="rush.css">
+  <script type="importmap">{"imports":{"three":"../skate-3d/vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="game" aria-label="Jungle Ride Rush, 3D-Skateparcours"></canvas>
+<div class="shade"></div>
+<header>
+  <a id="back" href="../skate-3d/"><b>J/</b> Jungle Ride</a>
+  <div class="tools">
+    <button id="sound" aria-label="Ton einschalten" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="off" d="m16 9 6 6m0-6-6 6"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+    </button>
+    <button id="help" aria-label="Steuerung öffnen">?</button>
+    <button id="pause" aria-label="Pause" hidden>Ⅱ</button>
+  </div>
+</header>
+<main>
+  <section id="menu" data-enter>
+    <div class="launch">
+      <div class="flag"><i></i> 3D Skate Tour</div>
+      <h1><span>Jungle Ride</span><strong>RUSH</strong></h1>
+      <p>Drei Welten. Drei Leben.<br>Wie weit bringst du deine Combo?</p>
+      <button class="primary" id="play" disabled><span id="playtext">Lädt …</span><em>»</em></button>
+      <div class="record">Rekord <b id="record">000000</b></div>
+    </div>
+    <nav aria-label="Startwelt">
+      <button id="prev" aria-label="Vorherige Welt">‹</button>
+      <div id="location"><small id="worldnum"></small><strong id="world"></strong></div>
+      <button id="next" aria-label="Nächste Welt">›</button>
+    </nav>
+    <div class="hint"><kbd>A</kbd><kbd>D</kbd> Tempo <kbd>Space</kbd> Trick <kbd>Shift</kbd> Luft-Boost</div>
+  </section>
+  <section id="hud" hidden>
+    <div class="track"><div id="fill"></div></div>
+    <div class="points"><small id="stage"></small><strong id="score"></strong><span id="lives"></span></div>
+    <div class="status"><span id="speed"></span><b id="dash"></b><span id="meter"></span></div>
+    <div id="combo" hidden><strong id="multi"></strong><i id="chain"></i></div>
+    <div id="callout" role="status"></div>
+    <div id="coach"></div>
+  </section>
+  <div id="pad" hidden>
+    <div><button data-key="left" aria-label="Bremsen">‹</button><button data-key="right" aria-label="Pushen">›</button></div>
+    <div><button data-key="dash">Boost</button><button data-key="jump">Trick</button></div>
+  </div>
+  <section id="overlay" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="title">
+      <small id="kicker"></small><h2 id="title"></h2>
+      <div id="info"></div>
+      <form id="entry" hidden><input aria-label="Name" placeholder="Dein Name" maxlength="14" required><button>Eintragen</button></form>
+      <ol id="ranks" hidden></ol>
+      <button class="primary" id="continue"></button>
+      <button id="home">Zum Startmenü</button>
+    </div>
+  </section>
+  <noscript>Bitte JavaScript aktivieren.</noscript>
+</main>
+<script type="module" src="main.mjs"></script>
+</body>
+</html>

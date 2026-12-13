@@ -30,7 +30,7 @@ const routes = [[
   [.55, 23, .6, "fork"], [.66, 18, 1.2], [.37, 11, .3, null, "short"],
   [.67, 18, -.4, "rail"], [.68, 20, .3], [1.14, 23, 0, null, "boost"],
 ]];
-export function course(stage) {
+export function course(stage,lap=0) {
   const route=routes[stage];
   const parts = [{a:-9, b:24, y:0, rail:false, id:0}];
   let last = 24;
@@ -38,9 +38,15 @@ export function course(stage) {
     const [ratio, length, y, type, cue] = route[i];
     if(type==="fork")parts.at(-1).cue="sky";
     else if(cue)parts.at(-1).cue=cue;
-    const speed = pace(stage, last);
-    const a = last + speed * (ratio + .045 * stage);
-    const b = a + length - (type === "fork" || i === route.length-1 ? 0 : stage * 1.15);
+    const speed = pace(stage,last,lap);
+    // Keep the opening circuit intact. Bounded changes keep cue timing predictable.
+    const phase=lap*2.4+i*4.1+stage;
+    const variation=lap ? Math.sin(phase)*.032 : 0;
+    const gap=ratio+.045*stage+variation;
+    const a=last+speed*(lap && !cue ? Math.min(.785,gap) : gap);
+    const fixed=type==="fork" || i===route.length-1;
+    const extra=lap ? Math.cos(phase*1.7)*1.4 : 0;
+    const b=a+length+(fixed ? 0 : extra-stage*1.15);
     const rail = type === "rail";
     parts.push({a,b,y,rail,id:parts.length});
     if (type === "fork") parts.push({a:a+5.2,b:b-2.2,y:Math.max(y,parts.at(-2).y)+3.97,rail:true,high:true,id:parts.length});
@@ -54,7 +60,7 @@ export function course(stage) {
   }
   return {parts,gems,finish:last-7};
 }
-export const pace = (stage,x) => 10.7 + stage*2.1 + Math.min(4,Math.max(0,x)*.011);
+export const pace = (stage,x,lap=0) => 10.7 + stage*2.1 + Math.min(3.5,lap*.7) + Math.min(4,Math.max(0,x)*.011);
 const gravity = 28;
 export class Ride {
   constructor(stage=0, send=()=>{}, random=Math.random) {
@@ -68,13 +74,14 @@ export class Ride {
     this.load(stage);
   }
   load(stage) {
-    Object.assign(this, course(stage), {stage,checkpoint:0,furthest:0});
+    this.lap=Math.floor(this.cleared/worlds.length);
+    Object.assign(this, course(stage,this.lap), {stage,checkpoint:0,furthest:0});
     this.restore();
   }
   restore() {
     const floor=this.parts[this.checkpoint];
     this.x=floor.id ? floor.a+.6 : 0;
-    this.speed=pace(this.stage,this.x);
+    this.speed=pace(this.stage,this.x,this.lap);
     this.y=this.takeoffY=floor.y;
     this.vy=this.flight=this.buffer=this.coyote=this.dash=this.landed=0;
     this.steer=0;
@@ -161,7 +168,7 @@ export class Ride {
     if (this.buffer>0 && (this.support || this.coyote>0)) this.jump();
     this.buffer=Math.max(0,this.buffer-dt);
     this.dash=Math.max(0,this.dash-dt);
-    const aim=pace(this.stage,this.x)*(1+this.steer*.32)+(this.dash?6:0);
+    const aim=pace(this.stage,this.x,this.lap)*(1+this.steer*.32)+(this.dash?6:0);
     this.speed+=(aim-this.speed)*Math.min(1,dt*14);
     this.x+=dt*this.speed;
     if (this.support && this.x>this.support.b+.04) {
@@ -197,14 +204,15 @@ export class Ride {
     } else if (this.x>=this.finish && this.support?.id===this.parts.length-1) {
       this.cleared++;
       this.score+=1000;
-      this.state=this.cleared===worlds.length?"win":"gate";
+      const steer=this.steer;
+      this.load((this.stage+1)%worlds.length);
+      this.steer=steer;
       this.send("gate");
     }
   }
   continue() {
-    if(this.state==="crash") this.restore();
-    else if(this.state==="gate") this.load((this.stage+1)%worlds.length);
-    else return;
+    if(this.state!=="crash")return;
+    this.restore();
     this.state="go";
   }
 }

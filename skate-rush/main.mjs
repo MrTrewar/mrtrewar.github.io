@@ -50,7 +50,7 @@ function setMode(next){
   $("hud").hidden=!playing && mode!=="fall";
   $("pause").hidden=!playing;
   $("pad").hidden=!playing || !(touch || innerWidth<=760);
-  $("overlay").hidden=playing||menu||mode==="fall"||mode==="cross";
+  $("overlay").hidden=playing||menu||mode==="fall";
   $("sound").hidden=!$("overlay").hidden;
   $("callout").textContent="";
   toast=0;
@@ -86,8 +86,8 @@ function pause(){
   panel("pause","Pause / "+worlds[run.stage],"Kurze Pause","Leertaste: Trick · A/D: Tempo\nShift oder X: Luft-Boost\n\n"+run.score+" Punkte · "+run.lives+" Leben","Weiterfahren",()=>setMode("run"));
 }
 function help(){
-  panel("help","3D Skate Tour","Steuerung",
-    "Drei Tore, drei Leben. Jede neue Insel ist ein Checkpoint.\n\nA / D oder Pfeile: bremsen und pushen.\nLeertaste: springen und einen Trick machen.\nShift / X: einmal pro Flug boosten.\nP oder Escape: Pause.\n\nTürkis: am höchsten Punkt boosten. Orange: früh abspringen. Der Ring zeigt die Landung bei aktuellem Tempo.\n\nObere Rails geben Extrapunkte. Verkette Landungen für bis zu 8× Combo.","Zurück",()=>select(stage));
+  panel("help","Endlosmodus","Steuerung",
+    "Drei Leben, kein Ziel. Jedes Tor bringt 1000 Punkte und führt direkt in die nächste Welt. Jede neue Insel ist ein Checkpoint.\n\nA / D oder Pfeile: bremsen und pushen.\nLeertaste: springen und einen Trick machen.\nShift / X: einmal pro Flug boosten.\nP oder Escape: Pause.\n\nTürkis: am höchsten Punkt boosten. Orange: früh abspringen. Der Ring zeigt die Landung bei aktuellem Tempo.\n\nObere Rails geben Extrapunkte. Verkette Landungen für bis zu 8× Combo.","Zurück",()=>select(stage));
 }
 function leaderboard(){
   $("ranks").replaceChildren();
@@ -99,10 +99,9 @@ function leaderboard(){
   $("ranks").hidden=!list.length;
 }
 function result(){
-  const won=run.state==="win";
   const score=run.score;
-  panel("result",won?"Tour geschafft":"Game over",number(score)+" PTS",
-    run.cleared+" / 3 Welten · "+run.grinds+" Grinds\n"+run.collected+" Kristalle · Beste Combo ×"+run.best+
+  panel("result","Game over",number(score)+" PTS",
+    run.cleared+(run.cleared===1?" Tor · ":" Tore · ")+run.grinds+" Grinds\n"+run.collected+" Kristalle · Beste Combo ×"+run.best+
     "\n\nTop 5 auf diesem Gerät","Noch ein Run",start);
   leaderboard();
   if(score>0 && (list.length<5||score>list[4].score)){
@@ -134,7 +133,8 @@ function events(type,detail){
     case "land":note(detail?460:146,.19,0,"triangle",68);break;
     case "gem":note([523,659,784][(run.collected-1)%3],.14);break;
     case "gate":
-      setMode("cross");[392,523,659,784].forEach((f,i)=>note(f,.4,i*.11));break;
+      shout(worlds[run.stage]+" +1000",1.05);
+      [392,523,659,784].forEach((f,i)=>note(f,.4,i*.11));break;
     case "crash":
       setMode("fall");note(175,.48,0,"sawtooth",24);note(80,.35,.14,"square",20);
   }
@@ -143,12 +143,6 @@ function transition(){
   if(mode==="fall"&&age>1.15){
     if(run.state==="over")result();
     else panel("retry",run.lives+" Leben übrig","Abgestürzt", "Zurück zum letzten Checkpoint.\nDer Luft-Boost rettet kurze Sprünge.","Weiterfahren",()=>{run.continue();setMode("run")});
-  }else if(mode==="cross"&&age>.64){
-    if(run.state==="win")result();
-    else {
-      const next=worlds[(run.stage+1)%3];
-      panel("gate",worlds[run.stage]+" geschafft","Tor +1000",number(run.score)+" Punkte · "+run.lives+" Leben\nNächste Welt: "+next,"Weiter nach "+next,()=>{run.continue();setMode("run")});
-    }
   }
 }
 $("play").onclick=start;
@@ -193,7 +187,7 @@ window.addEventListener("blur",pause);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
 window.addEventListener("resize",()=>{
   $("pad").hidden=mode!=="run"||!(touch||innerWidth<=760);
-  if(view && !["menu","run","fall","cross"].includes(mode)){
+  if(view && !["menu","run","fall"].includes(mode)){
     requestAnimationFrame(()=>view.draw(run,0,time,mode==="help"?"menu":mode,age));
   }
 });
@@ -201,7 +195,7 @@ function write(id,value){if($(id).textContent!==value)$(id).textContent=value}
 function display(dt){
   const distance=Math.max(0,Math.ceil(run.finish-run.x));
   $("fill").style.transform="scaleX("+clamp(run.x/run.finish,0,1)+")";
-  write("stage","0"+(run.cleared+1)+" / "+worlds[run.stage]);
+  write("stage",String(run.cleared+1).padStart(2,"0")+" / "+worlds[run.stage]);
   write("score",number(run.score));
   write("lives","♥".repeat(run.lives));
   write("speed",Math.round(run.speed*3.6)+" km/h");
@@ -213,7 +207,7 @@ function display(dt){
   toast-=dt;if(toast<=0)write("callout","");
   const lip=run.support?run.support.b-run.x:Infinity;
   let hint="";
-  if(run.x<18) hint=touch?"Trick zum Springen · Boost in der Luft":"Leertaste zum Springen · Shift für Boost";
+  if(!run.cleared && run.x<18) hint=touch?"Trick zum Springen · Boost in der Luft":"Leertaste zum Springen · Shift für Boost";
   if(lip<run.speed*.27 && distance>1)hint=touch?"TRICK":"SPRINGEN";
   if(run.support?.cue==="sky")hint="Bonusrail · mit Boost nach oben";
   if(run.support?.cue==="boost")hint="Weitsprung · im Flug boosten";
@@ -223,6 +217,7 @@ function display(dt){
     if(run.cue==="boost" && run.charge && run.flight<.48)hint="Am höchsten Punkt boosten";
     else if(run.charge && (run.cue==="boost" || (run.vy<0 && !run.landing())))hint=touch?"BOOST":"SHIFT · BOOST";
   }
+  if(distance<=25 && distance>0)hint="Nächstes Tor: "+worlds[(run.stage+1)%worlds.length];
   if(mode==="fall")hint=run.lives?"Checkpoint":"Game over";
   write("coach",hint);
 }
@@ -236,9 +231,9 @@ function loop(now){
     while(dtStock>=DT&&mode==="run"){dtStock-=DT;run.tick()}
   }
   transition();
-  if(["menu","run","fall","cross"].includes(mode)){
+  if(["menu","run","fall"].includes(mode)){
     time+=dt;
-    if(!["menu","cross"].includes(mode))display(dt);
+    if(mode!=="menu")display(dt);
     view.draw(run,dt,time,mode,age);
   }
   requestAnimationFrame(loop);

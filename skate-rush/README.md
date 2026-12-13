@@ -1,6 +1,6 @@
 # Jungle Ride: Rush
 
-Separate 3D-Skatetour mit drei Strecken. Verwendet das Skatermodell, die
+Endloser 3D-Skater mit drei Welten. Verwendet das Skatermodell, die
 Schriften, Three.js und die Trick-Animationen aus dem Nachbarordner
 `skate-3d/`. Beide Ordner im selben Webroot lassen.
 
@@ -11,8 +11,11 @@ PORT=4187 node skate-3d/tools/serve.mjs
 ```
 
 [Spiel öffnen](http://127.0.0.1:4187/skate-rush/) (WebGL 2).
-Die Pfeile im Startmenü wechseln die Startwelt. Jede Tour führt einmal
-durch alle drei Welten. Nach drei Stürzen endet der Run.
+Die Pfeile im Startmenü wechseln die Startwelt. Jedes Tor gibt 1000 Punkte
+und startet direkt den nächsten Abschnitt. Nach drei Abschnitten beginnt
+die nächste Runde mit anderen Abständen und Plattformlängen. Das Grundtempo
+steigt pro Runde um 0,7 m/s bis zu einem Zuschlag von 3,5 m/s. Punkte und
+Restleben bleiben erhalten. Erst nach drei Stürzen endet der Run.
 
 - A/D oder Pfeiltasten: Tempo drosseln oder pushen, auch in der Luft.
 - Leertaste oder Pfeil hoch: Sprung mit zufälligem Trick.

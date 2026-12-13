@@ -214,12 +214,15 @@ export async function setup() {
     if(kind==="gem")burst(r.x,r.y+1,6,3,aqua);
     if(kind==="dash")burst(r.x,r.y+1,38,7,aqua);
     if(kind==="jump")burst(r.x,r.y,9,3,gold);
-    if(kind==="gate")burst(r.x,r.y+3,70,8,aqua,true);
   }
   function draw(r,dt,t,mode,age) {
     const menu=mode==="menu", theme=r.stage;
     const identity=menu?"menu"+theme:r.parts;
-    if(previous!==identity){rebuild(r,menu);previous=identity}
+    if(previous!==identity){
+      rebuild(r,menu);
+      if(!menu && r.cleared)burst(r.x,r.y+3,70,8,aqua,true);
+      previous=identity;
+    }
     const portrait=camera.aspect<.94;
     sky(theme,menu?0:r.x,reduced?0:t,menu);
     const down=r.state==="crash"||r.state==="over";
@@ -277,13 +280,13 @@ export async function setup() {
     const aspect=camera.aspect;
     const baseWidth=Math.max(portrait?21+theme*2.5:26,aspect*16.4);
     const obstacle=support?.cue==="boost" || r.cue==="boost";
-    const preview=obstacle?(pace(theme,r.x)*1.25+6)/(.68*baseWidth):1;
+    const preview=obstacle?(pace(theme,r.x,r.lap)*1.25+6)/(.68*baseWidth):1;
     const amount=reduced?1:Math.max(preview,1+(r.speed-11)*.012);
     zoom+=((menu?1:amount)-zoom)*Math.min(1,dt*5);
     const width=menu?Math.max(11,aspect*11.6):baseWidth*zoom;
     const height=width/aspect, distance=height/(2*Math.tan(Math.PI/10));
     const drift=menu&&!reduced?Math.sin(t*.57)*.025:0;
-    const focusX=menu?(portrait?-.04:-.193)*width:r.x+width*.217-(r.speed-pace(theme,r.x))*(portrait?.095:.2);
+    const focusX=menu?(portrait?-.04:-.193)*width:r.x+width*.217-(r.speed-pace(theme,r.x,r.lap))*(portrait?.095:.2);
     const follow=Math.max(0,r.takeoffY-1)*.67+Math.max(0,r.y)*.29;
     lift+=((menu?0:follow)-lift)*Math.min(1,dt*9);
     const focusY=menu?(portrait?height*.075:1.36):1.67+lift+(portrait?height*.024:0);

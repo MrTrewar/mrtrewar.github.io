@@ -14,7 +14,8 @@ function until(run, condition, input=()=>{}) {
 // Drive by observing the course, using only the same actions as the player.
 function drive(run,{sky=false,boost=true,late=false,delay=.53}={}){
   const upper=new Set();
-  until(run,()=>run.state!=="go",()=>{
+  const cleared=run.cleared;
+  until(run,()=>run.state!=="go" || run.cleared!==cleared,()=>{
     const p=run.support;
     if(p?.high)upper.add(p.id);
     const lead=p?.cue==="short"?(late?.01:.4):.16;
@@ -25,17 +26,19 @@ function drive(run,{sky=false,boost=true,late=false,delay=.53}={}){
 }
 
 for(const start of [0,1,2])for(const sky of [false,true]){
-  test("Tour from stage "+start+" with upper rails "+sky,()=>{
+  test("Endless run from stage "+start+" with upper rails "+sky,()=>{
     const run=new Ride(start,()=>{},()=>.6);
-    for(let n=1;n<=3;n++){
+    for(let n=1;n<=60;n++){
       assert.equal(drive(run,{sky,delay:[.48,.53,.6][start]}),sky?2:0);
       assert.equal(run.cleared,n);
-      assert.equal(run.state,n===3?"win":"gate");
+      assert.equal(run.state,"go");
+      assert.equal(run.stage,(start+n)%3);
+      assert.equal(run.lap,Math.floor(n/3));
+      assert.equal(run.checkpoint,0);
+      assert.equal(run.gems.length,42);
       assert.equal(run.lives,3);
-      run.continue();
     }
     assert.equal(run.best,8);
-    assert.equal(run.state,"win");
     assert.ok(run.score>3000);
   });
 }
@@ -47,7 +50,8 @@ test("Jumping off every edge overshoots the first short rail",()=>{
   assert.equal(run.parts[run.checkpoint].cue,"short");
   run.continue();
   drive(run);
-  assert.equal(run.state,"gate");
+  assert.equal(run.state,"go");
+  assert.equal(run.cleared,1);
 });
 
 test("City gap needs extra range at cruising speed",()=>{
@@ -107,4 +111,25 @@ test("Edge grace and pre-landing jump buffer",()=>{
   until(run,()=>run.checkpoint===1);
   run.tick();
   assert.ok(!run.support && run.vy>0);
+});
+
+test("Crossing the third gate preserves scores and lost lives, not old checkpoints",()=>{
+  const run=new Ride();
+  const first=run.parts[1].a;
+  until(run,()=>run.state==="crash");
+  run.continue();
+  drive(run);
+  drive(run);
+  const {score,collected}=run;
+  drive(run);
+  assert.equal(run.stage,0);
+  assert.equal(run.lives,2);
+  assert.ok(run.score>=score+1000 && run.collected>collected);
+  assert.notEqual(run.parts[1].a,first);
+  assert.ok(run.gems.every(g=>!g.taken));
+  until(run,()=>run.state==="crash");
+  run.continue();
+  assert.equal(run.x,0);
+  until(run,()=>run.state==="over");
+  assert.equal(run.cleared,3);
 });

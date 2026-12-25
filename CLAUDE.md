@@ -490,6 +490,14 @@ const LEVELS = [
 - **Testing:** `homepage.test.mjs` rewritten (links to every project, shipped files = loaded files, every target within 0.1 arcsec of its picture's centre), `homepage-browser.test.cjs` now goes star map → menu → Rush → archive in four sizes (new env `CHROME_ARGS`, e.g. for SwiftShader), `pwa-browser.test.cjs` no longer expects a redirect at `/`. 571 node tests and homepage-browser pass. pwa-browser reaches its last check; there it reports the Supabase CDN, which the test machine could not load.
 - **Open:** not tested on a real phone; GPU load only checked with software rendering.
 
+### 2026-12-25 — Blickpunkt Erde: Small Magellanic Cloud added
+
+- **Why:** the user wants the cloud on the map. It was left out at launch because the photo in the Stellarium collection (A. van Donkelaar) states no licence. The map now uses ESO's infrared picture eso1714a (ESO/VISTA VMC, CC BY 4.0) instead.
+- **Values:** pictures 179 → 180 (`img/x_smc.webp`, 2040×1808, 10.4″/px, 383 kB, loads only when the cloud is in view). Black level at the 25th percentile; brightness fades out in an oval (from 50 % to 98.5 % of the half axes) plus a disc around 47 Tucanae and NGC 362, so no picture frame shows.
+- **Code:** `data.js` (`D.L.x_smc`, `D.X`); `sky.json` `names` has the cloud with a sixth value (name 2.3° above the centre, centred), `js/scene.js` `labelPass` reads it; without it the name of the constellation Hydrus beside the cloud read like the cloud's name. Credit in the info dialog, position in `blickpunkt-erde/README.md`.
+- **Testing:** position fitted to 321 of 343 catalogue stars (rms 4.1″, held-out half median 3.1″); on the rendered page 166 of 180 stars sit on the photo's stars without a measurable shift. 571 node tests and homepage-browser pass; screenshots at 1280×800 and 390×844 in four zoom steps.
+- **Open:** not tested on a real phone.
+
 ---
 
 ## Conventions

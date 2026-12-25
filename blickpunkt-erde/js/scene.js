@@ -392,23 +392,26 @@ function labelPass(bx) {
       const b = 0.75 * sst(420, 800, K) * (1 - sst(9e3, 2e4, K));
       if (b > 0.02)
         for (const s of sky.names) {
-          const p = proj(s.d);
+          const p = proj(s.d),
+            c = s[5],
+            x = p[0] + (c ? 0 : 9),
+            y = p[1] + (c ? -c * RAD * K - 8 : 4);
           if (
             p[2] < 0 ||
             p[0] < 0 ||
             p[0] > W ||
-            p[1] < 60 ||
+            Math.min(p[1], y) < 60 ||
             p[1] > H ||
-            hit(p[0] + 30, p[1], 30)
+            (c ? hit(x, y, s[3].length * 3.6) : hit(p[0] + 30, p[1], 30))
           )
             continue;
           txt(
             s[3],
-            p[0] + 9,
-            p[1] + 4,
+            x,
+            y,
             `rgba(236,241,252,${b})`,
             "400 13px " + F1,
-            "left",
+            c ? "center" : "left",
           );
         }
     }

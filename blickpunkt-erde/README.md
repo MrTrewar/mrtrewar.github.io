@@ -28,7 +28,7 @@ Dann [die Startseite öffnen](http://127.0.0.1:4173/) (WebGL 2).
 | `js/main.js` | Bildschleife und Start |
 | `img/` | Bildebenen; `_a` Übersicht, `_b` bis `_d` feinere Stufen |
 | `stars1.json`, `stars2.json` | Sterne bis V 7,5 und bis V 8,7: je 8 Byte, Richtung (int16 × 3), Helligkeit, Farbe |
-| `sky.json` | Sternbilder, Sternnamen, genaue Sterne um die Ziele |
+| `sky.json` | Sternbilder, Sternnamen, genaue Sterne um die Ziele. Ein sechster Wert in `names` setzt den Namen so viele Grad über die Mitte (Kleine Magellansche Wolke) |
 | `astronaut.json` | Netz, Gelenke und zwei Posen der Figur |
 
 ## Ein Ziel ergänzen
@@ -54,6 +54,9 @@ Die sechs großen Roman-Bilder sind an Sternen aus Gaia DR3 nachgemessen. Mittle
 | Fornax A | 2 und zwei Galaxienkerne | etwa 0,3″ |
 
 Geschätzt ist nur die Bildgröße bei Beta Carinae (Blickfeld des Koronagrafen, etwa 4″).
+
+Das Umgebungsfoto der Kleinen Magellanschen Wolke (`x_smc`, ESO/VISTA VMC, eso1714a) ist an 321 Sternen aus Gaia DR3 und
+Hipparcos ausgerichtet: Abweichung 4,1″ bei 10,4″ je Pixel.
 
 ## Quellen und Lizenzen
 

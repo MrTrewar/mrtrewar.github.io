@@ -170,6 +170,7 @@ const D = {
     w_m31_galex_b: [10.6847, 41.2688, 2027.64, -4894.701, 1721.932, 9754.405, -5450.991, 962.256, 2800, 1565, 3.5376, 1],
     w_m31_opt: [10.70688, 41.1598, 4620.972, 5250.491, -9816.682, -574.896, 574.69, -9815.914, 988, 988, 9.9529, 0],
     x_lmc: [80.0, -68.9, 14745.6, 14745.6, -29491.2, 0.0, 0.0, -29491.2, 2048, 2048, 14.4, 0],
+    x_smc: [13.76317, -72.96405, 10425.56, 9603.51, -21212.09, -407.29, 360.97, -18799.73, 2040, 1808, 10.4, 0],
     x_loop: [84.5, -1.5, 30250.0, 30250.0, -60500.0, 0.0, 0.0, -60500.0, 1100, 1100, 55, 0],
     x_m42: [83.93, -5.72, 6000.0, 6000.0, -12000.0, 0.0, 0.0, -12000.0, 1000, 1000, 12, 0],
     x_ic434: [85.2, -2.4, 4750.0, 4750.0, -9500.0, 0.0, 0.0, -9500.0, 1000, 1000, 9.5, 0],
@@ -201,6 +202,6 @@ const D = {
     {"id": "cartwheel", "g": "alt", "k": "Wagenradgalaxie", "n": "Wagenradgalaxie", "con": "Bildhauer", "dist": 500000000.0, "neu": {"l": ["w_cartwheel_jwst_a", "w_cartwheel_jwst_b"]}, "nn": "Webb", "ny": "2022", "alt": [{"n": "Hubble", "y": "", "s": "", "l": ["w_cartwheel_hst_a", "w_cartwheel_hst_b"]}], "txt": "Eine kleine Galaxie ist mitten durch eine große geflogen. Seitdem läuft ein Ring aus neuen Sternen nach außen, wie eine Welle im Teich. Der Zusammenstoß ist rund 400 Millionen Jahre her.", "cred": "Webb: NASA, ESA, CSA, STScI. Hubble: NASA, ESA, STScI.", "ra": 9.42347, "de": -33.71324, "w": 0.038974, "h": 0.035871, "phi": -27.97, "at": 16, "amb": [0.42, 0.256, 0.272]},
     {"id": "smacs", "g": "alt", "k": "Webbs erstes Tiefenbild", "n": "Webbs erstes Tiefenbild", "con": "Fliegender Fisch", "dist": 4600000000.0, "neu": {"l": ["w_smacs_jwst_a", "w_smacs_jwst_b"]}, "nn": "Webb", "ny": "2022", "alt": [{"n": "Hubble", "y": "", "s": "", "l": ["w_smacs_hst_a", "w_smacs_hst_b"]}], "txt": "Ein Himmelsfleck, so klein wie ein Sandkorn auf Armlänge. Der Galaxienhaufen SMACS 0723 in der Mitte wirkt wie eine Lupe und zieht das Licht noch fernerer Galaxien zu Bögen. Sein Licht war 4,6 Milliarden Jahre zu uns unterwegs.", "cred": "Webb: NASA, ESA, CSA, STScI. Hubble: NASA, ESA, STScI.", "ra": 110.82777, "de": -73.4539, "w": 0.037739, "h": 0.03851, "phi": -34.97, "at": 17, "amb": [0.42, 0.405, 0.391]}
   ],
-  X: ["x_lmc", "x_loop", "x_m42", "x_ic434", "x_carina", "x_rho", "x_m16", "x_m8", "x_fornax"],
+  X: ["x_lmc", "x_smc", "x_loop", "x_m42", "x_ic434", "x_carina", "x_rho", "x_m16", "x_m8", "x_fornax"],
   XA: {"x_loop": 0.8, "x_rho": 0.85},
 };

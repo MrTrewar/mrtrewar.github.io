@@ -6,7 +6,7 @@ This project uses JavaScript, CSS, HTML, and Python. Frontend work involves vani
 
 ## Project Overview
 
-A high-octane skateboarding side-scroller runner game. Play at https://wiegero.com (the game is now the landing page).
+Personal project hub at https://wiegero.com. Since 2026-12-25 the landing page is **Blickpunkt Erde**, a zoomable star map (`index.html` + `blickpunkt-erde/`, see the sub-project below). Before that the root redirected to `skate-rush/`. The sections on key mechanics, `js/config.js` and shortcuts describe the 2D skateboarding side-scroller in `game.html`.
 
 **Genre:** Endless runner / skateboarding platformer
 **Tech Stack:** Vanilla HTML/CSS/JS, anime.js for animations, Supabase for online leaderboard
@@ -33,7 +33,10 @@ A high-octane skateboarding side-scroller runner game. Play at https://wiegero.c
 
 ```
 MrTrewar.github.io/
-├── index.html                         # Game entry point (= wiegero.com landing page)
+├── index.html                         # Blickpunkt Erde (= wiegero.com landing page)
+├── blickpunkt-erde/                   # Star map: js/, img/, fonts/, data.js, style.css, *.json
+├── skate-rush/                        # Jungle Ride Rush (3D, was opened by the root until 2026-12-25)
+├── archiv/                            # Game archive (3D predecessor, 2D classic)
 ├── board.html                         # Shared Board (collaborative canvas, moved from index)
 ├── game.html                          # 2D classic (no manifest since 2026-11-28)
 ├── training.html                      # Training page (stub)
@@ -63,6 +66,18 @@ MrTrewar.github.io/
 ├── gym-tracker/                       # Separate fitness tracking app (not game)
 └── (other files: index, leaderboard, etc.)
 ```
+
+---
+
+## Sub-Project: Blickpunkt Erde (`index.html` + `blickpunkt-erde/`)
+
+The landing page: a WebGL 2 star map without libraries or build step. German UI. Read `blickpunkt-erde/README.md` for the data formats, how the positions were measured and the picture licences.
+
+- `index.html`: markup, `<dialog id="menu">` (links to all projects), `<dialog id="inf">` (sources, licences, known deviations from NASA's numbers), start screen `#boot` with project links as a fallback. Scripts are classic `defer` scripts that share one global scope, so their order matters.
+- `js/core.js` sphere maths, camera, van Wijk flights; `js/gl.js` shaders, textures, loading queue; `js/scene.js` sky, stars, picture layers, labels; `js/astronaut.js` figure, exhaust, dust; `js/space.js` 3D distances; `js/ui.js` card, slider, tour, gestures, menu; `js/sound.js` WebAudio; `js/main.js` frame loop and start.
+- `data.js`: `D.T` targets with all visible texts, `D.L` picture layers (tangent plane geometry in arcsec), `D.X` surrounding photos. A new picture needs a layer in `D.L` and the file `img/<name>.webp`; `homepage.test.mjs` compares both lists.
+- `#<id>` in the address opens a target directly (`#orion`, `#carina`, `#gc`, …).
+- Every credit and licence in the info dialog is required (several photos are CC BY / CC BY-SA): when a picture is added or removed, change the dialog and `blickpunkt-erde/README.md` too.
 
 ---
 
@@ -96,7 +111,7 @@ ALTER TABLE set_logs ADD COLUMN IF NOT EXISTS avg_hr       INT;
 
 ## Sub-Project: Jungle Ride 3D (`skate-3d/`)
 
-The 3D skate game at `/skate-3d/` (the homepage redirects there). Vanilla ES modules, three.js r180 in `vendor/`, no build step. A relaunch is in progress:
+The 3D skate game at `/skate-3d/` (linked from the archive). Vanilla ES modules, three.js r180 in `vendor/`, no build step. A relaunch is in progress:
 
 - Spec: `docs/superpowers/specs/2026-11-14-skate-3d-relaunch-design.md`
 - Plan with status table and approval gates: `docs/superpowers/plans/2026-11-14-skate-3d-relaunch.md` (read the status table first)
@@ -466,6 +481,14 @@ const LEVELS = [
 - **Why:** the user wants the relaunch live now, without the legal pages ("ohne impressum und datenschutz etc pushe es"); the drafts still have 14 placeholders.
 - **Change:** a page with a placeholder is not shipped: `tools/legal/build.mjs` writes only finished pages and deletes drafts (`isShipped`), `tools/legal/check.mjs` reads the rendered texts. `skate-3d/impressum.html`, `datenschutz.html` and their links (start-screen links, footer) are gone; texts stay in `i18n/legal*.de.mjs`. `legal-pages.test.mjs`: a page is on disk and linked from `index.html` exactly when it has no placeholder, so filling the entries and running `build.mjs` makes the test ask for the links again. `extras-audit.mjs` and `pwa-browser.test.cjs` only visit pages on disk. Precache 279 → 277 files.
 - **Testing:** 556 node tests, homepage/pwa/ui/meta-browser pass, audit "Alle Regeln erfüllt." in four sizes. `side-browser` fails at `rails>=2` (1 rail) — also on c297ad4 without this change: the run there is the daily line, whose course follows the UTC date; the check needs a pinned date (phase 9).
+
+### 2026-12-25 — Blickpunkt Erde is the landing page (wiegero.com)
+
+- **Why:** the user wants the star map as the start page instead of the redirect to Jungle Ride Rush.
+- **Change:** root `index.html` redirect (`location.replace("skate-rush/")`, query and fragment passed on) → the star map itself, address stays `/`. New folder `blickpunkt-erde/` (198 files, 65 MB, of it 179 pictures that load on demand; 4 MB until the sky shows, 6 MB after the background preload). All games, training and board are linked in the menu, on the start screen while loading takes longer than 6 s or WebGL 2 is missing, and in `<noscript>`.
+- **Code:** `board.html` nav "Spiel" `/` → `skate-rush/`; `skate-3d/tools/serve.mjs` knows `.webp`. The wordmark of Jungle Ride 3D (`../`, "Zur Website") now opens the star map. Fonts (Red Hat Display/Text, OFL) are local, no request leaves wiegero.com.
+- **Testing:** `homepage.test.mjs` rewritten (links to every project, shipped files = loaded files, every target within 0.1 arcsec of its picture's centre), `homepage-browser.test.cjs` now goes star map → menu → Rush → archive in four sizes (new env `CHROME_ARGS`, e.g. for SwiftShader), `pwa-browser.test.cjs` no longer expects a redirect at `/`. 571 node tests and homepage-browser pass. pwa-browser reaches its last check; there it reports the Supabase CDN, which the test machine could not load.
+- **Open:** not tested on a real phone; GPU load only checked with software rendering.
 
 ---
 

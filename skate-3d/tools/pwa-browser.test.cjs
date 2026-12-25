@@ -126,10 +126,6 @@ async function siblings(browser, page, origin) {
       false,
       `${where} not from the worker`,
     );
-    if (where === "/") {
-      await page.waitForURL(/\/skate-3d\/$/);
-      continue;
-    }
     assert.equal(await page.title(), await plain.title(), where);
     const control = await page.evaluate(async () => ({
       controller: Boolean(navigator.serviceWorker.controller),

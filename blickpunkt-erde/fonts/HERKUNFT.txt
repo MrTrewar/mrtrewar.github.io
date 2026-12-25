@@ -1,0 +1,3 @@
+Red Hat Display und Red Hat Text, variable Schnitte, Zeichensatz latin.
+Quelle: npm-Pakete @fontsource-variable/red-hat-display und @fontsource-variable/red-hat-text, Version 5.3.1.
+Lizenz: SIL Open Font License 1.1, siehe OFL.txt.
